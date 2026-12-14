@@ -51,7 +51,6 @@ public partial class Main : MonoBehaviour
         NotifiLib.InitToast();
         ArrayListGUI.CreateArray();
         SoundboardGUI.GUIWindow();
-        Mods.Test.Test.GUIWindow();
     }
 
     private void Update()

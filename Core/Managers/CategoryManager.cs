@@ -9,9 +9,7 @@ public static class CategoryManager
     public const string EnabledMods = "Enabled Mods";
     public const string Favorites = "Favorites";
     public const string Main = "Main";
-    public const string Placeholder1 = "Placeholder 1";
-    public const string Placeholder2 = "Placeholder 2";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Soundboard", "Settings", Placeholder1, Placeholder2 };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Soundboard", "Settings", };
     private static readonly List<string> Categories = new();
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
 
@@ -31,8 +29,6 @@ public static class CategoryManager
     {
         Groups.Clear();
         Categories.Clear();
-        Groups.Add(Placeholder1, new());
-        Groups.Add(Placeholder2, new());
         foreach (var button in ButtonManager.Buttons)
         {
             if (!Groups.TryGetValue(button.Category, out var group))

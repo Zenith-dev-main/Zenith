@@ -4,7 +4,6 @@ using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Mods.Settings;
 using Zenith.Mods.SoundBoard;
-using Zenith.Mods.Test;
 
 namespace Zenith.Core;
 
@@ -125,8 +124,7 @@ public partial class Main
         if (mouse == null) return;
         Vector2 screen = mouse.position.ReadValue();
         Vector2 gui = new(screen.x, Screen.height - screen.y);
-        if (!camera.pixelRect.Contains(screen) || SoundboardGUI.Visible && SoundboardGUI.Window.Contains(gui) ||
-            Test.WindowVisible && Test.Window.Contains(gui))
+        if (!camera.pixelRect.Contains(screen) || SoundboardGUI.Visible && SoundboardGUI.Window.Contains(gui))
         {
             View.Hover(null);
             return;
