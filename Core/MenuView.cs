@@ -1,0 +1,219 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using Zenith.Core.Managers;
+using Zenith.Mods.Settings;
+using Zenith.Stuff;
+using static Zenith.Core.Main;
+using static Zenith.Core.Managers.MenuButtonCollider;
+using static Zenith.Core.MenuWidgets;
+using Data = Zenith.Core.Managers.ButtonManager.ButtonData;
+
+namespace Zenith.Core;
+
+internal sealed partial class MenuView
+{
+    private readonly Transform root;
+    private readonly MenuSurface panel, divider, rightDivider, keyboard;
+    private readonly Text title, info, categoryLabel, empty, keyboardTitle, keyboardQuery;
+    private readonly List<MenuButtonCollider> buttons = new();
+    private readonly List<MenuButtonCollider> pressed = new(2);
+    private int used;
+    private MenuButtonCollider? hover;
+    internal bool KeyboardVisible { get; private set; }
+    internal Text Stats => info;
+    internal GameObject Background => panel.gameObject;
+
+    internal MenuView(Transform parent)
+    {
+        root = parent;
+        panel = Surface("Panel", MenuLayout.Panel);
+        divider = Surface("Divider", new Rect(122, 310, 580, 6));
+        rightDivider = Surface("Right Divider", Rect.zero);
+        keyboard = Surface("Keyboard", Rect.zero);
+        keyboardTitle = Caption("Keyboard Title", Rect.zero);
+        keyboardQuery = Caption("Keyboard Query", Rect.zero);
+        title = Caption("Title", new Rect(116, 140, 592, 106));
+        info = Caption("Status", new Rect(116, 236, 592, 57));
+        categoryLabel = Caption("Category", new Rect(192, 291, 440, 44));
+        empty = Caption("Empty", new Rect(152, 486, 520, 240));
+        CreatePlayer();
+    }
+
+    private MenuSurface Surface(string name, Rect box)
+    {
+        var rect = Child(root, name);
+        Place(rect, box);
+        return rect.gameObject.AddComponent<MenuSurface>();
+    }
+
+    private Text Caption(string name, Rect box)
+    {
+        Text text = Label(root, name);
+        Place(text.rectTransform, box);
+        return text;
+    }
+
+    private void Button(Rect box, string text, Action? click, Style style = Style.Row,
+        string icon = "", bool active = false, Data? data = null, string controls = "")
+    {
+        if (used >= buttons.Count)
+        {
+            var item = Child(root, "Button").gameObject.AddComponent<MenuButtonCollider>();
+            item.Initialize(this);
+            buttons.Add(item);
+        }
+        var button = buttons[used++];
+        if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
+        button.Bind(box, text, click, style, icon, active, data, controls);
+    }
+
+    internal void Refresh(bool showKeyboard, int fps)
+    {
+        used = 0;
+        hover = null;
+        bool home = CategoryManager.IsHome;
+        bool player = SoundboardControlOpen;
+        bool pages = !player && CategoryManager.TotalPages > 1;
+        bool search = SearchManager.Active;
+        KeyboardVisible = showKeyboard && SearchManager.Typing;
+        Color edge = MenuOutlineColor;
+        panel.Style(52, Color.Lerp(MenuColor, ButtonColor, 0.13f), MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
+        keyboard.enabled = KeyboardVisible;
+        keyboardTitle.enabled = keyboardQuery.enabled = KeyboardVisible && KeyboardSettings.Panel;
+
+        SetLabel(title, Constantss.MenuName, 82, true, TextColor);
+        SetLabel(info, "", 29, false, MutedTextColor, false);
+        Status(fps);
+        CategoryHeader(player, search, home);
+        empty.enabled = false;
+        Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
+        Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
+        Button(MenuLayout.Search, "", ToggleSearch, Style.Frame, "Search", search);
+        Button(MenuLayout.Previous, "", pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
+        Button(MenuLayout.Next, "", pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
+        Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
+
+        if (player) PlayerControls();
+        else if (home) Categories();
+        else Entries();
+        SetPlayerVisible(player);
+        if (KeyboardVisible) KeyboardKeys();
+        for (int i = used; i < buttons.Count; i++)
+            if (buttons[i].gameObject.activeSelf) buttons[i].gameObject.SetActive(false);
+    }
+
+    private void CategoryHeader(bool player, bool search, bool home)
+    {
+        string name = player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory;
+        if (search && !player && SearchManager.Query.Length > 0)
+        {
+            string query = SearchManager.Query;
+            name = query.Length > 22 ? "..." + query.Substring(query.Length - 22) : query;
+        }
+
+        Color edge = MenuOutlineColor;
+        divider.Style(3, edge, edge, edge, 0);
+        categoryLabel.enabled = rightDivider.enabled = name.Length > 0;
+        if (!categoryLabel.enabled)
+        {
+            Place(divider.rectTransform, new Rect(122, 310, 580, 6));
+            return;
+        }
+
+        SetLabel(categoryLabel, name, 28, true, TextColor);
+        float width = 270 - Mathf.Min(440, categoryLabel.preferredWidth) * 0.5f;
+        Place(divider.rectTransform, new Rect(122, 310, width, 6));
+        Place(rightDivider.rectTransform, new Rect(702 - width, 310, width, 6));
+        rightDivider.Style(3, edge, edge, edge, 0);
+    }
+
+    internal void Status(int fps)
+    {
+        string page = SoundboardControlOpen ? "Soundboard" : $"Page: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
+        string left = SearchManager.Active ? $"{SearchManager.Results.Count} results" : fps <= 0 ? "FPS: --" : $"FPS: {fps}";
+        info.text = !MenuSettings.ShowFps && !SearchManager.Active ? page : left + "    |    " + page;
+    }
+
+    private void Categories()
+    {
+        var categories = CategoryManager.GetVisibleCategories();
+        for (int i = 0; i < categories.Count; i++)
+        {
+            string category = categories[i];
+            Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
+            Button(slot, category, () => CategoryManager.Open(category));
+        }
+    }
+
+    private void Entries()
+    {
+        var entries = CategoryManager.GetVisibleButtons();
+        if (entries.Count == 0)
+        {
+            string message = CategoryManager.CurrentCategory switch
+            {
+                _ when SearchManager.Active => SearchManager.Query.Length == 0 ? "Type a name or control" : "No matching buttons",
+                CategoryManager.Favorites => "Shift-click a button or hold grip\nwhile tapping it to add a favorite.",
+                CategoryManager.EnabledMods => "No enabled mods",
+                _ => "No buttons yet"
+            };
+            empty.enabled = true;
+            SetLabel(empty, message, 31, false, MutedTextColor);
+        }
+        for (int i = 0; i < entries.Count; i++)
+        {
+            Data data = entries[i];
+            Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
+            if (data.Type == ButtonType.Option)
+            {
+                Button(MenuLayout.Option(slot, -1), "−", () => ButtonManager.ChangeOption(data, -1), data: data);
+                Button(MenuLayout.Option(slot, 1), "+", () => ButtonManager.ChangeOption(data, 1), data: data);
+                slot = MenuLayout.Option(slot, 0);
+            }
+            bool favorite = CategoryManager.IsFavorite(data);
+            string name = data.Name switch
+            {
+                "Play / Stop" => SoundboardManager.IsPlaying || SoundManager.IsPaused || SoundboardManager.IsLoading ? "Stop Sound" : "Play Sound",
+                "Next Sound" => SoundboardManager.Sounds.Count > 0 ? "Next: " + SoundboardManager.NextName : "Next Sound",
+                _ => data.Name
+            };
+            string controls = MenuSettings.ShowControls ? data.Attribute.Controls : "";
+            if (data.Type == ButtonType.Option)
+            {
+                if (controls.Length == 0) controls = data.Option;
+                else name += ": " + data.Option;
+            }
+            if (data.Type == ButtonType.Toggle) name += data.Enabled ? " [ON]" : " [OFF]";
+            if (favorite) name = "[F] " + name;
+            Button(slot, name, () => ButtonManager.Press(data), data: data, controls: controls);
+        }
+    }
+
+    internal MenuButtonCollider? Hit(Vector2 point)
+    {
+        for (int i = 0; i < used; i++)
+            if (buttons[i].Hit(point)) return buttons[i];
+        return null;
+    }
+
+    internal void Hover(MenuButtonCollider? button)
+    {
+        if (button == hover) return;
+        hover?.Focus(false);
+        hover = button;
+        hover?.Focus(true);
+    }
+
+    internal void TrackPress(MenuButtonCollider button)
+    {
+        if (!pressed.Contains(button)) pressed.Add(button);
+    }
+
+    internal void UpdatePresses(float now)
+    {
+        for (int i = pressed.Count - 1; i >= 0; i--)
+            if (pressed[i].ResetPress(now)) pressed.RemoveAt(i);
+    }
+}

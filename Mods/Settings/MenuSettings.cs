@@ -1,0 +1,129 @@
+using Zenith.Core;
+using Zenith.Core.Managers;
+using Zenith.Libraries;
+using Zenith.Libraries.Notifications;
+using Zenith.Libraries.Notifications.CanvasNotify;
+using Zenith.Stuff;
+
+namespace Zenith.Mods.Settings;
+
+public static class MenuSettings
+{
+    [MenuButton("PC View", ButtonType.Press, Category = "Settings", Order = 0, Notify = false)]
+    public static void PCView() => Main.OpenPC();
+
+    [MenuButton("Array List", ButtonType.Toggle, Category = "Settings", Order = 1, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void ArrayList() => GUIManager.ArrayListEnabled = true;
+    [MenuDisable("Array List")]
+    public static void ArrayListOff() => GUIManager.ArrayListEnabled = false;
+
+    [MenuButton("GUI Input", ButtonType.Option, Category = "Settings", Order = 2, Options = new[] { "Tab", "CapsLock", "Esc", "Shift", "Q", "E" }, Notify = false)]
+    public static void GUIInput() => GUIManager.SetOpenKey(ButtonManager.GetButton("GUI Input")!.OptionIndex);
+
+    [MenuButton("Close GUI Input", ButtonType.Option, Category = "Settings", Order = 3, Options = new[] { "Tab", "CapsLock", "Esc", "Shift", "Q", "E" }, Notify = false)]
+    public static void CloseInput() => GUIManager.SetCloseKey(ButtonManager.GetButton("Close GUI Input")!.OptionIndex);
+
+    [MenuButton("Close All GUIs", ButtonType.Press, Category = "Settings", Order = 4)]
+    public static void CloseAll() => GUIManager.CloseAll();
+
+    [MenuButton("Canvas Notifications", ButtonType.Toggle, Category = "Settings", Order = 5, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void Notifications() => CanvasNotifyLib.Enabled = true;
+    [MenuDisable("Canvas Notifications")]
+    public static void NotificationsOff()
+    {
+        CanvasNotifyLib.Clear();
+        CanvasNotifyLib.Enabled = false;
+    }
+
+    public static bool ShowFps => Enabled("Show FPS");
+    public static bool ShowControls => Enabled("Show Controls");
+    public static bool Remember { get; private set; }
+    private static bool Vibrate, ClickSound, ShowHelp;
+    public static bool DesktopKeyboard => Enabled("Desktop Keyboard");
+    public static bool RightPalm => Index("Menu Hand") == 1;
+    public static bool FaceHead => Index("Menu Position") == 1;
+    public static float Size => Index("Menu Size") switch { 1 => 0.84f, 2 => 1.16f, _ => 1f };
+
+    private static bool Enabled(string name) => ButtonManager.GetButton(name)?.Enabled == true;
+    private static int Index(string name) => ButtonManager.GetButton(name)?.OptionIndex ?? 0;
+
+    internal static void Initialize()
+    {
+        ButtonManager.GetButton("GUI Input")!.OptionIndex = 4;
+        ButtonManager.GetButton("Close GUI Input")!.OptionIndex = 5;
+        MenuPreferences.Load();
+    }
+
+    internal static bool GripHeld(bool right) => ControllerInputPoller.instance != null &&
+        (right ? InputLib.RightGrab : InputLib.LeftGrab);
+
+    internal static void Feedback(bool? right)
+    {
+        if (right.HasValue && Vibrate && GorillaTagger.Instance != null)
+        {
+            var tagger = GorillaTagger.Instance;
+            tagger.StartVibration(right.Value, tagger.tagHapticStrength * 0.5f, tagger.tagHapticDuration * 0.5f);
+        }
+        if (ClickSound && VRRig.LocalRig != null)
+            VRRig.LocalRig.PlayHandTapLocal(8, right ?? true, 0.4f);
+    }
+
+    [MenuButton("Show Controls", ButtonType.Toggle, Category = "Settings", Order = -5, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void Controls() => Main.RequestRefresh();
+
+    [MenuButton("Show FPS", ButtonType.Toggle, Category = "Settings", Order = -4, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void FPS() => Main.RequestRefresh();
+
+    [MenuButton("Menu Hand", ButtonType.Option, Category = "Settings", Order = -3, Options = new[] { "Left", "Right" }, Notify = false)]
+    public static void Hand() => Main.PositionHand();
+
+    [MenuButton("Menu Position", ButtonType.Option, Category = "Settings", Order = -2, Options = new[] { "Align to Palm", "Face Head" }, Notify = false)]
+    public static void Position() => Main.PositionHand();
+
+    [MenuButton("Menu Size", ButtonType.Option, Category = "Settings", Order = -1, Options = new[] { "Normal", "Small", "Large" }, Notify = false)]
+    public static void Scale() => Main.PositionHand();
+
+    [MenuButton("Desktop Keyboard", ButtonType.Toggle, Category = "Settings", Order = 17, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void Keyboard() => Main.RequestRefresh();
+
+    [MenuButton("Click Vibrations", ButtonType.Toggle, Category = "Settings", Order = 7, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void Vibrations() => Vibrate = true;
+    [MenuDisable("Click Vibrations")]
+    public static void VibrationsOff() => Vibrate = false;
+
+    [MenuButton("Click Sounds", ButtonType.Toggle, Category = "Settings", Order = 8, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void Sounds() => ClickSound = true;
+    [MenuDisable("Click Sounds")]
+    public static void SoundsOff() => ClickSound = false;
+
+    [MenuButton("Remember Last Category", ButtonType.Toggle, Category = "Settings", Order = 9, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void RememberPage() => Remember = true;
+    [MenuDisable("Remember Last Category")]
+    public static void ForgetPage() => Remember = false;
+
+    [MenuButton("Button Help", ButtonType.Toggle, Category = "Settings", Order = 14, runOption = RunOption.Once, Notify = false)]
+    public static void ButtonHelp() => ShowHelp = true;
+    [MenuDisable("Button Help")]
+    public static void ButtonHelpOff() => ShowHelp = false;
+
+    internal static void Help(ButtonManager.ButtonData button)
+    {
+        if (!ShowHelp || string.IsNullOrWhiteSpace(button.Attribute.Description)) return;
+        NotifiLib.SendNotificationALL(button.Attribute.Description, 3500);
+    }
+
+    internal static void FavoriteNotice(ButtonManager.ButtonData button)
+    {
+        string message = CategoryManager.IsFavorite(button) ? "Added to Favorites" : "Removed from Favorites";
+        NotifiLib.SendNotificationALL(message + " • " + button.Name, 2200);
+    }
+
+    [MenuButton("Soundboard Text Scrolling", ButtonType.Toggle, Category = "Settings", Order = 15, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    public static void TextScrolling() => Main.RequestRefresh();
+
+    [MenuButton("Soundboard Scroll Speed", ButtonType.Option, Category = "Settings", Order = 16, Options = new[] { "Normal", "Slow", "Fast", "Very Fast" }, Notify = false)]
+    public static void ScrollSpeed() => Main.RequestRefresh();
+
+    internal static bool Scrolling => Enabled("Soundboard Text Scrolling");
+    internal static float SongSpeed => Index("Soundboard Scroll Speed") switch { 1 => 40, 2 => 110, 3 => 160, _ => 70 };
+}

@@ -1,0 +1,31 @@
+using BepInEx;
+using BepInEx.Bootstrap;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Zenith.Core;
+using Zenith.Stuff;
+
+namespace Zenith;
+
+[BepInPlugin(Constantss.GUID, Constantss.Name, Constantss.Version)]
+public class Plugin : BaseUnityPlugin
+{
+    private GameObject? Runtime;
+
+    private void Start()
+    {
+        bool shared = Chainloader.PluginInfos.ContainsKey("ChudOS.Menu");
+        Main.OpenKey = Config.Bind("Input", "Desktop", Key.None, "None uses H, or J alongside ChudOS.").Value;
+        if (Main.OpenKey == Key.None) Main.OpenKey = shared ? Key.J : Key.H;
+        var face = Config.Bind("Input", "Controller", Main.FaceButton.Auto, "Auto uses Y, or B alongside ChudOS.").Value;
+        Main.OpenButton = face == Main.FaceButton.Auto ? (shared ? Main.FaceButton.B : Main.FaceButton.Y) : face;
+        Runtime = new GameObject(Constantss.ObjectName);
+        DontDestroyOnLoad(Runtime);
+        Runtime.AddComponent<Main>();
+    }
+
+    private void OnDestroy()
+    {
+        if (Runtime != null) Destroy(Runtime);
+    }
+}

@@ -1,0 +1,219 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Zenith.Core.Managers;
+using Zenith.Libraries;
+using Zenith.Mods.Settings;
+using Zenith.Mods.SoundBoard;
+using Zenith.Mods.Test;
+
+namespace Zenith.Core;
+
+public partial class Main
+{
+    public enum FaceButton { Auto, Y, B, X, A, Disabled }
+    public static Key OpenKey = Key.H;
+    public static FaceButton OpenButton = FaceButton.Y;
+    public static Vector3 VRMenuPosition = new(0f, 0.02f, 0f);
+    public static Vector3 VRMenuRotation = Vector3.zero;
+    private static readonly Vector3 DesktopPosition = new(-0.12f, -0.02f, 0.8f);
+
+    private static Camera? PCamera;
+    private static float NextCameraScan;
+    private static bool OpenHeld, CursorSaved, CursorVisible;
+    private static CursorLockMode CursorLock;
+    private static GameObject? FingerPointer;
+    private static Material? PointerMaterial;
+    private static bool Touching;
+    private static float PreviousDepth;
+    private static Transform? Palm;
+    private static bool RightPalm;
+
+    private static void CheckOpen(Keyboard? keyboard)
+    {
+        bool face = ControllerInputPoller.instance != null && OpenButton switch
+        {
+            FaceButton.A => InputLib.RightControllerAButton,
+            FaceButton.B => InputLib.RightControllerBButton,
+            FaceButton.X => InputLib.LeftControllerXButton,
+            FaceButton.Y => InputLib.LeftControllerYButton,
+            _ => false
+        };
+        bool vr = face && !OpenHeld;
+        OpenHeld = face;
+        bool pc = !SearchManager.Typing && Application.isFocused && keyboard != null && keyboard[OpenKey].wasPressedThisFrame;
+        if (!pc && !vr) return;
+        bool close = IsMenuOpen && OnPC == pc;
+        if (IsMenuOpen) RemoveMenu();
+        if (close) return;
+        OnPC = pc;
+        CreateMenu();
+    }
+
+    internal static Camera? DesktopCamera()
+    {
+        if (Time.unscaledTime < NextCameraScan && PCamera != null && PCamera.isActiveAndEnabled) return PCamera;
+        NextCameraScan = Time.unscaledTime + 1f;
+        var shoulder = GameObject.Find("Player Objects/Third Person Camera/Shoulder Camera");
+        PCamera = shoulder != null ? shoulder.GetComponent<Camera>() : null;
+        if (PCamera == null || !PCamera.isActiveAndEnabled) PCamera = Camera.main;
+        return PCamera;
+    }
+
+    private static void ShowCursor()
+    {
+        if (!CursorSaved)
+        {
+            CursorVisible = Cursor.visible;
+            CursorLock = Cursor.lockState;
+            CursorSaved = true;
+        }
+        if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+        if (!Cursor.visible) Cursor.visible = true;
+    }
+
+    private static void RestoreCursor()
+    {
+        if (!CursorSaved) return;
+        Cursor.lockState = CursorLock;
+        Cursor.visible = CursorVisible;
+        CursorSaved = false;
+    }
+
+    private static void FitDesktop()
+    {
+        if (PCamera == null || MenuMain == null || View == null) return;
+        Transform menu = MenuMain.transform;
+        if (menu.parent != PCamera.transform)
+        {
+            menu.SetParent(PCamera.transform, false);
+            menu.localRotation = Quaternion.identity;
+            MenuMain.GetComponent<Canvas>().worldCamera = PCamera;
+        }
+        float depth = Mathf.Max(DesktopPosition.z, PCamera.nearClipPlane + 0.08f);
+        float height = 2f * (PCamera.orthographic ? PCamera.orthographicSize : depth * Mathf.Tan(PCamera.fieldOfView * Mathf.Deg2Rad * 0.5f));
+        float width = height * PCamera.aspect;
+        Rect bounds = MenuLayout.DesktopBounds(View.KeyboardVisible);
+        float fit = Mathf.Min(height * 0.90f / bounds.height, width * 0.94f / bounds.width);
+        float scale = Mathf.Min(0.74f / MenuLayout.Height, fit);
+        if (scale <= 0 || float.IsInfinity(scale) || float.IsNaN(scale)) return;
+        Vector3 pos = DesktopPosition;
+        pos.z = depth;
+        if (View.KeyboardVisible)
+        {
+            pos.x = (MenuLayout.Width / 2 - bounds.center.x) * scale;
+            pos.y = (bounds.center.y - MenuLayout.Height / 2) * scale;
+        }
+        else
+        {
+            pos.x = Mathf.Max(pos.x, (bounds.width * scale - width * 0.96f) / 2);
+            pos.y = Mathf.Max(pos.y, (bounds.height * scale - height * 0.96f) / 2);
+        }
+        if (menu.localPosition != pos) menu.localPosition = pos;
+        if (menu.localScale.x != scale) menu.localScale = Vector3.one * scale;
+    }
+
+    private static Vector2 PanelPoint(Vector3 local) => new(local.x + MenuLayout.Width / 2, MenuLayout.Height / 2 - local.y);
+
+    private static void DesktopInput()
+    {
+        if (!Application.isFocused || View == null) return;
+        Camera? camera = DesktopCamera();
+        if (camera == null) { RemoveMenu(); return; }
+        ShowCursor();
+        FitDesktop();
+        Mouse? mouse = Mouse.current;
+        if (mouse == null) return;
+        Vector2 screen = mouse.position.ReadValue();
+        Vector2 gui = new(screen.x, Screen.height - screen.y);
+        if (!camera.pixelRect.Contains(screen) || SoundboardGUI.Visible && SoundboardGUI.Window.Contains(gui) ||
+            Test.WindowVisible && Test.Window.Contains(gui))
+        {
+            View.Hover(null);
+            return;
+        }
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)MenuMain!.transform, screen, camera, out var local)) return;
+        Vector2 point = PanelPoint(local);
+        var button = View.Hit(point);
+        View.Hover(button);
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            if (button != null) button.Press();
+            else if (SearchManager.Typing && (!View.KeyboardVisible || !MenuLayout.Keyboard.Contains(point))) SearchManager.Blur();
+        }
+        else if (MenuLayout.Panel.Contains(point) && !SoundboardControlOpen && CategoryManager.TotalPages > 1)
+        {
+            float wheel = mouse.scroll.ReadValue().y;
+            if (wheel > 0) CategoryManager.PreviousPage();
+            if (wheel < 0) CategoryManager.NextPage();
+        }
+    }
+
+    private static bool HandsReady() => GorillaTagger.Instance != null && GorillaTagger.Instance.leftHandTransform != null
+        && GorillaTagger.Instance.rightHandTransform != null && GorillaTagger.Instance.headCollider != null;
+
+    internal static void PositionHand()
+    {
+        if (MenuMain == null || OnPC || !HandsReady()) return;
+        var tagger = GorillaTagger.Instance;
+        RightPalm = MenuSettings.RightPalm;
+        Palm = RightPalm ? tagger.rightHandTransform : tagger.leftHandTransform;
+        Transform menu = MenuMain.transform;
+        menu.SetParent(Palm, false);
+        menu.localScale = Vector3.one * (0.00044f * MenuSettings.Size);
+        FaceHead(true);
+        ClearPointer();
+        FingerPointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        FingerPointer.name = "Zenith Finger";
+        FingerPointer.layer = 2;
+        var collider = FingerPointer.GetComponent<Collider>();
+        collider.enabled = false;
+        Destroy(collider);
+        FingerPointer.transform.SetParent(RightPalm ? tagger.leftHandTransform : tagger.rightHandTransform, false);
+        FingerPointer.transform.localPosition = new Vector3(0, -0.1f, 0);
+        FingerPointer.transform.localScale = Vector3.one * 0.013f;
+        if (PointerMaterial == null)
+        {
+            Shader shader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
+            if (shader != null) PointerMaterial = new Material(shader) { color = MenuOutlineColor };
+        }
+        if (PointerMaterial != null) FingerPointer.GetComponent<Renderer>().sharedMaterial = PointerMaterial;
+        PreviousDepth = -1000;
+        Touching = true;
+    }
+
+    private static void FaceHead(bool initial)
+    {
+        var head = GorillaTagger.Instance.headCollider.transform;
+        Transform menu = MenuMain!.transform;
+        Vector3 direction = Palm!.position - head.position;
+        if (!MenuSettings.FaceHead) direction.y = 0;
+        if (direction.sqrMagnitude < 0.0001f) direction = head.forward;
+        Vector3 up = MenuSettings.FaceHead ? head.up : Vector3.up;
+        Quaternion target = Quaternion.LookRotation(direction, up) * Quaternion.Euler(VRMenuRotation);
+        menu.rotation = initial ? target : Quaternion.RotateTowards(menu.rotation, target, 720f * Time.unscaledDeltaTime);
+        menu.localPosition = VRMenuPosition + menu.localRotation * Vector3.back * 0.068f;
+    }
+
+    private static void HandInput()
+    {
+        if (!HandsReady() || MenuMain == null || View == null) { RemoveMenu(); return; }
+        if (FingerPointer == null || Palm != (RightPalm ? GorillaTagger.Instance.rightHandTransform : GorillaTagger.Instance.leftHandTransform)) PositionHand();
+        else if (MenuSettings.FaceHead) FaceHead(false);
+        if (FingerPointer == null) return;
+        Vector3 local = MenuMain.transform.InverseTransformPoint(FingerPointer.transform.position);
+        var button = View.Hit(PanelPoint(local));
+        View.Hover(local.z >= -95 && local.z <= 28 ? button : null);
+        if (local.z < -38) Touching = false;
+        bool tap = !Touching && PreviousDepth < -16 && local.z >= -16 && local.z < 80;
+        PreviousDepth = local.z;
+        if (!tap) return;
+        Touching = true;
+        button?.Press(!RightPalm);
+    }
+
+    private static void ClearPointer()
+    {
+        if (FingerPointer != null) { FingerPointer.SetActive(false); Destroy(FingerPointer); }
+        FingerPointer = null;
+    }
+}

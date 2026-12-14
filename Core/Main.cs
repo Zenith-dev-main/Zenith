@@ -1,0 +1,201 @@
+using Photon.Pun;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+using Zenith.Core.AGUI;
+using Zenith.Core.AGUI.GUIHelpers;
+using Zenith.Core.Managers;
+using Zenith.Libraries;
+using Zenith.Libraries.Notifications;
+using Zenith.Libraries.Notifications.CanvasNotify;
+using Zenith.Mods.Settings;
+using Zenith.Mods.SoundBoard;
+using Zenith.Stuff;
+
+namespace Zenith.Core;
+
+public partial class Main : MonoBehaviour
+{
+    public static bool IsMenuOpen;
+    public static GameObject? MenuMain, MenuCanvas, MenuBackground;
+    public static Text? FPS;
+    public static int PageNumber, ButtonPageLimit = 5;
+    public static bool SoundboardControlOpen { get; private set; }
+    internal static bool OnPC { get; private set; }
+    private static Main? Instance;
+    private static MenuView? View;
+    private static bool NeedsRefresh;
+    private static int LastFps, Frames;
+    private static float LastFpsTime;
+
+    private void Awake()
+    {
+        Instance = this;
+        FileManager.Initialize(this);
+        ButtonManager.Initialize();
+        MenuThemes.Initialize();
+        MenuSettings.Initialize();
+        CategoryManager.Initialize();
+        SoundboardManager.Initialize(this);
+        GUIManager.Register("Soundboard", state => SoundboardGUI.Visible = state, () => SoundboardGUI.Visible);
+        ButtonManager.OnNotification += Notify;
+        CategoryManager.OnPageChanged += RequestRefresh;
+        ButtonManager.OnButtonsChanged += RequestRefresh;
+        SoundboardManager.Changed += RequestRefresh;
+    }
+
+    private void Start() => CanvasNotifyLib.InitCanvas();
+
+    private void OnGUI()
+    {
+        NotifiLib.InitToast();
+        ArrayListGUI.CreateArray();
+        SoundboardGUI.GUIWindow();
+        Mods.Test.Test.GUIWindow();
+    }
+
+    private void Update()
+    {
+        ButtonManager.Update();
+        SoundboardManager.Tick();
+        CanvasNotifyLib.CanvasUpdate();
+        Keyboard? keyboard = Keyboard.current;
+        if (!SearchManager.Typing && Application.isFocused) GUIManager.Tick();
+        CheckOpen(keyboard);
+        if (!IsMenuOpen) return;
+        if (MenuMain == null || View == null || !MenuMain.activeInHierarchy) { RemoveMenu(); return; }
+        UpdateSearchInput(keyboard);
+        if (NeedsRefresh) RefreshPage();
+        if (OnPC) DesktopInput();
+        if (!IsMenuOpen || View == null) return;
+        if (NeedsRefresh) RefreshPage();
+        View.UpdatePresses(Time.unscaledTime);
+        View.UpdatePlayer();
+        Frames++;
+        float elapsed = Time.unscaledTime - LastFpsTime;
+        if (elapsed < 0.25f) return;
+        int current = Mathf.RoundToInt(Frames / elapsed);
+        Frames = 0;
+        LastFpsTime = Time.unscaledTime;
+        if (LastFps == current) return;
+        LastFps = current;
+        if (MenuSettings.ShowFps && !SearchManager.Active) View.Status(LastFps);
+    }
+
+    private void FixedUpdate() => ButtonManager.FixedUpdate();
+
+    private void LateUpdate()
+    {
+        ButtonManager.LateUpdate();
+        if (IsMenuOpen && !OnPC) HandInput();
+    }
+
+    private void OnDestroy()
+    {
+        ButtonManager.OnNotification -= Notify;
+        CategoryManager.OnPageChanged -= RequestRefresh;
+        ButtonManager.OnButtonsChanged -= RequestRefresh;
+        SoundboardManager.Changed -= RequestRefresh;
+        RemoveMenu();
+        SoundboardManager.Shutdown();
+        CanvasNotifyLib.Shutdown();
+        GunLib.Cleanup();
+        GlobalStyles.Cleanup();
+        MenuWidgets.Release();
+        if (PointerMaterial != null) Destroy(PointerMaterial);
+        Instance = null;
+    }
+
+    private static void Notify(string message) => NotifiLib.SendNotificationALL(message, 3000);
+    public static void RequestRefresh() => NeedsRefresh = true;
+
+    public static void OpenPC()
+    {
+        if (IsMenuOpen) RemoveMenu();
+        OnPC = true;
+        CreateMenu();
+    }
+
+    public static void ManageEnableMenu()
+    {
+        if (IsMenuOpen) RemoveMenu();
+        else CreateMenu();
+    }
+
+    public static void CreateMenu()
+    {
+        if (IsMenuOpen && MenuMain == null) RemoveMenu();
+        if (IsMenuOpen || MenuMain != null) return;
+        Camera? camera = OnPC ? DesktopCamera() : Camera.main;
+        if (OnPC ? camera == null : !HandsReady()) return;
+        MenuMain = new GameObject(Constantss.MenuName, typeof(RectTransform), typeof(Canvas));
+        MenuCanvas = MenuMain;
+        var canvas = MenuMain.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        canvas.worldCamera = camera;
+        ((RectTransform)canvas.transform).sizeDelta = new Vector2(MenuLayout.Width, MenuLayout.Height);
+        IsMenuOpen = true;
+        View = new MenuView(MenuMain.transform);
+        MenuBackground = View.Background;
+        FPS = View.Stats;
+        LastFpsTime = Time.unscaledTime;
+        Frames = 0;
+        Instance?.BindSearchKeyboard(Keyboard.current);
+        if (OnPC) ShowCursor();
+        else PositionHand();
+        RefreshPage();
+    }
+
+    public static void RefreshPage()
+    {
+        if (MenuMain == null || View == null) return;
+        NeedsRefresh = false;
+        PageNumber = CategoryManager.PageNumber;
+        View.Refresh(!OnPC || MenuSettings.DesktopKeyboard, LastFps);
+        if (OnPC) FitDesktop();
+    }
+
+    public static void OpenSoundboardControl()
+    {
+        if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
+        SoundboardControlOpen = true;
+        RequestRefresh();
+    }
+
+    public static void CloseSoundboardControl()
+    {
+        SoundboardControlOpen = false;
+        RequestRefresh();
+    }
+
+    internal static void GoHome()
+    {
+        SoundboardControlOpen = false;
+        CategoryManager.Back();
+    }
+
+    internal static void OpenDiscord() => Application.OpenURL(Constantss.Discord);
+
+    internal static void LeaveRoom()
+    {
+        if (PhotonNetwork.InRoom) PhotonNetwork.Disconnect();
+        else Notify("You aren't in a room.");
+    }
+
+    public static void RemoveMenu()
+    {
+        if (IsMenuOpen) MenuPreferences.Save();
+        IsMenuOpen = false;
+        Instance?.BindSearchKeyboard(null);
+        if (OnPC) RestoreCursor();
+        ClearPointer();
+        SoundboardControlOpen = false;
+        if (!MenuSettings.Remember) CategoryManager.Back();
+        else if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
+        if (MenuMain != null) { MenuMain.SetActive(false); Destroy(MenuMain); }
+        MenuMain = MenuCanvas = MenuBackground = null;
+        View = null;
+        FPS = null;
+        NeedsRefresh = false;
+    }
+}
