@@ -37,6 +37,9 @@ public partial class Main : MonoBehaviour
         MenuSettings.Initialize();
         CategoryManager.Initialize();
         SoundboardManager.Initialize(this);
+        Mods.Room.RoomNotebook.Initialize(gameObject);
+        MacroManager.Reload();
+        GUIManager.Register("Macros", Mods.Movement.MacroMods.SetVisible, () => Mods.Movement.MacroMods.Visible, Mods.Movement.MacroMods.CreateGUI, () => Mods.Movement.MacroMods.Window);
         GUIManager.Register("Soundboard", state => SoundboardGUI.Visible = state, () => SoundboardGUI.Visible, SoundboardGUI.GUIWindow, () => SoundboardGUI.Window);
         ButtonManager.OnNotification += Notify;
         CategoryManager.OnPageChanged += RequestRefresh;
@@ -212,7 +215,7 @@ public partial class Main : MonoBehaviour
         if (OnPC) RestoreCursor();
         ClearPointer();
         SoundboardControlOpen = false;
-        if (!MenuSettings.Remember) CategoryManager.Back();
+        if (!MenuSettings.Remember || CategoryManager.ConfirmingDetected || CategoryManager.CurrentCategory == "Detected") CategoryManager.Back();
         else if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         if (MenuMain != null) { MenuMain.SetActive(false); Destroy(MenuMain); }
         MenuMain = MenuCanvas = MenuBackground = null;

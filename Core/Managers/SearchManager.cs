@@ -48,9 +48,11 @@ public static class SearchManager
         string query = Query.Trim();
         if (!Active || query.Length == 0) return;
         string category = CategoryManager.GroupName(query);
+        bool Match(string value) => Contains(value, query) || TranslationManager.Language != "en" && Contains(TranslationManager.T(value), query);
+        Predicate<string> optionMatches = Match;
         foreach (var button in ButtonManager.Buttons)
-            if (Contains(button.Name, query) || Contains(button.Attribute.Description, query) || Contains(button.Attribute.Controls, query) ||
-                Contains(button.Category, query) || Contains(CategoryManager.GroupName(button.Category), category) ||
-                button.Attribute.Options?.Any(option => Contains(option, query)) == true) Matches.Add(button);
+            if (Match(button.Name) || Contains(button.Attribute.Description, query) || Contains(button.Attribute.Controls, query) ||
+                Match(button.Category) || Match(CategoryManager.GroupName(button.Category)) ||
+                Contains(CategoryManager.GroupName(button.Category), category) || Array.Exists(button.Attribute.Options, optionMatches)) Matches.Add(button);
     }
 }

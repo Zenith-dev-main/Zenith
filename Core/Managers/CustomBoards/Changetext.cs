@@ -93,6 +93,7 @@ public sealed class Changetext : MonoBehaviour
     {
         if (instance != null && instance != this) { enabled = false; Destroy(this); return; }
         instance = this;
+        TranslationManager.Changed += RefreshText;
         enabled = Active("Custom Boards");
         if (!enabled)
         {
@@ -130,7 +131,8 @@ public sealed class Changetext : MonoBehaviour
 
     private void RefreshText()
     {
-        display = Active("Board Uppercase") ? Array.ConvertAll(text, value => value.ToUpperInvariant()) : text;
+        bool upper = Active("Board Uppercase");
+        display = Array.ConvertAll(text, value => upper ? TranslationManager.Board(value).ToUpperInvariant() : TranslationManager.Board(value));
         ApplyBoards();
     }
 
@@ -154,6 +156,7 @@ public sealed class Changetext : MonoBehaviour
 
     private void OnDestroy()
     {
+        TranslationManager.Changed -= RefreshText;
         if (instance == this) instance = null;
     }
 

@@ -119,7 +119,7 @@ public static class MenuSettings
         if (added) MenuFeedback.Confirm();
         else MenuFeedback.Back();
         string message = added ? "Added to Favorites" : "Removed from Favorites";
-        NotifiLib.SendNotificationALL(message + " • " + button.Name, 2200);
+        NotifiLib.SendNotificationALL(TranslationManager.T(message) + " • " + TranslationManager.T(button.Name), 2200);
     }
 
     [MenuButton("Soundboard Text Scrolling", ButtonType.Toggle, Category = "Settings", Order = 15, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]

@@ -13,13 +13,14 @@ public static class ArrayListGUI
     static ArrayListGUI()
     {
         ButtonManager.OnEnabledModsChanged += Refresh;
+        TranslationManager.Changed += Refresh;
         Refresh();
     }
 
     private static void Refresh()
     {
-        Labels = ButtonManager.GetEnabledNames().Select(name => new GUIContent(name)).ToArray();
-        Header.text = $"{Constantss.ArrayListName} | {Labels.Length} ACTIVE";
+        Labels = ButtonManager.GetEnabledNames().Select(name => new GUIContent(TranslationManager.T(name))).ToArray();
+        Header.text = $"{Constantss.ArrayListName} | {Labels.Length} {TranslationManager.T("ACTIVE")}";
     }
 
     public static void CreateArray()

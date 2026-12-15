@@ -14,10 +14,10 @@ public static class TranslationManager
     public static string Language { get; private set; } = "en";
     public static event Action? Changed;
 
-    [MenuButton("Overlay Language", ButtonType.Option, Category = "Settings", ForMods = new[] { "Overlay" }, Order = 146, Options = new[] { "English", "Español", "Français", "Deutsch", "Português", "Italiano" }, Notify = false)]
+    [MenuButton("Menu Language", ButtonType.Option, Category = "Settings", Order = -20, Options = new[] { "English", "Español", "Français", "Deutsch", "Português", "Italiano" }, Notify = false)]
     public static void SetLanguage()
     {
-        int index = Mathf.Clamp(ButtonManager.GetButton("Overlay Language")?.OptionIndex ?? 0, 0, Codes.Length - 1);
+        int index = Mathf.Clamp(ButtonManager.GetButton("Menu Language")?.OptionIndex ?? 0, 0, Codes.Length - 1);
         string code = Codes[index];
         if (code == Language) return;
         entries = null;
@@ -34,11 +34,33 @@ public static class TranslationManager
             }
             catch (Exception ex) { Debug.LogWarning($"[{Constantss.GUID}] Language dictionary: {ex.Message}"); }
         }
+        if (entries == null && index != 0)
+        {
+            Debug.LogWarning($"[{Constantss.GUID}] Missing translations for {code}.");
+            ButtonManager.GetButton("Menu Language")!.OptionIndex = 0;
+        }
         Language = entries == null ? "en" : code;
         Changed?.Invoke();
     }
 
     public static string T(string text) => entries != null && !string.IsNullOrEmpty(text) && entries.TryGetValue(text, out var value) ? value : text;
     public static string UI(string text) => T(text);
-    public static string Board(string text) => T(text);
+
+    [MenuButton("Auto Translate Boards", ButtonType.Toggle, Category = "Settings", Order = 37, runOption = RunOption.Once, Notify = false,
+        Description = "Translate matching board lines with the built-in dictionary. Other text stays as written.")]
+    [MenuDisable("Auto Translate Boards")]
+    public static void RefreshBoards() => Changed?.Invoke();
+
+    public static string Board(string text)
+    {
+        if (entries == null || string.IsNullOrEmpty(text) || ButtonManager.GetButton("Auto Translate Boards")?.Enabled != true) return text;
+        if (entries.TryGetValue(text, out var translated)) return translated;
+        string[] lines = text.Split('\n');
+        for (int i = 0; i < lines.Length; i++)
+        {
+            string key = lines[i].Trim();
+            if (key.Length != 0 && entries.TryGetValue(key, out var value)) lines[i] = lines[i].Replace(key, value);
+        }
+        return string.Join("\n", lines);
+    }
 }

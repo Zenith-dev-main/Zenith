@@ -1,5 +1,6 @@
 using UnityEngine;
 using Zenith.Mods.Settings;
+using static Zenith.Core.Managers.TranslationManager;
 
 namespace Zenith.Core.AGUI.GUIHelpers;
 
@@ -8,14 +9,14 @@ public static class MenuHelper
     public static Rect MakeWindow(int id, Rect window, GUI.WindowFunction createGUI, string title, params GUILayoutOption[] options)
     {
         GlobalStyles.INIT();
-        return GUILayout.Window(id, window, createGUI, title, GlobalStyles.WindowStyle, options);
+        return GUILayout.Window(id, window, createGUI, T(title), GlobalStyles.WindowStyle, options);
     }
 
-    public static void Label(string text) => GUILayout.Label(text, GlobalStyles.LabelStyle);
+    public static void Label(string text) => GUILayout.Label(T(text), GlobalStyles.LabelStyle);
     public static bool Button(string text) => Button(text, Array.Empty<GUILayoutOption>());
     public static bool Button(string text, params GUILayoutOption[] options)
     {
-        bool pressed = GUILayout.Button(text, GlobalStyles.Buttonss, options);
+        bool pressed = GUILayout.Button(T(text), GlobalStyles.Buttonss, options);
         if (pressed) MenuSettings.Feedback(null);
         return pressed;
     }
@@ -30,7 +31,7 @@ public static class MenuHelper
     public static void Space(float space = 6f) => GUILayout.Space(space);
     public static bool Toggle(string text, bool state)
     {
-        bool value = GUILayout.Toggle(state, text, GlobalStyles.ToggleStyle);
+        bool value = GUILayout.Toggle(state, T(text), GlobalStyles.ToggleStyle);
         if (value != state) MenuSettings.Feedback(null, value);
         return value;
     }

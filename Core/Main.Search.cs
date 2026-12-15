@@ -78,8 +78,8 @@ internal sealed partial class MenuView
         {
             Place(keyboardTitle.rectTransform, new Rect(left, top, width, 50 * size));
             Place(keyboardQuery.rectTransform, new Rect(left, top + 52 * size, width, 40 * size));
-            SetLabel(keyboardTitle, "Search", Mathf.RoundToInt(36 * size), true, Main.TextColor);
-            SetLabel(keyboardQuery, SearchManager.Query.Length == 0 ? "Search..." : SearchManager.Query,
+            SetLabel(keyboardTitle, TranslationManager.T("Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
+            SetLabel(keyboardQuery, SearchManager.Query.Length == 0 ? TranslationManager.T("Search") + "..." : SearchManager.Query,
                 Mathf.RoundToInt(28 * size), false, Main.MutedTextColor);
             top += header;
         }

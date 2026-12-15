@@ -14,10 +14,10 @@ internal static class MenuPreferences
 
     private static readonly string[] Names =
     {
-        "Show FPS", "Show Controls", "Menu Hand", "Menu Position", "Menu Size", "Array List", "GUI Input",
+        "Menu Language", "Auto Translate Boards", "Show FPS", "Show Controls", "Menu Hand", "Menu Position", "Menu Size", "Array List", "GUI Input",
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
         "Click Vibrations", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
-        "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
+        "Tag Method", "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
         "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers"
     };
 

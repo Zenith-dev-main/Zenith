@@ -8,6 +8,7 @@ using Zenith.Stuff;
 using static Zenith.Core.Main;
 using static Zenith.Core.Managers.MenuButtonCollider;
 using static Zenith.Core.MenuWidgets;
+using static Zenith.Core.Managers.TranslationManager;
 using Data = Zenith.Core.Managers.ButtonManager.ButtonData;
 
 namespace Zenith.Core;
@@ -66,7 +67,7 @@ internal sealed partial class MenuView
         }
         var button = buttons[used++];
         if (!button.gameObject.activeSelf) button.gameObject.SetActive(true);
-        button.Bind(box, text, click, style, icon, active, data, controls);
+        button.Bind(box, data == null && text.Length > 1 ? T(text) : text, click, style, icon, active, data, controls);
     }
 
     internal void Refresh(bool showKeyboard, int fps)
@@ -75,7 +76,8 @@ internal sealed partial class MenuView
         hover = null;
         bool home = CategoryManager.IsHome;
         bool player = SoundboardControlOpen;
-        bool pages = !player && CategoryManager.TotalPages > 1;
+        bool warning = CategoryManager.ConfirmingDetected;
+        bool pages = !warning && !player && CategoryManager.TotalPages > 1;
         bool search = SearchManager.Active;
         KeyboardVisible = showKeyboard && SearchManager.Typing;
         Color edge = MenuOutlineColor;
@@ -90,12 +92,13 @@ internal sealed partial class MenuView
         empty.enabled = false;
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
         Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
-        Button(MenuLayout.Search, "", ToggleSearch, Style.Frame, "Search", search);
+        Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
         Button(MenuLayout.Previous, "", pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
-        if (player) PlayerControls();
+        if (warning) DetectedWarning();
+        else if (player) PlayerControls();
         else if (home) Categories();
         else Entries();
         SetPlayerVisible(player);
@@ -106,8 +109,8 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory;
-        if (search && !player && SearchManager.Query.Length > 0)
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory);
+        if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
             name = query.Length > 22 ? "..." + query.Substring(query.Length - 22) : query;
@@ -131,8 +134,8 @@ internal sealed partial class MenuView
 
     internal void Status(int fps)
     {
-        string page = SoundboardControlOpen ? "Soundboard" : $"Page: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
-        string left = SearchManager.Active ? $"{SearchManager.Results.Count} results" : fps <= 0 ? "FPS: --" : $"FPS: {fps}";
+        string page = SoundboardControlOpen ? T("Soundboard") : $"{T("Page")}: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
+        string left = SearchManager.Active ? $"{SearchManager.Results.Count} {T("results")}" : fps <= 0 ? "FPS: --" : $"FPS: {fps}";
         info.text = !MenuSettings.ShowFps && !SearchManager.Active ? page : left + "    |    " + page;
     }
 
@@ -145,6 +148,15 @@ internal sealed partial class MenuView
             Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
             Button(slot, category, () => CategoryManager.Open(category));
         }
+    }
+
+    private void DetectedWarning()
+    {
+        empty.enabled = true;
+        Place(empty.rectTransform, new Rect(130, 382, 564, 288));
+        SetLabel(empty, T("Are you sure you would like to enter Detected?") + "\n\n" + T("All mods here are broken or detected and WILL ban you"), 34, true, new Color(1f, 0.48f, 0.5f));
+        Button(new Rect(122, 732, 278, 100), "Yes", () => CategoryManager.ConfirmDetected(true));
+        Button(new Rect(424, 732, 278, 100), "No", () => CategoryManager.ConfirmDetected(false));
     }
 
     private void Entries()
@@ -160,7 +172,8 @@ internal sealed partial class MenuView
                 _ => "No buttons yet"
             };
             empty.enabled = true;
-            SetLabel(empty, message, 31, false, MutedTextColor);
+            Place(empty.rectTransform, new Rect(152, 486, 520, 240));
+            SetLabel(empty, T(message), 31, false, MutedTextColor);
         }
         for (int i = 0; i < entries.Count; i++)
         {
@@ -176,18 +189,22 @@ internal sealed partial class MenuView
             string name = data.Name switch
             {
                 "Play / Stop" => SoundboardManager.IsPlaying || SoundManager.IsPaused || SoundboardManager.IsLoading ? "Stop Sound" : "Play Sound",
-                "Next Sound" => SoundboardManager.Sounds.Count > 0 ? "Next: " + SoundboardManager.NextName : "Next Sound",
+                "Next Sound" => SoundboardManager.Sounds.Count > 0 ? T("Next") + ": " + SoundboardManager.NextName : "Next Sound",
                 _ => data.Name
             };
+            name = T(name);
             string controls = MenuSettings.ShowControls ? data.Attribute.Controls : "";
             if (data.Type == ButtonType.Option)
             {
-                if (controls.Length == 0) controls = data.Option;
-                else name += ": " + data.Option;
+                string option = data.Name == "Menu Language" ? data.Option : T(data.Option);
+                if (controls.Length == 0) controls = option;
+                else name += ": " + option;
             }
-            if (data.Type == ButtonType.Toggle) name += data.Enabled ? " [ON]" : " [OFF]";
+            if (data.Type == ButtonType.Toggle) name += " [" + T(data.Enabled ? "ON" : "OFF") + "]";
             if (favorite) name = "[F] " + name;
-            Button(slot, name, () => ButtonManager.Press(data), data: data, controls: controls);
+            bool prompt = data.Category == "Detected" && !data.Enabled &&
+                (SearchManager.Active || CategoryManager.CurrentCategory != "Detected");
+            Button(slot, name, prompt ? () => CategoryManager.Open("Detected") : () => ButtonManager.Press(data), data: data, controls: controls);
         }
     }
 

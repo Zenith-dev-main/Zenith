@@ -41,9 +41,9 @@ internal sealed partial class MenuView
         if (status.Length == 0)
             status = SoundboardManager.IsLoading ? "Loading..." : SoundManager.IsPaused ? "Paused" :
                 SoundboardManager.IsPlaying ? "Playing" : loaded ? "Stopped" : "";
-        song.Set(item?.Title ?? "No sounds yet", TextColor);
-        artist.Set(loaded ? item!.Artist : "Add files to " + Stuff.Constantss.GameRootPath + "/Sounds", MutedTextColor);
-        SetLabel(state, status, 27, true, TextColor);
+        song.Set(item?.Title ?? TranslationManager.T("No sounds yet"), TextColor);
+        artist.Set(loaded ? item!.Artist : TranslationManager.T("Add files to") + " " + Stuff.Constantss.GameRootPath + "/Sounds", MutedTextColor);
+        SetLabel(state, TranslationManager.T(status), 27, true, TextColor);
         SetLabel(elapsed, "0:00", 26, false, MutedTextColor);
         SetLabel(remaining, "-0:00", 26, false, MutedTextColor);
         track.Style(7, ButtonColor, ButtonColor, ButtonColor, 0);
@@ -54,7 +54,7 @@ internal sealed partial class MenuView
         Button(new Rect(526, 640, 176, 92), "Next", loaded ? SoundboardManager.Next : null);
         Button(new Rect(122, 752, 280, 84), "Stop", loaded ? SoundboardManager.Stop : null);
         Button(new Rect(422, 752, 280, 84), "Reload", SoundboardManager.Reload);
-        Button(new Rect(122, 856, 580, 84), "Back to " + CategoryManager.CurrentCategory, CloseSoundboardControl);
+        Button(new Rect(122, 856, 580, 84), TranslationManager.T("Back to") + " " + TranslationManager.T(CategoryManager.CurrentCategory), CloseSoundboardControl);
         lastTime = lastLength = -1;
         nextUpdate = 0;
         UpdatePlayer();

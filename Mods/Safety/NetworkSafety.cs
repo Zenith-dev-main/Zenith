@@ -9,7 +9,7 @@ using PhotonPlayer = Photon.Realtime.Player;
 
 namespace Zenith.Mods.Safety;
 
-internal sealed class NetworkSafety : Photon.Realtime.IInRoomCallbacks
+internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
 {
     private static readonly NetworkSafety listener = new();
     private static readonly CallWindow calls = new(4, 1f);

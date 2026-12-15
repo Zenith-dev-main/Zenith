@@ -65,11 +65,12 @@ internal sealed class BuiltinHoldables : IDisposable
 
     internal GameObject Get(string id, Transform parent)
     {
-        if (prefabs.TryGetValue(id, out var cached)) return cached;
+        if (prefabs.TryGetValue(id, out var cached) && cached != null) return cached;
         var root = new GameObject("Zenith Builtin " + id); root.SetActive(false); root.transform.SetParent(parent, false);
         if (id.EndsWith("-country-flag", StringComparison.Ordinal))
         {
-            CountryFlag(root, id.Substring(0, 2));
+            try { CountryFlag(root, id.Substring(0, 2)); }
+            catch { Object.Destroy(root); throw; }
             prefabs[id] = root;
             return root;
         }
@@ -154,17 +155,34 @@ internal sealed class BuiltinHoldables : IDisposable
         prefabs[id] = root;
         return root;
     }
+    internal Texture2D? Artwork(string id) =>
+        id.EndsWith("-country-flag", StringComparison.Ordinal) && flagTextures.TryGetValue(id.Substring(0, 2), out var texture) ? texture : null;
+
+    private static Shader FlagShader()
+    {
+        foreach (string name in new[] { "Unlit/Texture", "Universal Render Pipeline/Unlit", "Sprites/Default", "UI/Default" })
+        {
+            var shader = Shader.Find(name);
+            if (shader != null && shader.isSupported) return shader;
+        }
+        throw new InvalidOperationException("Flag texture shader is unavailable.");
+    }
+
     private void CountryFlag(GameObject root, string country)
     {
         if (!flagMaterials.TryGetValue(country, out var material))
         {
             using var stream = typeof(BuiltinHoldables).Assembly.GetManifestResourceStream("Zenith.Flags." + country + ".png") ?? throw new InvalidOperationException("Missing flag artwork: " + country);
-            using var bytes = new System.IO.MemoryStream();
-            stream.CopyTo(bytes);
+            using var reader = new System.IO.BinaryReader(stream);
+            byte[] bytes = reader.ReadBytes(checked((int)stream.Length));
+            var shader = FlagShader();
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { name = "Zenith Flag " + country, wrapMode = TextureWrapMode.Clamp };
-            if (!ImageConversion.LoadImage(texture, bytes.ToArray())) { Object.Destroy(texture); throw new InvalidOperationException("Invalid flag artwork."); }
-            var shader = Shader.Find("Unlit/Texture") ?? throw new InvalidOperationException("Flag texture shader is unavailable.");
-            material = new Material(shader) { name = "Zenith Flag " + country, mainTexture = texture };
+            try
+            {
+                if (!ImageConversion.LoadImage(texture, bytes, true)) throw new InvalidOperationException("Invalid flag artwork: " + country);
+                material = new Material(shader) { name = texture.name, mainTexture = texture };
+            }
+            catch { Object.Destroy(texture); throw; }
             flagTextures.Add(country, texture);
             flagMaterials.Add(country, material);
         }

@@ -44,6 +44,7 @@ public static class SoundboardManager
     public static SoundData? Playing { get; private set; }
     public static SoundData? Selected => Sounds.Count == 0 ? null : Sounds[Mathf.Clamp(SelectedIndex, 0, Sounds.Count - 1)];
     public static event Action? Changed;
+    internal static event Action? Stopped;
 
     private static MonoBehaviour? Host;
     private static Coroutine? Loading;
@@ -234,6 +235,7 @@ public static class SoundboardManager
     public static void Stop()
     {
         ResetPlayback();
+        Stopped?.Invoke();
         Changed?.Invoke();
     }
 
@@ -271,7 +273,11 @@ public static class SoundboardManager
             int step = Shuffle && Sounds.Count > 1 ? UnityEngine.Random.Range(1, Sounds.Count) : 1;
             Skip(step);
         }
-        else Stop();
+        else
+        {
+            ResetPlayback();
+            Changed?.Invoke();
+        }
     }
 
     public static void Shutdown()

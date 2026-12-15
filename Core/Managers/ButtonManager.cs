@@ -22,10 +22,10 @@ public static class ButtonManager
         {
             get
             {
-                string label = Name;
+                string label = TranslationManager.T(Name);
                 if (!string.IsNullOrWhiteSpace(Attribute.Controls)) label += " " + Attribute.Controls;
-                if (Type == ButtonType.Toggle) return $"{label} [{(Enabled ? "ON" : "OFF")}]";
-                return Type == ButtonType.Option ? $"{label}: {Option}" : label;
+                if (Type == ButtonType.Toggle) return $"{label} [{TranslationManager.T(Enabled ? "ON" : "OFF")}]";
+                return Type == ButtonType.Option ? $"{label}: {TranslationManager.T(Option)}" : label;
             }
         }
     }
@@ -148,7 +148,7 @@ public static class ButtonManager
         if (!All.Contains(button)) return;
         if (button.Type == ButtonType.Toggle) SetEnabled(button, !button.Enabled);
         else if (button.Type == ButtonType.Option) ChangeOption(button, 1);
-        else if (Execute(button.Run, button.Name)) Notify(button, button.Attribute.messagePress, $"{button.Name} pressed");
+        else if (Execute(button.Run, button.Name)) Notify(button, button.Attribute.messagePress, $"{TranslationManager.T(button.Name)} {TranslationManager.T("pressed")}");
     }
 
     public static void SetEnabled(string name, bool state) { ButtonData? button = GetButton(name); if (button != null) SetEnabled(button, state); }
@@ -177,8 +177,8 @@ public static class ButtonManager
             OnEnabledModsChanged?.Invoke();
         }
         OnButtonsChanged?.Invoke();
-        if (state) Notify(button, button.Attribute.messageEnable, $"{button.Name} enabled");
-        else Notify(button, button.Attribute.messageDisable, $"{button.Name} disabled");
+        if (state) Notify(button, button.Attribute.messageEnable, $"{TranslationManager.T(button.Name)} {TranslationManager.T("enabled")}");
+        else Notify(button, button.Attribute.messageDisable, $"{TranslationManager.T(button.Name)} {TranslationManager.T("disabled")}");
     }
 
     public static void ChangeOption(ButtonData button, int direction)
@@ -196,7 +196,7 @@ public static class ButtonManager
         if (next == button.OptionIndex) return true;
         button.OptionIndex = next;
         bool success = Execute(button.Run, button.Name);
-        Notify(button, button.Attribute.messagePress, $"{button.Name}: {button.Option}");
+        Notify(button, button.Attribute.messagePress, $"{TranslationManager.T(button.Name)}: {TranslationManager.T(button.Option)}");
         OnButtonsChanged?.Invoke();
         return success;
     }

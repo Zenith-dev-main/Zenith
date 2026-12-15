@@ -9,7 +9,7 @@ public static class CategoryManager
     public const string EnabledMods = "Enabled Mods";
     public const string Favorites = "Favorites";
     public const string Main = "Main";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Weather", "Fun", "Overpowerd", "Soundboard", "Settings" };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
     private static readonly List<string> Categories = new();
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
 
@@ -110,23 +110,50 @@ public static class CategoryManager
         OnPageChanged?.Invoke();
     }
 
+    internal static bool ConfirmingDetected { get; private set; }
+    private static int detectedPage;
+
+    internal static void ConfirmDetected(bool enter)
+    {
+        if (!ConfirmingDetected) return;
+        ConfirmingDetected = false;
+        if (enter) Enter("Detected", detectedPage);
+        else OnPageChanged?.Invoke();
+    }
+
     public static void Open(string category, int page = 0)
+    {
+        if (string.Equals(category, "Detected", StringComparison.OrdinalIgnoreCase))
+        {
+            detectedPage = page;
+            ConfirmingDetected = true;
+            if (SearchManager.Typing) SearchManager.Blur();
+            MenuFeedback.Warning();
+            OnPageChanged?.Invoke();
+            return;
+        }
+        Enter(category, page);
+    }
+
+    private static void Enter(string category, int page)
     {
         category = GroupName(category);
         string? found = Categories.FirstOrDefault(c => string.Equals(c, category, StringComparison.OrdinalIgnoreCase));
         if (found == null) return;
         SearchManager.Close();
+        ConfirmingDetected = false;
         CurrentCategory = found;
         PageNumber = Mathf.Clamp(page, 0, TotalPages - 1);
         OnPageChanged?.Invoke();
     }
 
     public static void GoHome() => Back();
-    public static void Back() { SearchManager.Close(); CurrentCategory = Home; PageNumber = 0; OnPageChanged?.Invoke(); }
+    public static void Back() { ConfirmingDetected = false; SearchManager.Close(); CurrentCategory = Home; PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SearchChanged() { PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SetPageLimit(int limit) { PageLimit = Mathf.Clamp(limit, 1, 12); Refresh(); }
     public static void NextPage()
     {
+        if (ConfirmingDetected) return;
         if (TotalPages > 1) MenuFeedback.Play();
         PageNumber = (PageNumber + 1) % TotalPages;
         OnPageChanged?.Invoke();
@@ -134,6 +161,7 @@ public static class CategoryManager
 
     public static void PreviousPage()
     {
+        if (ConfirmingDetected) return;
         if (TotalPages > 1) MenuFeedback.Back();
         PageNumber = (PageNumber + TotalPages - 1) % TotalPages;
         OnPageChanged?.Invoke();
