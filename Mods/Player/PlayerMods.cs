@@ -80,18 +80,15 @@ public static class PlayerMods
     [MenuDisable("Beacons")]
     public static void StopBeacons() => PlayerESPRuntime.ClearBeacons();
 
-    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 6, Description = "Aim and select a player; uses Settings > Network & Privacy > Tag Method")]
+    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Detected", Order = 6, Description = "Aim and select a player; uses Settings > Tag Method")]
     public static void TG()
     {
-        if (!NetworkSafety.AllowTagMod("Tag Gun") || !PortTools.Ready || GunLib.AimHand == null)
-        {
-            gunTarget = null;
-            GunLib.Hide();
-            return;
-        }
+        if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Gun")) { Zenith.Mods.Safety.NetworkSafety.CancelTag(); GunLib.Hide(); return; }
+        if (!PortTools.Ready || GunLib.AimHand == null) { Zenith.Mods.Safety.NetworkSafety.CancelTag(); GunLib.Hide(); return; }
         bool grip = GunLib.AimPressed, trigger = GunLib.SelectPressed;
         if (GunLib.UpdateRigGun(GunLib.AimHand, grip, trigger, ref gunTarget) && gunTarget != null)
-            NetworkSafety.TryTag(gunTarget, true);
+            Zenith.Mods.Safety.NetworkSafety.TryTag(gunTarget, true);
+        else Zenith.Mods.Safety.NetworkSafety.CancelTag();
     }
 
     [MenuEnable("Tag Gun")]
@@ -104,12 +101,12 @@ public static class PlayerMods
     }
 
     [MenuDisable("Tag Gun")]
-    public static void TGStop() { gunTarget = null; GunLib.Cleanup(); }
+    public static void TGStop() { Zenith.Mods.Safety.NetworkSafety.CancelTag(); gunTarget = null; GunLib.Cleanup(); }
 
-    [MenuButton("Tag Self", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 7, Description = "Tag the local player as the room host")]
+    [MenuButton("Tag Self", ButtonType.Toggle, Category = "Detected", Order = 7, Description = "Private modded tag room master only; does not teleport your rig")]
     public static void TagSelf()
     {
-        if (!NetworkSafety.AllowTagMod("Tag Self")) return;
+        if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Self")) return;
         ButtonManager.SetEnabled("Tag Self", false);
         if (NetworkSystem.Instance == null || VRRig.LocalRig == null || TagManager.IsTagged(VRRig.LocalRig)) return;
         if (!NetworkSystem.Instance.IsMasterClient || GorillaGameManager.instance is not GorillaTagManager)
@@ -117,8 +114,8 @@ public static class PlayerMods
             Zenith.Libraries.Notifications.NotifyLib.MessageToast("Tag Self requires the tag room master.", 3500);
             return;
         }
-        if (NetworkSystem.Instance.LocalPlayer != null && NetworkSafety.TryRPC())
-            NetworkSafety.TagHost();
+        if (NetworkSystem.Instance.LocalPlayer != null && Zenith.Mods.Safety.NetworkSafety.TryRPC())
+            TagManager.Instance.AddInfected(NetworkSystem.Instance.LocalPlayer);
     }
 
     [MenuEnable("Tag Self")]
@@ -129,10 +126,10 @@ public static class PlayerMods
         ButtonManager.SetEnabled("Tag Aura", false);
     }
 
-    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 8, Description = "Automatically tag eligible players using Settings > Network & Privacy > Tag Method")]
+    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Detected", Order = 8, Description = "Automatically tag eligible players using Settings > Tag Method")]
     public static void TagAura()
     {
-        if (!NetworkSafety.AllowTagMod("Tag Aura")) return;
+        if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Aura")) return;
         TagNearby();
     }
 
@@ -143,11 +140,13 @@ public static class PlayerMods
         ButtonManager.SetEnabled("Tag Self", false);
         ButtonManager.SetEnabled("Tag All", false);
     }
+    [MenuDisable("Tag Aura")]
+    public static void StopTagAura() => Zenith.Mods.Safety.NetworkSafety.CancelTag();
 
-    [MenuButton("Tag All", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 9, Description = "Queue eligible players using Settings > Network & Privacy > Tag Method. Extended Reach includes distant players.")]
+    [MenuButton("Tag All", ButtonType.Toggle, Category = "Detected", Order = 9, Description = "Queue eligible players using Settings > Tag Method; Extended Reach includes distant players")]
     public static void TagAll()
     {
-        if (!NetworkSafety.AllowTagMod("Tag All")) return;
+        if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag All")) return;
         TagAllQueue.Tick();
     }
 
@@ -166,6 +165,6 @@ public static class PlayerMods
     {
         if (VRRigCache.ActiveRigs == null) return;
         foreach (VRRig rig in VRRigCache.ActiveRigs)
-            if (rig != null) NetworkSafety.TryTag(rig);
+            if (rig != null) Zenith.Mods.Safety.NetworkSafety.TryTag(rig);
     }
 }

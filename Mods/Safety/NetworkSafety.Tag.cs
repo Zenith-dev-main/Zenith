@@ -1,138 +1,188 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
 
-using GorillaGameModes;
-using Photon.Pun;
-using UnityEngine;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Libraries.Notifications;
 using Zenith.Stuff;
+using GorillaGameModes;
+using Photon.Pun;
+using UnityEngine;
 
 namespace Zenith.Mods.Safety;
 
 internal sealed partial class NetworkSafety
 {
     internal static event Action<VRRig>? TagRequested;
-    private static float nextAttempt, nextNotice;
-    private static readonly Dictionary<int, float> TagCooldowns = new();
-    internal static bool ExtendedTags => ButtonManager.GetButton("Tag Method")?.OptionIndex == 1;
-    internal static bool ModdedRoomGuard { get; private set; }
-    private const string GuardNotice = "Tag tools require a private MODDED room while Modded Tag Guard is on.";
+    internal static bool ModdedRoomGuard;
+    private static readonly CallWindow Calls = new(4, 1f);
+    private static readonly Dictionary<VRRig, float> Targets = new();
+    private static Photon.Realtime.Room? room;
+    private static float nextNotice;
+    internal static bool ExtendedTags { get; private set; }
+    internal static bool TagPending => pendingTarget != null;
+    private static VRRig? pendingTarget, movedRig;
+    private static Vector3 savedPosition, savedLeft, savedRight;
+    private static Quaternion savedRotation;
+    private static object? tagRoom;
+    private static float tagDeadline, nextTagRequest;
 
-    [MenuButton("Modded Tag Guard", ButtonType.Toggle, Category = "Settings", Order = 32, DefaultEnabled = false, runOption = RunOption.Once, Notify = false,
-        Description = "ON: private MODDED rooms only. OFF: allow tag tools in other rooms and show a warning")]
-    public static void ModdedTagGuard() => ModdedRoomGuard = true;
-
-    [MenuDisable("Modded Tag Guard")]
-    public static void DisableModdedTagGuard()
+    internal static void SetTagMethod(int index)
     {
-        ModdedRoomGuard = false;
-        if (!ButtonManager.Restoring)
-            NotifyLib.SendNotificationALL("WARNING: Modded Tag Guard is OFF. Tag tools can run in non-modded rooms. Using them can result in a ban.", 7000);
-    }
-
-    [MenuButton("Tag Method", ButtonType.Option, Category = "Settings", Order = 34, Options = new[] { "Normal Reach", "Extended Reach" },
-        Description = "Normal Reach uses hand distance. Extended Reach lets you request tags on distant eligible players.")]
-    public static void SetTagMethod() => nextNotice = 0f;
-
-    private static bool GuardAllowsRoom()
-    {
-        if (!ModdedRoomGuard) return true;
-        var room = PhotonNetwork.CurrentRoom;
-        return room != null && !room.IsVisible && room.CustomProperties?["gameMode"] is string mode &&
-            mode.IndexOf("MODDED", StringComparison.OrdinalIgnoreCase) >= 0;
-    }
-
-    private static bool HostInfection(GorillaTagManager manager) =>
-        PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && GuardAllowsRoom() && PhotonNetwork.IsMasterClient &&
-        NetworkSystem.Instance != null && NetworkSystem.Instance.IsMasterClient && !manager.isCurrentlyTag &&
-        manager.currentInfected != null;
-
-    internal static void TagHost()
-    {
-        if (GorillaGameManager.instance is GorillaTagManager manager && HostInfection(manager))
-            manager.AddInfectedPlayer(NetworkSystem.Instance.LocalPlayer);
-        else SafetyMods.Toast("Tag Self requires hosting an infection round.");
+        CancelTag();
+        ExtendedTags = index == 1;
     }
 
     internal static bool AllowTagMod(string name)
     {
-        bool ready = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && NetworkSystem.Instance != null &&
-            GorillaGameManager.instance is GorillaTagManager;
-        if (ready && GuardAllowsRoom()) return true;
+        bool allowed = PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null;
+        if (allowed && ModdedRoomGuard)
+        {
+            object? mode = PhotonNetwork.CurrentRoom!.CustomProperties["gameMode"];
+            allowed = !PhotonNetwork.CurrentRoom.IsVisible && mode is string value && value.IndexOf("MODDED", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+        if (allowed) return true;
         ButtonManager.SetEnabled(name, false);
-        SafetyMods.Toast(ready ? GuardNotice : "Join a tag or infection room first.");
+        if (Time.unscaledTime >= nextNotice)
+        {
+            nextNotice = Time.unscaledTime + 3f;
+            SafetyMods.Toast(!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null ? "Join a room before using tag tools." : "Tag tools require a private MODDED room while Modded Tag Guard is on.");
+        }
         return false;
     }
 
+
+
     internal static string? TagReadiness()
     {
-        if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null || NetworkSystem.Instance == null || GorillaTagger.Instance == null ||
-            NetworkSystem.Instance.LocalPlayer == null || VRRig.LocalRig == null || !VRRig.LocalRig.enabled)
-            return "Waiting for a room and local tracking.";
-        if (!GuardAllowsRoom()) return GuardNotice;
-        if (GorillaGameManager.instance is not GorillaTagManager manager) return "This mode does not support tagging.";
-        if (ExtendedTags && HostInfection(manager)) return null;
-        return manager.LocalIsTagged(NetworkSystem.Instance.LocalPlayer) ? null : "You need to be tagged first.";
+        if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null || NetworkSystem.Instance == null || GorillaTagger.Instance == null) return "Join a room before using tag tools.";
+        VRRig local = VRRig.LocalRig;
+        var player = NetworkSystem.Instance.LocalPlayer;
+        if (local == null || (!local.enabled && movedRig != local) || player == null) return "Tag tools need your normal local rig.";
+        if (GorillaGameManager.instance is not GorillaTagManager manager) return "This game mode does not support tag tools.";
+        if (!(ExtendedTags && NetworkSystem.Instance.IsMasterClient) && !manager.LocalIsTagged(player)) return "You must be tagged before tagging other players.";
+        return null;
     }
 
-    internal static bool CanTagTarget(VRRig? rig) => TagRejection(rig) == null;
-
-    private static string? TagRejection(VRRig? rig)
+    internal static string? TagRejection(VRRig? target)
     {
-        var reason = TagReadiness();
-        if (reason != null) return reason;
-        if (rig == null || rig == VRRig.LocalRig || rig.isLocal || rig.isOfflineVRRig || rig.Creator == null ||
-            !rig.gameObject.activeInHierarchy) return "Select another active player.";
-
+        string? readiness = TagReadiness();
+        if (readiness != null) return readiness;
+        VRRig local = VRRig.LocalRig;
         var manager = (GorillaTagManager)GorillaGameManager.instance;
-        if (manager.LocalIsTagged(rig.Creator)) return "That player is already tagged.";
-        bool extended = ExtendedTags;
-        if (extended && HostInfection(manager)) return null;
-        if (!manager.LocalCanTag(NetworkSystem.Instance.LocalPlayer, rig.Creator)) return "That player cannot currently be tagged.";
-
-        var tagger = GorillaTagger.Instance;
-        if (tagger.leftHandTransform == null || tagger.rightHandTransform == null) return "Player tracking is not ready.";
-        Vector3 target = rig.transform.position;
-        float left = (tagger.leftHandTransform.position - target).sqrMagnitude;
-        float right = (tagger.rightHandTransform.position - target).sqrMagnitude;
-        if (!float.IsFinite(left) || !float.IsFinite(right)) return "Player tracking is not ready.";
-        if (!extended && (!float.IsFinite(tagger.maxTagDistance) || tagger.maxTagDistance <= 0f)) return "Tag reach is not available.";
-        return WithinTagReach(extended, tagger.maxTagDistance, left, right) ? null : "The selected player is outside normal hand reach.";
+        if (target == null || target == local || !target.gameObject.activeInHierarchy || target.isLocal || target.isOfflineVRRig || target.Creator == null) return "Select another active player.";
+        if (!Finite(target.transform.position)) return "Player tracking is not ready.";
+        if (manager.LocalIsTagged(target.Creator)) return "That player is already tagged.";
+        if (ExtendedTags && NetworkSystem.Instance.IsMasterClient) return null;
+        if (!manager.LocalCanTag(NetworkSystem.Instance.LocalPlayer, target.Creator)) return "That player cannot currently be tagged.";
+        Transform left = GorillaTagger.Instance.leftHandTransform, right = GorillaTagger.Instance.rightHandTransform;
+        if (left == null || right == null || !Finite(left.position) || !Finite(right.position) || !Finite(target.transform.position)) return "Player tracking is not ready.";
+        if (ExtendedTags) return null;
+        float reach = GorillaTagger.Instance.maxTagDistance;
+        if (!Finite(reach) || reach <= 0f) return "Tag reach is not available.";
+        reach = Mathf.Min(reach, 2f);
+        float distance = Mathf.Min((left.position - target.transform.position).sqrMagnitude, (right.position - target.transform.position).sqrMagnitude);
+        return distance <= reach * reach ? null : "The selected player is outside normal hand reach.";
     }
 
-    private static bool WithinTagReach(bool useExtended, float maxDistance, float leftSquared, float rightSquared)
+    internal static bool CanTagTarget(VRRig? target) => TagRejection(target) == null;
+    private static float nextTagNotice;
+    internal static bool TryTag(VRRig target, bool notify = false)
     {
-        if (!float.IsFinite(leftSquared) || !float.IsFinite(rightSquared)) return false;
-        if (useExtended) return true;
-        float reach = Math.Min(2f, maxDistance);
-        return reach > 0 && Math.Min(leftSquared, rightSquared) <= reach * reach;
-    }
-
-    internal static bool TryTag(VRRig rig, bool notify = false)
-    {
-        float now = Time.unscaledTime;
-        if (now < nextAttempt && ReferenceEquals(rpcRoom, PhotonNetwork.CurrentRoom)) return false;
-        var reason = TagRejection(rig);
-        if (reason != null)
+        if (TagPending) return false;
+        string? rejection = TagRejection(target);
+        if (rejection != null)
         {
-            if (notify && now >= nextNotice)
-            {
-                nextNotice = now + 3f;
-                SafetyMods.Toast(reason);
-            }
+            if (notify && Time.unscaledTime >= nextTagNotice) { nextTagNotice = Time.unscaledTime + 3f; SafetyMods.Toast(rejection); }
             return false;
         }
-        int actor = rig.Creator.ActorNumber;
-        if (ReferenceEquals(rpcRoom, PhotonNetwork.CurrentRoom) && TagCooldowns.TryGetValue(actor, out float next) && now < next) return false;
+        if (!ReferenceEquals(room, PhotonNetwork.CurrentRoom)) Reset();
+        float now = Time.unscaledTime;
+        if (Targets.TryGetValue(target, out float next) && now < next) return false;
         if (!TryRPC()) return false;
-        TagCooldowns[actor] = now + 0.5f;
-        nextAttempt = now + 0.3f;
-        var manager = (GorillaTagManager)GorillaGameManager.instance;
-        if (ExtendedTags && HostInfection(manager)) manager.AddInfectedPlayer(rig.Creator);
-        else GameMode.ReportTag(rig.Creator);
-        TagRequested?.Invoke(rig);
+        Targets[target] = now + 0.5f;
+        if (ExtendedTags && NetworkSystem.Instance.IsMasterClient)
+        {
+            TagManager.Instance.AddInfected(target.Creator);
+            TagRequested?.Invoke(target);
+            return true;
+        }
+        if (ExtendedTags)
+        {
+            VRRig local = VRRig.LocalRig;
+            if (local.leftHand.rigTarget == null || local.rightHand.rigTarget == null) return false;
+            PortTools.Register(CancelTag, TickTag);
+            movedRig = local;
+            pendingTarget = target;
+            tagRoom = PhotonNetwork.CurrentRoom;
+            savedPosition = local.transform.position;
+            savedRotation = local.transform.rotation;
+            savedLeft = local.leftHand.rigTarget.position;
+            savedRight = local.rightHand.rigTarget.position;
+            tagDeadline = now + 0.75f;
+            nextTagRequest = now + 0.15f;
+            local.enabled = false;
+            TickTag();
+            return true;
+        }
+        GameMode.ReportTag(target.Creator);
+        TagRequested?.Invoke(target);
         return true;
+    }
+
+    private static void TickTag()
+    {
+        try
+        {
+            VRRig? target = pendingTarget;
+            if (!ExtendedTags || movedRig == null || target == null || !ReferenceEquals(tagRoom, PhotonNetwork.CurrentRoom) || !PhotonNetwork.InRoom || Time.unscaledTime >= tagDeadline || TagRejection(target) != null)
+            {
+                CancelTag();
+                return;
+            }
+            Vector3 point = target.transform.position;
+            movedRig.transform.position = point - Vector3.up * 3f;
+            movedRig.leftHand.rigTarget.position = point;
+            movedRig.rightHand.rigTarget.position = point;
+            if (Time.unscaledTime < nextTagRequest || !TryRPC()) return;
+            nextTagRequest = Time.unscaledTime + 0.1f;
+            GameMode.ReportTag(target.Creator);
+        TagRequested?.Invoke(target);
+        }
+        catch
+        {
+            CancelTag();
+            throw;
+        }
+    }
+
+    internal static void CancelTag()
+    {
+        if (movedRig != null)
+        {
+            movedRig.transform.SetPositionAndRotation(savedPosition, savedRotation);
+            if (movedRig.leftHand.rigTarget != null) movedRig.leftHand.rigTarget.position = savedLeft;
+            if (movedRig.rightHand.rigTarget != null) movedRig.rightHand.rigTarget.position = savedRight;
+            movedRig.enabled = true;
+        }
+        movedRig = pendingTarget = null;
+        tagRoom = null;
+        PortTools.RemoveTick(TickTag);
+    }
+
+    internal static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    internal static bool Finite(Vector3 value) => Finite(value.x) && Finite(value.y) && Finite(value.z);
+
+
+    [MenuButton("Tag Method", ButtonType.Option, Category = "Settings", Order = 34, Options = new[] { "Normal Reach", "Extended Reach" }, Description = "Normal Reach uses tracked hands; Extended Reach temporarily moves the network rig to the selected target")]
+    public static void TagMethod() => NetworkSafety.SetTagMethod(ButtonManager.GetButton("Tag Method")!.OptionIndex);
+
+    [MenuButton("Modded Tag Guard", ButtonType.Toggle, Category = "Settings", Order = 32, DefaultEnabled = false, runOption = RunOption.Once, Notify = false, Description = "ON: private MODDED rooms only. OFF: allow tag tools in other rooms and show a warning")]
+    public static void ModdedTagGuard() => NetworkSafety.ModdedRoomGuard = true;
+    [MenuDisable("Modded Tag Guard")]
+    public static void DisableModdedTagGuard()
+    {
+        NetworkSafety.ModdedRoomGuard = false;
+        NotifyLib.SendNotificationALL("WARNING: Modded Tag Guard is OFF. Tag tools can run in non-modded rooms. Using them can result in a ban.", 7000);
     }
 }

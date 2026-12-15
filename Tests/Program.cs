@@ -90,14 +90,14 @@ Call(buttons, "ChangeOption", tagMethod, 1);
 Check(!ExtendedSelected(), "Tag Method did not cycle back to Normal Reach.");
 Check((bool)Call(buttons, "SetOption", tagMethod, 1)! && ExtendedSelected(), "Saved Extended Reach option did not restore.");
 dataType.GetField("OptionIndex")!.SetValue(tagMethod, 0);
+Call(networkSafety, "TagMethod");
 Check(!ExtendedSelected(), "Extended Reach survived a reset to Normal Reach.");
-bool InReach(bool extended, float max, float leftSquared, float rightSquared) =>
-    (bool)Call(networkSafety, "WithinTagReach", extended, max, leftSquared, rightSquared)!;
-Check(InReach(true, 2f, 25f, 36f), "Extended Reach still uses hand distance.");
-Check(!InReach(false, 2f, 25f, 36f), "Normal Reach accepts distant players.");
-Check(InReach(false, 2f, 4f, 9f) && InReach(false, 2f, 9f, 4f), "Normal Reach must accept either hand at the boundary.");
-Check(!InReach(false, 4f, 5f, 6f) && !InReach(false, 1f, 2f, 3f), "Normal Reach lost its distance limit.");
-Check(!InReach(true, 2f, float.NaN, 1f) && !InReach(true, 2f, 1f, float.PositiveInfinity), "Invalid tracking was accepted.");
+bool Finite(float value) => (bool)networkSafety.GetMethod("Finite", AllStatic, new[] { typeof(float) })!.Invoke(null, new object[] { value })!;
+Check(Finite(0f) && Finite(-2f) && Finite(float.MaxValue), "Finite tracking values rejected.");
+Check(!Finite(float.NaN) && !Finite(float.PositiveInfinity) && !Finite(float.NegativeInfinity), "Invalid tracking accepted.");
+Check(!(bool)Property(networkSafety, "TagPending")!, "A tag is pending before any request.");
+foreach (var label in new[] { "Tag Gun", "Tag Self", "Tag Aura", "Tag All" })
+    Check((string)ButtonAttribute(label, "Category") == "Detected", label + " differs from ChudOS placement.");
 var poseType = Type("Core.PalmPose");
 var palmType = Type("Core.PalmSettings");
 var leftPreset = Call(palmType, "Preset", false)!;

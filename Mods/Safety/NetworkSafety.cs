@@ -12,9 +12,8 @@ namespace Zenith.Mods.Safety;
 internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
 {
     private static readonly NetworkSafety listener = new();
-    private static readonly CallWindow calls = new(4, 1f);
     private static readonly CallWindow changes = new(4, 3f);
-    private static Photon.Realtime.Room? rpcRoom, masterRoom;
+    private static Photon.Realtime.Room? masterRoom;
     private static bool watching, leaving;
     internal static bool RPCProtection { get; private set; } = true;
 
@@ -27,22 +26,17 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
 
     internal static void Reset()
     {
-        rpcRoom = null;
-        calls.Reset();
-        TagCooldowns.Clear();
-        nextAttempt = nextNotice = 0f;
+        CancelTag();
+        room = PhotonNetwork.CurrentRoom;
+        Targets.Clear();
+        Calls.Reset();
     }
 
     internal static bool TryRPC()
     {
-        var room = PhotonNetwork.CurrentRoom;
-        if (room == null || !PhotonNetwork.InRoom || !PhotonNetwork.IsConnectedAndReady || PhotonNetwork.LocalPlayer == null) return false;
-        if (!ReferenceEquals(room, rpcRoom))
-        {
-            Reset();
-            rpcRoom = room;
-        }
-        return !RPCProtection || calls.TryTake(Time.unscaledTime);
+        if (!PhotonNetwork.InRoom || !PhotonNetwork.IsConnectedAndReady || PhotonNetwork.LocalPlayer == null) return false;
+        if (!ReferenceEquals(room, PhotonNetwork.CurrentRoom)) Reset();
+        return !RPCProtection || Calls.TryTake(Time.unscaledTime);
     }
 
     [MenuButton("Rapid Master Protection", ButtonType.Toggle, Category = "Safety", Order = 14, DefaultEnabled = true, runOption = RunOption.Once,
@@ -89,7 +83,7 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
     }
 
     public void OnPlayerEnteredRoom(PhotonPlayer player) { }
-    public void OnPlayerLeftRoom(PhotonPlayer player) => TagCooldowns.Remove(player.ActorNumber);
+    public void OnPlayerLeftRoom(PhotonPlayer player) { foreach (var rig in Targets.Keys.Where(r => r == null || r.Creator == null || r.Creator.ActorNumber == player.ActorNumber).ToArray()) Targets.Remove(rig); }
     public void OnRoomPropertiesUpdate(Hashtable properties) { }
     public void OnPlayerPropertiesUpdate(PhotonPlayer player, Hashtable properties) { }
 }

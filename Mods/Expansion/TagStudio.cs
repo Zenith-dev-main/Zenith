@@ -16,32 +16,23 @@ internal sealed class TagStudio : ExpansionWindowFeature
     private float next, scheduledAt, delay = 5f;
     private bool scheduled;
     private int requests;
-    private static Harmony? aimPatch;
-    private static int paintUsers;
-    private bool watchingPaint;
+    private Harmony? aimPatch;
     private LineRenderer? route;
     private static int aimActor = -1;
     private static bool aimEnabled;
     private static float lastShotSpeed = 20f;
     private int actor = -1;
-    private string status = "Uses Settings > Network & Privacy > Tag Method and Modded Tag Guard.";
+    private string status = "Uses your existing Tag Method and Modded Tag Guard settings.";
     protected override void Setup()
     {
         OpenWindow(873500 + Array.IndexOf(Modes, Mode), Mode);
         route = Line("Tag Studio Guide");
-        route.enabled = false;
         NetworkSafety.TagRequested += Request;
         if (Mode is "PaintBrawl Aim Assist" or "PaintBrawl Shot Predictor")
         {
             if (Mode == "PaintBrawl Aim Assist") aimEnabled = true; else route.positionCount = 24;
-            if (aimPatch == null)
-            {
-                var patch = new Harmony("Zenith.PaintBrawl");
-                patch.Patch(AccessTools.Method(typeof(SlingshotProjectile), "Launch"), prefix: new HarmonyMethod(typeof(TagStudio), nameof(Aim)));
-                aimPatch = patch;
-            }
-            watchingPaint = true;
-            paintUsers++;
+            aimPatch = new Harmony("Zenith.Beta4." + (Mode == "PaintBrawl Aim Assist" ? "PaintAim" : "ShotPredict"));
+            aimPatch.Patch(AccessTools.Method(typeof(SlingshotProjectile), "Launch"), prefix: new HarmonyMethod(typeof(TagStudio), nameof(Aim)));
         }
     }
     private void Request(VRRig target)
@@ -52,7 +43,7 @@ internal sealed class TagStudio : ExpansionWindowFeature
     {
         if (__2 == null || !__2.IsLocal || __1.sqrMagnitude < 0.01f) return;
         lastShotSpeed = Mathf.Clamp(__1.magnitude, 1f, 100f);
-        if (!aimEnabled || PhotonNetwork.CurrentRoom?.IsVisible != false || GorillaGameManager.instance is not GorillaPaintbrawlManager manager) return;
+        if (!aimEnabled || GorillaGameManager.instance is not GorillaPaintbrawlManager manager) return;
         foreach (var rig in VRRigCache.ActiveRigs)
         {
             if (rig == null || rig.Creator?.ActorNumber != aimActor || !manager.LocalCanHit(NetworkSystem.Instance.LocalPlayer, rig.Creator)) continue;
@@ -65,15 +56,10 @@ internal sealed class TagStudio : ExpansionWindowFeature
     {
         if (route == null) return;
         if (Time.unscaledTime < next) return; next = Time.unscaledTime + 0.1f;
-        if (Mode == "PaintBrawl Aim Assist")
-        {
-            aimActor = actor;
-            status = PhotonNetwork.CurrentRoom?.IsVisible == false ? "Select a player in a PaintBrawl match." : "Aim Assist requires a private match.";
-        }
+        if (Mode == "PaintBrawl Aim Assist") aimActor = actor;
         if (Mode == "Round-Start Tag Scheduler" && (!scheduled || Time.unscaledTime < scheduledAt)) return;
         bool action = Mode is "Tag All Except" or "Selected-Player Tag Queue" or "Touch Tag" or "Defensive Touch Tag" or "Round-Start Tag Scheduler";
         if (action && !NetworkSafety.AllowTagMod(Mode)) return;
-        route.enabled = false;
         VRRig? closest = null;
         foreach (var rig in VRRigCache.ActiveRigs)
         {
@@ -92,7 +78,6 @@ internal sealed class TagStudio : ExpansionWindowFeature
             if (include) NetworkSafety.TryTag(rig);
             if (rig.Creator.ActorNumber == actor && Mode == "PaintBrawl Shot Predictor")
             {
-                route.enabled = true;
                 Vector3 origin = CreativeTools.Right.position, direction = (rig.headMesh.transform.position - origin).normalized;
                 float duration = Mathf.Clamp(Vector3.Distance(origin, rig.headMesh.transform.position) / lastShotSpeed, 0.1f, 2f);
                 for (int i = 0; i < 24; i++) { float t = duration * i / 23f; route.SetPosition(i, origin + direction * lastShotSpeed * t + Physics.gravity * (0.5f * t * t)); }
@@ -101,7 +86,6 @@ internal sealed class TagStudio : ExpansionWindowFeature
         }
         if (Mode == "Infection Route Coach" && closest != null)
         {
-            route.enabled = true;
             route.SetPosition(0, CreativeTools.Position); route.SetPosition(1, closest.transform.position);
             status = "Nearest untagged player: " + closest.Creator.NickName + ". Guide is a straight line, not a path through walls.";
         }
@@ -129,55 +113,45 @@ internal sealed class TagStudio : ExpansionWindowFeature
         MenuHelper.Label("A submitted request is not confirmation that the game accepted a tag.");
         GUI.DragWindow();
     }
-    protected override void Cleanup()
-    {
-        NetworkSafety.TagRequested -= Request;
-        if (Mode == "PaintBrawl Aim Assist") { aimEnabled = false; aimActor = -1; }
-        if (watchingPaint && --paintUsers == 0)
-        {
-            aimPatch?.UnpatchSelf();
-            aimPatch = null;
-        }
-        base.Cleanup();
-    }
+    protected override void Cleanup() { NetworkSafety.TagRequested -= Request; if (aimPatch != null) { aimPatch.UnpatchSelf(); if (Mode == "PaintBrawl Aim Assist") { aimEnabled = false; aimActor = -1; } } if (Mode is "Tag All Except" or "Selected-Player Tag Queue" or "Touch Tag" or "Defensive Touch Tag" or "Round-Start Tag Scheduler") NetworkSafety.CancelTag(); base.Cleanup(); }
     private static readonly string[] Modes = { "Tag All Except", "Selected-Player Tag Queue", "Touch Tag", "Defensive Touch Tag", "Round-Start Tag Scheduler", "PaintBrawl Aim Assist", "PaintBrawl Shot Predictor", "Tag Cooldown HUD", "Tag Attempt Monitor", "Infection Route Coach" };
-    [MenuButton("Tag All Except", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2100, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Tag All Except", ButtonType.Toggle, Category = "Detected", Order = 2100, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start0() => Enable<TagStudio>("Tag All Except");
     [MenuDisable("Tag All Except")]
     public static void Stop0() => Disable("Tag All Except");
-    [MenuButton("Selected-Player Tag Queue", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2101, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Selected-Player Tag Queue", ButtonType.Toggle, Category = "Detected", Order = 2101, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start1() => Enable<TagStudio>("Selected-Player Tag Queue");
     [MenuDisable("Selected-Player Tag Queue")]
     public static void Stop1() => Disable("Selected-Player Tag Queue");
-    [MenuButton("Touch Tag", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2102, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Touch Tag", ButtonType.Toggle, Category = "Detected", Order = 2102, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start2() => Enable<TagStudio>("Touch Tag");
     [MenuDisable("Touch Tag")]
     public static void Stop2() => Disable("Touch Tag");
-    [MenuButton("Defensive Touch Tag", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2103, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Defensive Touch Tag", ButtonType.Toggle, Category = "Detected", Order = 2103, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start3() => Enable<TagStudio>("Defensive Touch Tag");
     [MenuDisable("Defensive Touch Tag")]
     public static void Stop3() => Disable("Defensive Touch Tag");
-    [MenuButton("Round-Start Tag Scheduler", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2104, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Round-Start Tag Scheduler", ButtonType.Toggle, Category = "Detected", Order = 2104, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start4() => Enable<TagStudio>("Round-Start Tag Scheduler");
     [MenuDisable("Round-Start Tag Scheduler")]
     public static void Stop4() => Disable("Round-Start Tag Scheduler");
-    [MenuButton("PaintBrawl Aim Assist", ButtonType.Toggle, Category = "Detected", RememberState = false, Order = 2105, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("PaintBrawl Aim Assist", ButtonType.Toggle, Category = "Detected", Order = 2105, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start5() => Enable<TagStudio>("PaintBrawl Aim Assist");
     [MenuDisable("PaintBrawl Aim Assist")]
     public static void Stop5() => Disable("PaintBrawl Aim Assist");
-    [MenuButton("PaintBrawl Shot Predictor", ButtonType.Toggle, Category = "Detected", RememberState = false, Order = 2106, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("PaintBrawl Shot Predictor", ButtonType.Toggle, Category = "Detected", Order = 2106, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start6() => Enable<TagStudio>("PaintBrawl Shot Predictor");
     [MenuDisable("PaintBrawl Shot Predictor")]
     public static void Stop6() => Disable("PaintBrawl Shot Predictor");
-    [MenuButton("Tag Cooldown HUD", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2107, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Tag Cooldown HUD", ButtonType.Toggle, Category = "Detected", Order = 2107, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start7() => Enable<TagStudio>("Tag Cooldown HUD");
     [MenuDisable("Tag Cooldown HUD")]
     public static void Stop7() => Disable("Tag Cooldown HUD");
-    [MenuButton("Tag Attempt Monitor", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2108, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Tag Attempt Monitor", ButtonType.Toggle, Category = "Detected", Order = 2108, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start8() => Enable<TagStudio>("Tag Attempt Monitor");
     [MenuDisable("Tag Attempt Monitor")]
     public static void Stop8() => Disable("Tag Attempt Monitor");
-    [MenuButton("Infection Route Coach", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 2109, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
+    [MenuButton("Infection Route Coach", ButtonType.Toggle, Category = "Detected", Order = 2109, runOption = RunOption.Once, Description = "Tag and PaintBrawl workshop; respects mode eligibility and the selected tag method.")]
     public static void Start9() => Enable<TagStudio>("Infection Route Coach");
     [MenuDisable("Infection Route Coach")]
     public static void Stop9() => Disable("Infection Route Coach");
