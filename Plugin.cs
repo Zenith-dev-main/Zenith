@@ -29,3 +29,4 @@ public class Plugin : BaseUnityPlugin
         if (Runtime != null) Destroy(Runtime);
     }
 }
+// TODO: Figure out why this works before touching it again.
