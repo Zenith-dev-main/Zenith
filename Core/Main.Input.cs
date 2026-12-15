@@ -25,6 +25,8 @@ public partial class Main
     private static float PreviousDepth;
     private static Transform? Palm;
     private static bool RightPalm;
+    private static Quaternion PalmBase, PalmTurn;
+    private static Vector3 PalmOffset;
 
     private static void CheckOpen(Keyboard? keyboard)
     {
@@ -148,11 +150,12 @@ public partial class Main
             if (button != null) button.Press();
             else if (SearchManager.Typing && (!View.KeyboardVisible || !MenuLayout.Keyboard.Contains(point))) SearchManager.Blur();
         }
-        else if (MenuLayout.Panel.Contains(point) && !SoundboardControlOpen && CategoryManager.TotalPages > 1)
+        else if (MenuLayout.Panel.Contains(point) && !SoundboardControlOpen && (PositionOpen || CategoryManager.TotalPages > 1))
         {
             float wheel = mouse.scroll.ReadValue().y;
-            if (wheel > 0) CategoryManager.PreviousPage();
-            if (wheel < 0) CategoryManager.NextPage();
+            if (PositionOpen && wheel != 0) View.ChangeAxis(wheel > 0 ? -1 : 1);
+            else if (wheel > 0) CategoryManager.PreviousPage();
+            else if (wheel < 0) CategoryManager.NextPage();
         }
     }
 
@@ -167,8 +170,7 @@ public partial class Main
         Palm = RightPalm ? tagger.rightHandTransform : tagger.leftHandTransform;
         Transform menu = MenuMain.transform;
         menu.SetParent(Palm, false);
-        menu.localScale = Vector3.one * (0.00044f * MenuSettings.Size);
-        FaceHead(true);
+        UpdatePlacement(true);
         ClearPointer();
         FingerPointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         FingerPointer.name = "Zenith Finger";
@@ -185,21 +187,38 @@ public partial class Main
             if (shader != null) PointerMaterial = new Material(shader) { color = MenuOutlineColor };
         }
         if (PointerMaterial != null) FingerPointer.GetComponent<Renderer>().sharedMaterial = PointerMaterial;
-        PreviousDepth = -1000;
-        Touching = true;
     }
 
     private static void FaceHead(bool initial)
     {
         var head = GorillaTagger.Instance.headCollider.transform;
-        Transform menu = MenuMain!.transform;
         Vector3 direction = Palm!.position - head.position;
         if (!MenuSettings.FaceHead) direction.y = 0;
         if (direction.sqrMagnitude < 0.0001f) direction = head.forward;
         Vector3 up = MenuSettings.FaceHead ? head.up : Vector3.up;
-        Quaternion target = Quaternion.LookRotation(direction, up) * Quaternion.Euler(VRMenuRotation);
-        menu.rotation = initial ? target : Quaternion.RotateTowards(menu.rotation, target, 720f * Time.unscaledDeltaTime);
-        menu.localPosition = VRMenuPosition + menu.localRotation * Vector3.back * 0.068f;
+        Quaternion target = Quaternion.Inverse(Palm.rotation) * Quaternion.LookRotation(direction, up) * Quaternion.Euler(VRMenuRotation);
+        PalmBase = initial ? target : Quaternion.RotateTowards(PalmBase, target, 720f * Time.unscaledDeltaTime);
+        ApplyPalmPose();
+    }
+
+    internal static void UpdatePlacement(bool recenter)
+    {
+        if (OnPC || MenuMain == null || Palm == null || !HandsReady()) return;
+        var pos = MenuPreferences.CurrentPalm;
+        PalmOffset = new Vector3(-pos.Side, pos.Height, -0.068f - pos.Distance);
+        PalmTurn = Quaternion.Euler(PalmSettings.Angle(pos.Pitch), PalmSettings.Angle(pos.Yaw), PalmSettings.Angle(pos.Roll));
+        MenuMain.transform.localScale = Vector3.one * (0.00044f * MenuSettings.Size * pos.Size);
+        if (recenter) FaceHead(true);
+        else ApplyPalmPose();
+        PreviousDepth = -1000;
+        Touching = true;
+    }
+
+    private static void ApplyPalmPose()
+    {
+        Transform menu = MenuMain!.transform;
+        menu.localRotation = PalmBase * PalmTurn;
+        menu.localPosition = VRMenuPosition + PalmBase * PalmOffset;
     }
 
     private static void HandInput()

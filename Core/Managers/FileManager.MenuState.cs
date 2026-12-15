@@ -76,11 +76,13 @@ public static partial class FileManager
             foreach (var saved in state.Buttons)
                 if (saved != null && !string.IsNullOrWhiteSpace(saved.Name)) entries[saved.Name] = saved;
 
+            bool newerPlacement = MenuPreferences.PlacementSaved && File.GetLastWriteTimeUtc(SettingsPath) > File.GetLastWriteTimeUtc(MenuStatePath);
             int restored = 0;
             ButtonManager.Restoring = true;
             foreach (var button in ButtonManager.Buttons)
             {
                 if (button.Type != ButtonType.Option || !CanSave(button) || !entries.TryGetValue(button.Name, out var saved) || saved.Option == null) continue;
+                if (newerPlacement && button.Name is "Menu Hand" or "Menu Position" or "Menu Size") continue;
                 int index = Array.IndexOf(button.Attribute.Options, saved.Option);
                 if (index >= 0 && ButtonManager.SetOption(button, index)) restored++;
             }

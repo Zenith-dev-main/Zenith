@@ -9,9 +9,8 @@ using UnityEngine;
 
 namespace Zenith.Mods.Movement;
 
-public static class MovementMods
+public static partial class MovementMods
 {
-    public const float FlySpeed = 10f;
     private const float HandSpeed = 15f;
     private static bool DashWasHeld;
     private static GameObject? LeftPlatform, RightPlatform;

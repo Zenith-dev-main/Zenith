@@ -93,11 +93,12 @@ internal sealed partial class MenuView
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
         Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
         Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
-        Button(MenuLayout.Previous, "", pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
-        Button(MenuLayout.Next, "", pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
+        Button(MenuLayout.Previous, "", PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
+        Button(MenuLayout.Next, "", PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
         if (warning) DetectedWarning();
+        else if (PositionOpen) PositionControls();
         else if (player) PlayerControls();
         else if (home) Categories();
         else Entries();
@@ -109,7 +110,7 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory);
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory);
         if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
@@ -134,6 +135,11 @@ internal sealed partial class MenuView
 
     internal void Status(int fps)
     {
+        if (PositionOpen)
+        {
+            info.text = T(MenuSettings.RightPalm ? "Right hand" : "Left hand") + $"    |    {(int)positionAxis + 1} / {PositionNames.Length}";
+            return;
+        }
         string page = SoundboardControlOpen ? T("Soundboard") : $"{T("Page")}: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
         string left = SearchManager.Active ? $"{SearchManager.Results.Count} {T("results")}" : fps <= 0 ? "FPS: --" : $"FPS: {fps}";
         info.text = !MenuSettings.ShowFps && !SearchManager.Active ? page : left + "    |    " + page;

@@ -21,6 +21,7 @@ public partial class Main : MonoBehaviour
     public static Text? FPS;
     public static int PageNumber, ButtonPageLimit = 5;
     public static bool SoundboardControlOpen { get; private set; }
+    internal static bool PositionOpen { get; private set; }
     internal static bool OnPC { get; private set; }
     private static Main? Instance;
     private static MenuView? View;
@@ -178,9 +179,26 @@ public partial class Main : MonoBehaviour
         if (OnPC) FitDesktop();
     }
 
+    internal static void OpenPosition()
+    {
+        if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
+        SoundboardControlOpen = false;
+        PositionOpen = true;
+        MenuFeedback.OpenUI();
+        RequestRefresh();
+    }
+
+    internal static void ClosePosition()
+    {
+        PositionOpen = false;
+        MenuFeedback.Back();
+        RequestRefresh();
+    }
+
     public static void OpenSoundboardControl()
     {
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
+        PositionOpen = false;
         if (!SoundboardControlOpen) MenuFeedback.OpenUI();
         SoundboardControlOpen = true;
         RequestRefresh();
@@ -195,7 +213,8 @@ public partial class Main : MonoBehaviour
 
     internal static void GoHome()
     {
-        if (!CategoryManager.IsHome || SoundboardControlOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
+        if (!CategoryManager.IsHome || SoundboardControlOpen || PositionOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
+        PositionOpen = false;
         SoundboardControlOpen = false;
         CategoryManager.Back();
     }
@@ -215,6 +234,7 @@ public partial class Main : MonoBehaviour
         Instance?.BindSearchKeyboard(null);
         if (OnPC) RestoreCursor();
         ClearPointer();
+        PositionOpen = false;
         SoundboardControlOpen = false;
         if (!MenuSettings.Remember || CategoryManager.ConfirmingDetected || CategoryManager.CurrentCategory == "Detected") CategoryManager.Back();
         else if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }

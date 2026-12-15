@@ -1,4 +1,5 @@
 using UnityEngine;
+using Zenith.Mods.Settings;
 using Zenith.Stuff;
 
 namespace Zenith.Core.Managers;
@@ -10,6 +11,7 @@ internal static class MenuPreferences
     {
         public string[] Names = Array.Empty<string>();
         public string[] Values = Array.Empty<string>();
+        public PalmSettings? LeftPalm, RightPalm;
     }
 
     private static readonly string[] Names =
@@ -22,6 +24,24 @@ internal static class MenuPreferences
     };
 
     private static string? LastSaved;
+    internal static bool PlacementSaved { get; private set; }
+    internal static PalmSettings LeftPalm { get; private set; } = new();
+    internal static PalmSettings RightPalm { get; private set; } = new();
+    internal static PalmSettings CurrentPalm => MenuSettings.RightPalm ? RightPalm : LeftPalm;
+
+    internal static void ResetPalm()
+    {
+        if (MenuSettings.RightPalm) RightPalm = new();
+        else LeftPalm = new();
+    }
+
+    private static PalmSettings LoadPalm(PalmSettings? palm)
+    {
+        palm ??= new();
+        if (palm.Size == 0) palm.Size = 1;
+        palm.Normalize();
+        return palm;
+    }
 
     internal static void Load()
     {
@@ -32,6 +52,9 @@ internal static class MenuPreferences
             LastSaved = File.ReadAllText(file.FullName);
             var saved = JsonUtility.FromJson<Options>(LastSaved);
             if (saved?.Names == null || saved.Values == null || saved.Names.Length != saved.Values.Length) return;
+            PlacementSaved = saved.LeftPalm != null && saved.RightPalm != null;
+            LeftPalm = LoadPalm(saved.LeftPalm);
+            RightPalm = LoadPalm(saved.RightPalm);
             bool legacyKeyboard = !saved.Names.Contains("Keyboard Style");
             foreach (string name in Names)
             {
@@ -53,7 +76,7 @@ internal static class MenuPreferences
     {
         try
         {
-            var saved = new Options { Names = Names, Values = new string[Names.Length] };
+            var saved = new Options { Names = Names, Values = new string[Names.Length], LeftPalm = LeftPalm, RightPalm = RightPalm };
             for (int i = 0; i < Names.Length; i++)
             {
                 var button = ButtonManager.GetButton(Names[i]);
@@ -67,6 +90,7 @@ internal static class MenuPreferences
             if (File.Exists(path)) File.Replace(path + ".tmp", path, null);
             else File.Move(path + ".tmp", path);
             LastSaved = json;
+            PlacementSaved = true;
         }
         catch (Exception ex) { Debug.LogWarning($"[{Constantss.GUID}] Could not save preferences: {ex.Message}"); }
     }

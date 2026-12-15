@@ -34,6 +34,7 @@ public partial class Main
 
     internal static void ToggleSearch()
     {
+        PositionOpen = false;
         SoundboardControlOpen = false;
         SearchManager.Toggle();
         if (SearchManager.Typing) MenuFeedback.OpenUI();

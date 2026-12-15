@@ -75,6 +75,9 @@ public static class MenuSettings
     [MenuButton("Show FPS", ButtonType.Toggle, Category = "Settings", Order = -4, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
     public static void FPS() => Core.Main.RequestRefresh();
 
+    [MenuButton("Adjust Position", ButtonType.Press, Category = "Settings", Order = -7, Notify = false, Description = "Adjust the VR menu for each hand and export your position")]
+    public static void AdjustPosition() => Core.Main.OpenPosition();
+
     [MenuButton("Menu Hand", ButtonType.Option, Category = "Settings", Order = -3, Options = new[] { "Left", "Right" }, Notify = false)]
     public static void Hand() => Core.Main.PositionHand();
 
