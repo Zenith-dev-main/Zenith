@@ -70,9 +70,21 @@ public static class SoundboardManager
 
     public static void Reload()
     {
-        string? selected = Selected?.Path;
         ResetPlayback();
         SoundManager.ClearCache();
+        RefreshList();
+    }
+
+    public static void RefreshDownloaded(string path)
+    {
+        RefreshList();
+        int index = Sounds.FindIndex(sound => string.Equals(sound.Path, path, StringComparison.OrdinalIgnoreCase));
+        if (index >= 0) Select(index);
+    }
+
+    private static void RefreshList()
+    {
+        string? selected = Selected?.Path;
         Sounds.Clear();
         var paths = new HashSet<string>(StringComparer.Ordinal);
         foreach (var sound in FileManager.GetSounds())

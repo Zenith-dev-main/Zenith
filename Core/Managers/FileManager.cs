@@ -6,7 +6,7 @@ using Zenith.Stuff;
 
 namespace Zenith.Core.Managers;
 
-public static class FileManager
+public static partial class FileManager
 {
     public static string RootFolder => Path.Combine(Paths.GameRootPath, $"{Constantss.GameRootPath}");
     public static string SoundFolder => Path.Combine(RootFolder, "Sounds");

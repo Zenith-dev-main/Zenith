@@ -3,6 +3,7 @@ using BepInEx.Bootstrap;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Zenith.Core;
+using Zenith.Core.Managers.CustomBoards;
 using Zenith.Stuff;
 
 namespace Zenith;
@@ -19,13 +20,16 @@ public class Plugin : BaseUnityPlugin
         if (Main.OpenKey == Key.None) Main.OpenKey = shared ? Key.J : Key.H;
         var face = Config.Bind("Input", "Controller", Main.FaceButton.Auto, "Auto uses Y, or B alongside ChudOS.").Value;
         Main.OpenButton = face == Main.FaceButton.Auto ? (shared ? Main.FaceButton.B : Main.FaceButton.Y) : face;
+        PatchLoader.ApplyFingerPose();
         Runtime = new GameObject(Constantss.ObjectName);
         DontDestroyOnLoad(Runtime);
         Runtime.AddComponent<Main>();
+        Runtime.AddComponent<Changetext>();
     }
 
     private void OnDestroy()
     {
+        PatchLoader.RemoveFingerPose();
         if (Runtime != null) Destroy(Runtime);
     }
 }

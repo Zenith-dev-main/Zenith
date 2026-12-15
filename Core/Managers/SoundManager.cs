@@ -23,6 +23,7 @@ public static class SoundManager
     private static bool WasPlaying;
     private static bool ManualStop;
 
+    public static AudioSource? PlaybackSource => Source;
     public static AudioClip? CurrentClip => Source != null ? Source.clip : null;
     public static bool IsPlaying => Source != null && Source.isPlaying;
     public static bool IsPaused => Paused;

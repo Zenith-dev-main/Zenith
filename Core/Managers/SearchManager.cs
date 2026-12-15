@@ -8,6 +8,7 @@ public static class SearchManager
     public static string Query { get; private set; } = "";
     public static bool Active { get; private set; }
     public static bool Typing { get; private set; }
+    public static bool KeyboardVisible => Typing;
     public static IReadOnlyList<ButtonManager.ButtonData> Results => Matches;
 
     public static void Toggle()
@@ -26,6 +27,7 @@ public static class SearchManager
     }
 
     public static void Close() { Active = Typing = false; Query = ""; Matches.Clear(); }
+    public static void RefreshLanguage() => Rebuild();
     public static void Key(string value)
     {
         if (!Typing) return;
@@ -45,9 +47,10 @@ public static class SearchManager
         Matches.Clear();
         string query = Query.Trim();
         if (!Active || query.Length == 0) return;
+        string category = CategoryManager.GroupName(query);
         foreach (var button in ButtonManager.Buttons)
-            if (Contains(button.Name, query) || Contains(button.Attribute.Description, query) || Contains(button.Attribute.Controls, query) || Contains(button.Category, query) ||
-                button.Category == CategoryManager.Main && Contains("Examples", query) ||
+            if (Contains(button.Name, query) || Contains(button.Attribute.Description, query) || Contains(button.Attribute.Controls, query) ||
+                Contains(button.Category, query) || Contains(CategoryManager.GroupName(button.Category), category) ||
                 button.Attribute.Options?.Any(option => Contains(option, query)) == true) Matches.Add(button);
     }
 }

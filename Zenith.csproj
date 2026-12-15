@@ -17,6 +17,10 @@
     <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs" />
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="Zenith.Icons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Icons\NOTICE.md" LogicalName="Zenith.Icons.NOTICE.md" />
+    <EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Zenith.Languages.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Flags\*.png" LogicalName="Zenith.Flags.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\Flags\SOURCES.txt" LogicalName="Zenith.Flags.SOURCES.txt" />
+    <EmbeddedResource Include="Assets\Sounds\*.wav" LogicalName="Zenith.Sounds.%(Filename)%(Extension)" />
     <EmbeddedResource Remove="Resources\**" />
     <None Remove="Resources\**" />
   </ItemGroup>
@@ -697,6 +701,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Mods\Movement\" />
+    <Folder Include="Mods\Fun\" />
+    <Folder Include="Mods\Overpowerd\" />
+    <Folder Include="Mods\Weather\" />
+    <Folder Include="Mods\Visuals\" />
+    <Folder Include="Mods\Rig\" />
+    <Folder Include="Mods\Player\" />
     <Folder Include="Mods\SoundBoard\" />
     <Folder Include="Mods\Settings\" />
   </ItemGroup>

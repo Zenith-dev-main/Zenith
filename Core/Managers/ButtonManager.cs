@@ -37,6 +37,7 @@ public static class ButtonManager
     private static ButtonData[] LateRuns = Array.Empty<ButtonData>();
     internal static IReadOnlyList<ButtonData> EnabledMods { get; private set; } = Array.Empty<ButtonData>();
     public static IReadOnlyList<ButtonData> Buttons => All;
+    internal static bool Restoring;
     public static bool Initialized { get; private set; }
     public static event Action<string>? OnNotification;
     public static event Action? OnButtonsChanged;
@@ -83,9 +84,23 @@ public static class ButtonManager
                 if (disable != null) disables[disable.Name] = action;
             }
         }
+        int count;
+        do
+        {
+            count = All.Count;
+            var categories = new HashSet<string>(GetCategories(), StringComparer.OrdinalIgnoreCase);
+            for (int i = All.Count - 1; i >= 0; i--)
+            {
+                var attr = All[i].Attribute;
+                if ((attr.ForCategory.Length == 0 || categories.Contains(CategoryManager.GroupName(attr.ForCategory))) &&
+                    (attr.ForMods.Length == 0 || attr.ForMods.Any(ByName.ContainsKey))) continue;
+                ByName.Remove(All[i].Name);
+                All.RemoveAt(i);
+            }
+        } while (count != All.Count);
         All.Sort((a, b) =>
         {
-            int c = string.Compare(a.Category, b.Category, StringComparison.OrdinalIgnoreCase);
+            int c = string.Compare(CategoryManager.GroupName(a.Category), CategoryManager.GroupName(b.Category), StringComparison.OrdinalIgnoreCase);
             if (c != 0) return c;
             c = a.Attribute.Order.CompareTo(b.Attribute.Order);
             return c != 0 ? c : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
@@ -102,9 +117,30 @@ public static class ButtonManager
         OnButtonsChanged?.Invoke();
     }
 
+    internal static void Shutdown()
+    {
+        if (!Initialized) return;
+        Initialized = false;
+        UpdateRuns = FixedRuns = LateRuns = Array.Empty<ButtonData>();
+        foreach (ButtonData button in All)
+        {
+            if (!button.Enabled || button.Type != ButtonType.Toggle) continue;
+            button.Enabled = false;
+            Execute(button.OnDisable, button.Name);
+        }
+        All.Clear();
+        ByName.Clear();
+        EnabledMods = Array.Empty<ButtonData>();
+        OnEnabledModsChanged?.Invoke();
+    }
+
     public static ButtonData? GetButton(string name) => ByName.TryGetValue(name, out var value) ? value : null;
-    public static List<ButtonData> GetCategory(string name) => All.Where(b => string.Equals(b.Category, name, StringComparison.OrdinalIgnoreCase)).ToList();
-    public static IEnumerable<string> GetCategories() => All.Select(b => b.Category).Distinct(StringComparer.OrdinalIgnoreCase);
+    public static List<ButtonData> GetCategory(string name)
+    {
+        string category = CategoryManager.GroupName(name);
+        return All.Where(b => string.Equals(CategoryManager.GroupName(b.Category), category, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+    public static IEnumerable<string> GetCategories() => All.Select(b => CategoryManager.GroupName(b.Category)).Distinct(StringComparer.OrdinalIgnoreCase);
     public static IEnumerable<string> GetEnabledNames() => EnabledMods.Select(b => b.Name);
     public static void Press(string name) { ButtonData? button = GetButton(name); if (button != null) Press(button); }
     public static void Press(ButtonData button)
@@ -118,10 +154,12 @@ public static class ButtonManager
     public static void SetEnabled(string name, bool state) { ButtonData? button = GetButton(name); if (button != null) SetEnabled(button, state); }
     public static void SetEnabled(ButtonData button, bool state)
     {
-        if (!All.Contains(button) || button.Type != ButtonType.Toggle || button.Enabled == state) return;
+        if (!Initialized || !All.Contains(button) || button.Type != ButtonType.Toggle || button.Enabled == state) return;
         button.Enabled = state;
         if (state)
         {
+            Mods.Safety.CreativeConflicts.OnEnable(button);
+            Mods.Safety.ExpansionConflicts.OnEnable(button);
             if (!Execute(button.OnEnable, button.Name) ||
                 (button.Enabled && button.Attribute.runOption == RunOption.Once && !Execute(button.Run, button.Name)))
             {
@@ -149,11 +187,18 @@ public static class ButtonManager
         int count = button.Attribute.Options.Length;
         int next = button.OptionIndex + direction;
         next = button.Attribute.LoopOptions ? (next % count + count) % count : Mathf.Clamp(next, 0, count - 1);
-        if (next == button.OptionIndex) return;
+        SetOption(button, next);
+    }
+
+    public static bool SetOption(ButtonData button, int next)
+    {
+        if (!All.Contains(button) || button.Type != ButtonType.Option || next < 0 || next >= button.Attribute.Options.Length) return false;
+        if (next == button.OptionIndex) return true;
         button.OptionIndex = next;
-        Execute(button.Run, button.Name);
+        bool success = Execute(button.Run, button.Name);
         Notify(button, button.Attribute.messagePress, $"{button.Name}: {button.Option}");
         OnButtonsChanged?.Invoke();
+        return success;
     }
 
     private static bool IsSetting(ButtonData button) => string.Equals(button.Category, "Settings", StringComparison.OrdinalIgnoreCase);
@@ -187,6 +232,6 @@ public static class ButtonManager
 
     private static void Notify(ButtonData button, string message, string fallback)
     {
-        if (button.Attribute.Notify) OnNotification?.Invoke(string.IsNullOrWhiteSpace(message) ? fallback : message);
+        if (!Restoring && button.Attribute.Notify) OnNotification?.Invoke(string.IsNullOrWhiteSpace(message) ? fallback : message);
     }
 }

@@ -3,8 +3,6 @@ using UnityEngine.InputSystem;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Mods.Settings;
-using Zenith.Mods.SoundBoard;
-using Zenith.Mods.Test;
 
 namespace Zenith.Core;
 
@@ -17,10 +15,10 @@ public partial class Main
     public static Vector3 VRMenuRotation = Vector3.zero;
     private static readonly Vector3 DesktopPosition = new(-0.12f, -0.02f, 0.8f);
 
+    private const int DesktopPriority = 25;
+    private static readonly DesktopCursor WindowCursor = new();
     private static Camera? PCamera;
-    private static float NextCameraScan;
-    private static bool OpenHeld, CursorSaved, CursorVisible;
-    private static CursorLockMode CursorLock;
+    private static bool OpenHeld;
     private static GameObject? FingerPointer;
     private static Material? PointerMaterial;
     private static bool Touching;
@@ -30,6 +28,7 @@ public partial class Main
 
     private static void CheckOpen(Keyboard? keyboard)
     {
+        WindowCursor.Set(Mouse.current != null && GUIManager.HasVisibleWindows);
         bool face = ControllerInputPoller.instance != null && OpenButton switch
         {
             FaceButton.A => InputLib.RightControllerAButton,
@@ -49,34 +48,46 @@ public partial class Main
         CreateMenu();
     }
 
-    internal static Camera? DesktopCamera()
+    internal static Camera? DesktopCamera() => PCamera = DesktopCameraLib.Get();
+    private static void ShowCursor() => DesktopCursor.Tick(Mouse.current != null);
+    private static void RestoreCursor() => DesktopCursor.Tick(false);
+
+    private static bool DesktopOpen() => IsMenuOpen && OnPC && MenuMain != null && MenuMain.activeInHierarchy;
+
+    private static void InitializeDesktopInput()
     {
-        if (Time.unscaledTime < NextCameraScan && PCamera != null && PCamera.isActiveAndEnabled) return PCamera;
-        NextCameraScan = Time.unscaledTime + 1f;
-        var shoulder = GameObject.Find("Player Objects/Third Person Camera/Shoulder Camera");
-        PCamera = shoulder != null ? shoulder.GetComponent<Camera>() : null;
-        if (PCamera == null || !PCamera.isActiveAndEnabled) PCamera = Camera.main;
-        return PCamera;
+        DesktopPanels.Register("Zenith", DesktopOpen);
+        DesktopPointer.Register("Zenith", DesktopPriority, DesktopPointerOverMenu);
     }
 
-    private static void ShowCursor()
+    private static void ShutdownDesktopInput()
     {
-        if (!CursorSaved)
-        {
-            CursorVisible = Cursor.visible;
-            CursorLock = Cursor.lockState;
-            CursorSaved = true;
-        }
-        if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
-        if (!Cursor.visible) Cursor.visible = true;
+        DesktopPointer.Remove("Zenith");
+        DesktopPanels.Remove("Zenith");
+        RestoreCursor();
+        WindowCursor.Set(false);
+        DesktopCameraLib.Clear();
+        PCamera = null;
     }
 
-    private static void RestoreCursor()
+    private static bool DesktopPoint(Camera camera, Vector2 screen, out Vector2 point)
     {
-        if (!CursorSaved) return;
-        Cursor.lockState = CursorLock;
-        Cursor.visible = CursorVisible;
-        CursorSaved = false;
+        point = default;
+        if (MenuMain == null || !camera.pixelRect.Contains(screen)) return false;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)MenuMain.transform, screen, camera, out var local)) return false;
+        point = PanelPoint(local);
+        return true;
+    }
+
+    private static bool DesktopPointerOverMenu(Vector2 gui)
+    {
+        if (GUIManager.ContainsPointer(gui)) return true;
+        if (!DesktopOpen() || View == null) return false;
+        var camera = DesktopCamera();
+        if (camera == null || !DesktopPoint(camera, new Vector2(gui.x, Screen.height - gui.y), out var point)) return false;
+        return MenuLayout.Panel.Contains(point) || View.KeyboardVisible && MenuLayout.Keyboard.Contains(point)
+            || MenuLayout.Discord.Contains(point) || MenuLayout.Leave.Contains(point) || MenuLayout.Search.Contains(point)
+            || MenuLayout.Previous.Contains(point) || MenuLayout.Next.Contains(point) || MenuLayout.Home.Contains(point);
     }
 
     private static void FitDesktop()
@@ -116,7 +127,7 @@ public partial class Main
 
     private static void DesktopInput()
     {
-        if (!Application.isFocused || View == null) return;
+        if (!Application.isFocused || View == null) { RestoreCursor(); return; }
         Camera? camera = DesktopCamera();
         if (camera == null) { RemoveMenu(); return; }
         ShowCursor();
@@ -125,14 +136,11 @@ public partial class Main
         if (mouse == null) return;
         Vector2 screen = mouse.position.ReadValue();
         Vector2 gui = new(screen.x, Screen.height - screen.y);
-        if (!camera.pixelRect.Contains(screen) || SoundboardGUI.Visible && SoundboardGUI.Window.Contains(gui) ||
-            Test.WindowVisible && Test.Window.Contains(gui))
+        if (GUIManager.ContainsPointer(gui) || DesktopPointer.Blocked(DesktopPriority, gui) || !DesktopPoint(camera, screen, out var point))
         {
             View.Hover(null);
             return;
         }
-        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)MenuMain!.transform, screen, camera, out var local)) return;
-        Vector2 point = PanelPoint(local);
         var button = View.Hit(point);
         View.Hover(button);
         if (mouse.leftButton.wasPressedThisFrame)

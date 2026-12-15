@@ -81,14 +81,14 @@ public static class MenuThemes
         OutlineButton = ButtonManager.GetButton("Show Outlines");
         if (OutlineButton != null) OutlineButton.Enabled = outlines;
         ApplyLayout();
-        Main.ApplyTheme(Current);
+        Core.Main.ApplyTheme(Current);
     }
 
     [MenuButton("Show Outlines", ButtonType.Toggle, Category = "Settings", Order = -6, runOption = RunOption.Once, Notify = false)]
     [MenuDisable("Show Outlines")]
     public static void SetOutlines()
     {
-        Main.RefreshAppearance();
+        Core.Main.RefreshAppearance();
         Save();
     }
 
@@ -96,7 +96,7 @@ public static class MenuThemes
     public static void SetTheme()
     {
         SelectedTheme = Mathf.Clamp(ButtonManager.GetButton("Menu Theme")?.OptionIndex ?? 0, 0, Palettes.Length - 1);
-        Main.ApplyTheme(Current);
+        Core.Main.ApplyTheme(Current);
         Save();
     }
 
@@ -104,7 +104,7 @@ public static class MenuThemes
     public static void SetButtonStyle()
     {
         ButtonStyle = Mathf.Clamp(ButtonManager.GetButton("Button Style")?.OptionIndex ?? 0, 0, ButtonStyles.Length - 1);
-        Main.RefreshAppearance();
+        Core.Main.RefreshAppearance();
         Save();
     }
 
@@ -113,14 +113,14 @@ public static class MenuThemes
     {
         Layout = Mathf.Clamp(ButtonManager.GetButton("Menu Layout")?.OptionIndex ?? 0, 0, Layouts.Length - 1);
         ApplyLayout();
-        Main.RefreshAppearance();
+        Core.Main.RefreshAppearance();
         Save();
     }
 
     private static void ApplyLayout()
     {
-        Main.ButtonPageLimit = MenuLayout.PageSize(Layout);
-        CategoryManager.SetPageLimit(Main.ButtonPageLimit);
+        Core.Main.ButtonPageLimit = MenuLayout.PageSize(Layout);
+        CategoryManager.SetPageLimit(Core.Main.ButtonPageLimit);
     }
 
     [MenuButton("Reset Appearance", ButtonType.Press, Category = "Settings", Order = 13, Notify = false)]
@@ -135,7 +135,7 @@ public static class MenuThemes
         if (OutlineButton != null) OutlineButton.Enabled = false;
         SelectedTheme = ButtonStyle = Layout = 0;
         ApplyLayout();
-        Main.ApplyTheme(Current);
+        Core.Main.ApplyTheme(Current);
         Save();
     }
 

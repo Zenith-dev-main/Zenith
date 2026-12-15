@@ -37,21 +37,30 @@ public partial class Main : MonoBehaviour
         MenuSettings.Initialize();
         CategoryManager.Initialize();
         SoundboardManager.Initialize(this);
-        GUIManager.Register("Soundboard", state => SoundboardGUI.Visible = state, () => SoundboardGUI.Visible);
+        GUIManager.Register("Soundboard", state => SoundboardGUI.Visible = state, () => SoundboardGUI.Visible, SoundboardGUI.GUIWindow, () => SoundboardGUI.Window);
         ButtonManager.OnNotification += Notify;
         CategoryManager.OnPageChanged += RequestRefresh;
         ButtonManager.OnButtonsChanged += RequestRefresh;
         SoundboardManager.Changed += RequestRefresh;
+        if (ButtonManager.GetButton("Networked Holdables") != null) gameObject.AddComponent<Mods.Holdables.SharedHoldables>();
+        InitializeDesktopInput();
+        PortBindings.Refresh();
     }
 
-    private void Start() => CanvasNotifyLib.InitCanvas();
+    private System.Collections.IEnumerator Start()
+    {
+        CanvasNotifyLib.InitCanvas();
+        if (!File.Exists(FileManager.MenuStatePath)) yield break;
+        while (GorillaTagger.Instance == null || VRRig.LocalRig == null) yield return null;
+        yield return null;
+        FileManager.LoadMenuState();
+    }
 
     private void OnGUI()
     {
         NotifiLib.InitToast();
         ArrayListGUI.CreateArray();
-        SoundboardGUI.GUIWindow();
-        Mods.Test.Test.GUIWindow();
+        GUIManager.CreateGUIs();
     }
 
     private void Update()
@@ -87,6 +96,7 @@ public partial class Main : MonoBehaviour
     private void LateUpdate()
     {
         ButtonManager.LateUpdate();
+        PortTools.LateUpdate();
         if (IsMenuOpen && !OnPC) HandInput();
     }
 
@@ -97,9 +107,16 @@ public partial class Main : MonoBehaviour
         ButtonManager.OnButtonsChanged -= RequestRefresh;
         SoundboardManager.Changed -= RequestRefresh;
         RemoveMenu();
+        ButtonManager.Shutdown();
+        PortTools.Release();
+        GUIManager.Shutdown();
+        ShutdownDesktopInput();
+        FileManager.ResetMenuState();
+        MenuFeedback.Shutdown();
         SoundboardManager.Shutdown();
         CanvasNotifyLib.Shutdown();
         GunLib.Cleanup();
+        ExpansionFonts.Cleanup();
         GlobalStyles.Cleanup();
         MenuWidgets.Release();
         if (PointerMaterial != null) Destroy(PointerMaterial);
@@ -144,6 +161,7 @@ public partial class Main : MonoBehaviour
         if (OnPC) ShowCursor();
         else PositionHand();
         RefreshPage();
+        MenuFeedback.PlayOpen();
     }
 
     public static void RefreshPage()

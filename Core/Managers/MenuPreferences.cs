@@ -17,6 +17,7 @@ internal static class MenuPreferences
         "Show FPS", "Show Controls", "Menu Hand", "Menu Position", "Menu Size", "Array List", "GUI Input",
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
         "Click Vibrations", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
+        "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume",
         "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers"
     };
 

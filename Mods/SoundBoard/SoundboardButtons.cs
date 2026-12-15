@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Zenith.Core;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Stuff;
@@ -10,7 +9,7 @@ namespace Zenith.Mods.SoundBoard;
 public static class SoundboardButtons
 {
     [MenuButton("SB Control", ButtonType.Press, Category = "Soundboard", Order = -1, Notify = false, Description = "Control the current track on the menu")]
-    public static void ControlPage() => Main.OpenSoundboardControl();
+    public static void ControlPage() => Core.Main.OpenSoundboardControl();
 
     [MenuButton("Play / Stop", ButtonType.Press, Category = "Soundboard", Order = 0, Notify = false)]
     public static void PlayStop() => SoundboardManager.TogglePlay();

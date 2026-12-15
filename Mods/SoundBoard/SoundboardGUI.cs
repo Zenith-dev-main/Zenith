@@ -23,7 +23,7 @@ public static class SoundboardGUI
 
     public static void UIM(int id)
     {
-        Tab = GUILayout.Toolbar(Tab, Tabs, GlobalStyles.Buttonss);
+        Tab = MenuHelper.Toolbar(Tab, Tabs);
         if (Tab == 0) Sounds();
         else Settings();
         MenuHelper.Space();

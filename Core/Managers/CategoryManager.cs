@@ -9,9 +9,7 @@ public static class CategoryManager
     public const string EnabledMods = "Enabled Mods";
     public const string Favorites = "Favorites";
     public const string Main = "Main";
-    public const string Placeholder1 = "Placeholder 1";
-    public const string Placeholder2 = "Placeholder 2";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Soundboard", "Settings", Placeholder1, Placeholder2 };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Weather", "Fun", "Overpowerd", "Soundboard", "Settings" };
     private static readonly List<string> Categories = new();
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
 
@@ -20,6 +18,7 @@ public static class CategoryManager
     public static int PageLimit = 5;
     private static int Limit => Mathf.Max(1, PageLimit);
     public static bool IsHome => !SearchManager.Active && CurrentCategory == Home;
+    public static bool IsSearching => SearchManager.Active && SearchManager.Query.Length > 0;
     public static event Action? OnPageChanged;
 
     internal static bool IsReserved(string name) => string.IsNullOrWhiteSpace(name) ||
@@ -27,16 +26,23 @@ public static class CategoryManager
         string.Equals(name, EnabledMods, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, Favorites, StringComparison.OrdinalIgnoreCase);
 
+    internal static string GroupName(string category)
+    {
+        if (string.Equals(category, "Visuals", StringComparison.OrdinalIgnoreCase)) return "Visual";
+        if (string.Equals(category, "OP", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(category, "Overpowered", StringComparison.OrdinalIgnoreCase)) return "Overpowerd";
+        return category;
+    }
+
     public static void Initialize()
     {
         Groups.Clear();
         Categories.Clear();
-        Groups.Add(Placeholder1, new());
-        Groups.Add(Placeholder2, new());
         foreach (var button in ButtonManager.Buttons)
         {
-            if (!Groups.TryGetValue(button.Category, out var group))
-                Groups.Add(button.Category, group = new());
+            string category = GroupName(button.Category);
+            if (!Groups.TryGetValue(category, out var group))
+                Groups.Add(category, group = new());
             group.Add(button);
         }
         var player = ButtonManager.GetButton("SB Control");
@@ -104,16 +110,18 @@ public static class CategoryManager
         OnPageChanged?.Invoke();
     }
 
-    public static void Open(string category)
+    public static void Open(string category, int page = 0)
     {
+        category = GroupName(category);
         string? found = Categories.FirstOrDefault(c => string.Equals(c, category, StringComparison.OrdinalIgnoreCase));
         if (found == null) return;
         SearchManager.Close();
         CurrentCategory = found;
-        PageNumber = 0;
+        PageNumber = Mathf.Clamp(page, 0, TotalPages - 1);
         OnPageChanged?.Invoke();
     }
 
+    public static void GoHome() => Back();
     public static void Back() { SearchManager.Close(); CurrentCategory = Home; PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SearchChanged() { PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SetPageLimit(int limit) { PageLimit = Mathf.Clamp(limit, 1, 12); Refresh(); }

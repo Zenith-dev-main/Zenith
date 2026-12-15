@@ -9,6 +9,12 @@ public partial class Main
     public static Color MenuColor, MenuOutlineColor, ButtonColor, PressedColor;
     public static Color BottonPressedColor { get => PressedColor; set => PressedColor = value; }
     public static Color TextColor, MutedTextColor, ActiveTextColor, HeaderColor;
+    public static Color PrimaryColorValue => MenuOutlineColor;
+    public static Color TextColorValue => TextColor;
+    public static void RefreshKeyboardLayout() => RequestRefresh();
+    public static void RefreshExpansionAppearance() => RefreshAppearance();
+    public static void ApplyMenuPosition() { if (OnPC) RequestRefresh(); else PositionHand(); }
+    public static void ApplyMenuTheme(MenuThemes.Palette theme) => ApplyTheme(theme);
     public static float Outlinethick = 8f;
 
     public static void ApplyTheme(MenuThemes.Palette theme)

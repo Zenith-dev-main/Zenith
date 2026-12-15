@@ -34,8 +34,7 @@ public static class GunLib
     public static void SetHand()
     {
         LeftHand = ButtonManager.GetButton("Gun Hand")?.OptionIndex == 1;
-        var example = ButtonManager.GetButton("Pointer Test");
-        if (example != null) example.Attribute.Controls = LeftHand ? "(LG)(LT) / (RMB)(LMB)" : "(RG)(RT) / (RMB)(LMB)";
+        PortBindings.Refresh();
         Hide();
     }
 
@@ -67,7 +66,8 @@ public static class GunLib
         {
             Camera? camera = Main.DesktopCamera();
             Vector2 mouse = Mouse.current.position.ReadValue();
-            if (!Application.isFocused || camera == null || !camera.isActiveAndEnabled || !camera.pixelRect.Contains(mouse))
+            if (!Application.isFocused || camera == null || !camera.isActiveAndEnabled || !camera.pixelRect.Contains(mouse) ||
+                DesktopPointer.Blocked(-1, new Vector2(mouse.x, Screen.height - mouse.y)))
             {
                 Hide();
                 return false;

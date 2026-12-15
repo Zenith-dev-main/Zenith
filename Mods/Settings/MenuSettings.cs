@@ -1,4 +1,3 @@
-using Zenith.Core;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Libraries.Notifications;
@@ -10,7 +9,7 @@ namespace Zenith.Mods.Settings;
 public static class MenuSettings
 {
     [MenuButton("PC View", ButtonType.Press, Category = "Settings", Order = 0, Notify = false)]
-    public static void PCView() => Main.OpenPC();
+    public static void PCView() => Core.Main.OpenPC();
 
     [MenuButton("Array List", ButtonType.Toggle, Category = "Settings", Order = 1, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
     public static void ArrayList() => GUIManager.ArrayListEnabled = true;
@@ -26,7 +25,10 @@ public static class MenuSettings
     [MenuButton("Close All GUIs", ButtonType.Press, Category = "Settings", Order = 4)]
     public static void CloseAll() => GUIManager.CloseAll();
 
-    [MenuButton("Canvas Notifications", ButtonType.Toggle, Category = "Settings", Order = 5, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
+    [MenuButton("Save Menu State", ButtonType.Press, Category = "Settings", Order = 5, Notify = false, Description = "Restore the current toggles and options next time you start Zenith")]
+    public static void SaveMenuState() => FileManager.SaveMenuState();
+
+    [MenuButton("Canvas Notifications", ButtonType.Toggle, Category = "Settings", Order = 6, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
     public static void Notifications() => CanvasNotifyLib.Enabled = true;
     [MenuDisable("Canvas Notifications")]
     public static void NotificationsOff()
@@ -64,27 +66,26 @@ public static class MenuSettings
             var tagger = GorillaTagger.Instance;
             tagger.StartVibration(right.Value, tagger.tagHapticStrength * 0.5f, tagger.tagHapticDuration * 0.5f);
         }
-        if (ClickSound && VRRig.LocalRig != null)
-            VRRig.LocalRig.PlayHandTapLocal(8, right ?? true, 0.4f);
+        if (ClickSound) MenuFeedback.Play(right);
     }
 
     [MenuButton("Show Controls", ButtonType.Toggle, Category = "Settings", Order = -5, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
-    public static void Controls() => Main.RequestRefresh();
+    public static void Controls() => Core.Main.RequestRefresh();
 
     [MenuButton("Show FPS", ButtonType.Toggle, Category = "Settings", Order = -4, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
-    public static void FPS() => Main.RequestRefresh();
+    public static void FPS() => Core.Main.RequestRefresh();
 
     [MenuButton("Menu Hand", ButtonType.Option, Category = "Settings", Order = -3, Options = new[] { "Left", "Right" }, Notify = false)]
-    public static void Hand() => Main.PositionHand();
+    public static void Hand() => Core.Main.PositionHand();
 
     [MenuButton("Menu Position", ButtonType.Option, Category = "Settings", Order = -2, Options = new[] { "Align to Palm", "Face Head" }, Notify = false)]
-    public static void Position() => Main.PositionHand();
+    public static void Position() => Core.Main.PositionHand();
 
     [MenuButton("Menu Size", ButtonType.Option, Category = "Settings", Order = -1, Options = new[] { "Normal", "Small", "Large" }, Notify = false)]
-    public static void Scale() => Main.PositionHand();
+    public static void Scale() => Core.Main.PositionHand();
 
     [MenuButton("Desktop Keyboard", ButtonType.Toggle, Category = "Settings", Order = 17, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
-    public static void Keyboard() => Main.RequestRefresh();
+    public static void Keyboard() => Core.Main.RequestRefresh();
 
     [MenuButton("Click Vibrations", ButtonType.Toggle, Category = "Settings", Order = 7, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
     public static void Vibrations() => Vibrate = true;
@@ -119,10 +120,10 @@ public static class MenuSettings
     }
 
     [MenuButton("Soundboard Text Scrolling", ButtonType.Toggle, Category = "Settings", Order = 15, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
-    public static void TextScrolling() => Main.RequestRefresh();
+    public static void TextScrolling() => Core.Main.RequestRefresh();
 
     [MenuButton("Soundboard Scroll Speed", ButtonType.Option, Category = "Settings", Order = 16, Options = new[] { "Normal", "Slow", "Fast", "Very Fast" }, Notify = false)]
-    public static void ScrollSpeed() => Main.RequestRefresh();
+    public static void ScrollSpeed() => Core.Main.RequestRefresh();
 
     internal static bool Scrolling => Enabled("Soundboard Text Scrolling");
     internal static float SongSpeed => Index("Soundboard Scroll Speed") switch { 1 => 40, 2 => 110, 3 => 160, _ => 70 };

@@ -11,8 +11,11 @@ public sealed class MenuButtonAttribute : Attribute
     public string Category { get; set; } = "Main";
     public int Order { get; set; }
     public string Description { get; set; } = "";
+    public string ForCategory { get; set; } = "";
+    public string[] ForMods { get; set; } = Array.Empty<string>();
     public string Controls { get; set; } = "";
     public RunOption runOption { get; set; } = RunOption.Update;
+    public bool RememberState { get; set; } = true;
     public bool DefaultEnabled { get; set; }
     public bool Notify { get; set; } = true;
     public string messageEnable { get; set; } = "";
