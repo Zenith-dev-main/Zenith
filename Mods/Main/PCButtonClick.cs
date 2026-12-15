@@ -21,7 +21,11 @@ public static class PCButtonClick
     private static float nextClick;
 
     [MenuEnable("PC Button Click")]
-    public static void Enable() => PortTools.Register(Disable);
+    public static void Enable()
+    {
+        ButtonManager.SetEnabled("PC Button Hold", false);
+        PortTools.Register(Disable);
+    }
 
     [MenuButton("PC Button Click", ButtonType.Toggle, Category = "Main", Order = 3, Description = "Click the gorilla computer keyboard and in-game buttons with your mouse")]
     public static void Tick()

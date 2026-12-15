@@ -11,6 +11,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <BaseOutputPath>$(GorillaTagPath)\BepInEx\plugins\MO</BaseOutputPath>
+    <OutputPath>$(GorillaTagPath)\BepInEx\plugins\MO</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -711,11 +714,5 @@
     <Folder Include="Mods\SoundBoard\" />
     <Folder Include="Mods\Settings\" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <OutputPath>$(GorillaTagPath)\BepInEx\plugins\MO\</OutputPath>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
-  </PropertyGroup>
 
 </Project>
