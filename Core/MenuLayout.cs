@@ -12,6 +12,8 @@ internal static class MenuLayout
     internal static readonly Rect Previous = new(0, 366, 72, 374);
     internal static readonly Rect Next = new(752, 366, 72, 374);
     internal static readonly Rect Home = new(202, 1028, 420, 92);
+    internal static readonly Rect Settings = new(122, 1028, 280, 92);
+    internal static readonly Rect SmallHome = new(422, 1028, 280, 92);
     internal static Rect Keyboard { get; private set; }
 
     internal static Rect PlaceKeyboard(float width, float height, int placement)

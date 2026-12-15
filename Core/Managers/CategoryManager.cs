@@ -11,13 +11,18 @@ public static class CategoryManager
     public const string Main = "Main";
     private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
     private static readonly List<string> Categories = new();
+    private static int SettingsPage, SettingsLimit;
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
 
     public static string CurrentCategory { get; private set; } = Home;
     public static int PageNumber { get; private set; }
     public static int PageLimit = 5;
-    private static int Limit => Mathf.Max(1, PageLimit);
+    private static int GroupLimit => Mathf.Max(1, PageLimit - (SettingsGroups.Position != null ? 1 : 0));
+    private static int Limit => IsSettingsRoot ? GroupLimit : Mathf.Max(1, PageLimit);
     public static bool IsHome => !SearchManager.Active && CurrentCategory == Home;
+    internal static bool IsSettingsRoot => !SearchManager.Active && CurrentCategory == SettingsGroups.Root;
+    internal static bool IsSettingsGroup => !SearchManager.Active && SettingsGroups.IsGroup(CurrentCategory);
+    internal static string CategoryLabel => SettingsGroups.Name(CurrentCategory);
     public static bool IsSearching => SearchManager.Active && SearchManager.Query.Length > 0;
     public static event Action? OnPageChanged;
 
@@ -55,6 +60,7 @@ public static class CategoryManager
             if (!Categories.Contains(name, StringComparer.OrdinalIgnoreCase))
                 Categories.Add(name);
 
+        SettingsGroups.Initialize();
         FavoritesManager.Load();
         ButtonManager.OnButtonsChanged -= UpdateSearch;
         ButtonManager.OnButtonsChanged += UpdateSearch;
@@ -68,8 +74,10 @@ public static class CategoryManager
         get
         {
             if (SearchManager.Active) return SearchManager.Results;
+            if (IsSettingsRoot) return Array.Empty<ButtonData>();
             if (CurrentCategory == EnabledMods) return ButtonManager.EnabledMods;
             if (CurrentCategory == Favorites) return FavoritesManager.Buttons;
+            if (SettingsGroups.IsGroup(CurrentCategory)) return SettingsGroups.Buttons(CurrentCategory);
             return Groups.TryGetValue(CurrentCategory, out var group) ? group : Array.Empty<ButtonData>();
         }
     }
@@ -78,12 +86,12 @@ public static class CategoryManager
     {
         get
         {
-            int count = IsHome ? Categories.Count : CurrentButtons.Count;
+            int count = IsHome ? Categories.Count : IsSettingsRoot ? SettingsGroups.Names.Count : CurrentButtons.Count;
             return Mathf.Max(1, (count + Limit - 1) / Limit);
         }
     }
 
-    public static IReadOnlyList<string> GetVisibleCategories() => Categories.Skip(PageNumber * Limit).Take(Limit).ToList();
+    public static IReadOnlyList<string> GetVisibleCategories() => (IsSettingsRoot ? SettingsGroups.Names : Categories).Skip(PageNumber * Limit).Take(Limit).ToList();
     public static IReadOnlyList<ButtonData> GetVisibleButtons() => CurrentButtons.Skip(PageNumber * Limit).Take(Limit).ToList();
 
     public static bool IsFavorite(ButtonData button) => FavoritesManager.Contains(button);
@@ -141,7 +149,13 @@ public static class CategoryManager
     {
         category = GroupName(category);
         string? found = Categories.FirstOrDefault(c => string.Equals(c, category, StringComparison.OrdinalIgnoreCase));
+        if (found == null && SettingsGroups.IsGroup(category)) found = category;
         if (found == null) return;
+        if (SettingsGroups.IsGroup(found))
+        {
+            SettingsPage = IsSettingsRoot ? PageNumber : SettingsGroups.IndexOf(found) / GroupLimit;
+            SettingsLimit = GroupLimit;
+        }
         SearchManager.Close();
         ConfirmingDetected = false;
         CurrentCategory = found;
@@ -150,6 +164,12 @@ public static class CategoryManager
     }
 
     public static void GoHome() => Back();
+    internal static void OpenSettings()
+    {
+        int page = 0;
+        if (IsSettingsGroup) page = SettingsLimit == GroupLimit ? SettingsPage : SettingsGroups.IndexOf(CurrentCategory) / GroupLimit;
+        Open(SettingsGroups.Root, page);
+    }
     public static void Back() { ConfirmingDetected = false; SearchManager.Close(); CurrentCategory = Home; PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SearchChanged() { PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SetPageLimit(int limit) { PageLimit = Mathf.Clamp(limit, 1, 12); Refresh(); }

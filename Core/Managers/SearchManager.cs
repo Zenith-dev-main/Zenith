@@ -51,8 +51,9 @@ public static class SearchManager
         bool Match(string value) => Contains(value, query) || TranslationManager.Language != "en" && Contains(TranslationManager.T(value), query);
         Predicate<string> optionMatches = Match;
         foreach (var button in ButtonManager.Buttons)
-            if (Match(button.Name) || Contains(button.Attribute.Description, query) || Contains(button.Attribute.Controls, query) ||
-                Match(button.Category) || Match(CategoryManager.GroupName(button.Category)) ||
+            if (Match(button.Name) || button == SettingsGroups.Position && (Match("Save pos") || Match("Palm Position")) ||
+                Match(button.Attribute.Description) || Contains(button.Attribute.Controls, query) ||
+                Match(button.Category) || Match(CategoryManager.GroupName(button.Category)) || Match(SettingsGroups.Group(button)) ||
                 Contains(CategoryManager.GroupName(button.Category), category) || Array.Exists(button.Attribute.Options, optionMatches)) Matches.Add(button);
     }
 }

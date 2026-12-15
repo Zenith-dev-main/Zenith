@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using UnityEngine;
 using Zenith.Mods.Settings;
 using Zenith.Stuff;
@@ -12,22 +13,33 @@ internal static class MenuPreferences
         public string[] Names = Array.Empty<string>();
         public string[] Values = Array.Empty<string>();
         public PalmSettings? LeftPalm, RightPalm;
+        public PalmPose? LeftDefault, RightDefault;
     }
 
     private static readonly string[] Names =
     {
-        "Menu Language", "Auto Translate Boards", "Show FPS", "Show Controls", "Menu Hand", "Menu Position", "Menu Size", "Array List", "GUI Input",
+        "Menu Language", "Auto Translate Boards", "Show FPS", "Show Controls", "Menu Hand", "Menu Alignment", "Menu Size", "Array List", "GUI Input",
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
         "Click Vibrations", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
-        "Tag Method", "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
+        "Modded Tag Guard", "Tag Method", "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
         "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers"
     };
 
     private static string? LastSaved;
+    private static bool Loading;
     internal static bool PlacementSaved { get; private set; }
+    private static bool TagMethodSaved, TagGuardSaved;
+    internal static bool LanguageSaved { get; private set; }
+    internal static bool PreferLocalOption(string name, bool newerPreferences) => newerPreferences &&
+        (LanguageSaved && name == "Menu Language" || TagMethodSaved && name == "Tag Method" || TagGuardSaved && name == "Modded Tag Guard" ||
+         PlacementSaved && name is "Menu Hand" or "Menu Alignment" or "Menu Size");
     internal static PalmSettings LeftPalm { get; private set; } = new();
     internal static PalmSettings RightPalm { get; private set; } = new();
     internal static PalmSettings CurrentPalm => MenuSettings.RightPalm ? RightPalm : LeftPalm;
+    internal static PalmPose? LeftDefault, RightDefault;
+    internal static PalmPose? CurrentDefault => MenuSettings.RightPalm ? RightDefault : LeftDefault;
+    internal static string CurrentName(string name) => name == "Menu Position" ? "Menu Alignment" : name;
+    internal static string CurrentValue(string name, string value) => name == "Menu Position" && value == "Align to Palm" && PlacementSaved ? "Pos Alignment" : value;
 
     internal static void ResetPalm()
     {
@@ -45,14 +57,18 @@ internal static class MenuPreferences
 
     internal static void Load()
     {
+        Loading = true;
+        LanguageSaved = PlacementSaved = TagMethodSaved = TagGuardSaved = false;
         try
         {
             var file = new FileInfo(FileManager.SettingsPath);
             if (!file.Exists || file.Length > 16384) return;
             LastSaved = File.ReadAllText(file.FullName);
-            var saved = JsonUtility.FromJson<Options>(LastSaved);
+            var saved = JsonConvert.DeserializeObject<Options>(LastSaved, new JsonSerializerSettings { MaxDepth = 8, TypeNameHandling = TypeNameHandling.None });
             if (saved?.Names == null || saved.Values == null || saved.Names.Length != saved.Values.Length) return;
             PlacementSaved = saved.LeftPalm != null && saved.RightPalm != null;
+            LeftDefault = saved.LeftDefault?.Valid() == true ? saved.LeftDefault : null;
+            RightDefault = saved.RightDefault?.Valid() == true ? saved.RightDefault : null;
             LeftPalm = LoadPalm(saved.LeftPalm);
             RightPalm = LoadPalm(saved.RightPalm);
             bool legacyKeyboard = !saved.Names.Contains("Keyboard Style");
@@ -60,29 +76,45 @@ internal static class MenuPreferences
             {
                 if (legacyKeyboard && name == "Desktop Keyboard") continue;
                 int index = Array.IndexOf(saved.Names, name);
+                if (index < 0 && name == "Menu Alignment") index = Array.IndexOf(saved.Names, "Menu Position");
                 var button = ButtonManager.GetButton(name);
                 if (index < 0 || button == null) continue;
-                string value = saved.Values[index];
-                if (button.Type == ButtonType.Toggle && bool.TryParse(value, out bool enabled)) ButtonManager.SetEnabled(button, enabled);
+                string value = CurrentValue(saved.Names[index], saved.Values[index]);
+                if (button.Type == ButtonType.Toggle && bool.TryParse(value, out bool enabled))
+                {
+                    ButtonManager.SetEnabled(button, enabled);
+                    if (name == "Modded Tag Guard" && button.Enabled == enabled) TagGuardSaved = true;
+                }
                 if (button.Type != ButtonType.Option) continue;
                 int option = Array.IndexOf(button.Attribute.Options, value);
-                if (option >= 0) ButtonManager.ChangeOption(button, option - button.OptionIndex);
+                if (option >= 0)
+                {
+                    ButtonManager.ChangeOption(button, option - button.OptionIndex);
+                    if (name == "Menu Language" && button.OptionIndex == option) LanguageSaved = true;
+                    if (name == "Tag Method" && button.OptionIndex == option) TagMethodSaved = true;
+                }
             }
         }
         catch (Exception ex) { Debug.LogWarning($"[{Constantss.GUID}] Could not load preferences: {ex.Message}"); }
+        finally { Loading = false; }
     }
 
     internal static void Save()
     {
+        if (Loading || ButtonManager.Restoring) return;
         try
         {
-            var saved = new Options { Names = Names, Values = new string[Names.Length], LeftPalm = LeftPalm, RightPalm = RightPalm };
+            var saved = new Options
+            {
+                Names = Names, Values = new string[Names.Length], LeftPalm = LeftPalm, RightPalm = RightPalm,
+                LeftDefault = LeftDefault, RightDefault = RightDefault
+            };
             for (int i = 0; i < Names.Length; i++)
             {
                 var button = ButtonManager.GetButton(Names[i]);
                 if (button != null) saved.Values[i] = button.Type == ButtonType.Toggle ? button.Enabled.ToString() : button.Option;
             }
-            string json = JsonUtility.ToJson(saved, true);
+            string json = JsonConvert.SerializeObject(saved, Formatting.Indented);
             if (json == LastSaved) return;
             string path = FileManager.SettingsPath;
             Directory.CreateDirectory(FileManager.RootFolder);
@@ -91,6 +123,9 @@ internal static class MenuPreferences
             else File.Move(path + ".tmp", path);
             LastSaved = json;
             PlacementSaved = true;
+            LanguageSaved = ButtonManager.GetButton("Menu Language") != null;
+            TagGuardSaved = ButtonManager.GetButton("Modded Tag Guard") != null;
+            TagMethodSaved = ButtonManager.GetButton("Tag Method") != null;
         }
         catch (Exception ex) { Debug.LogWarning($"[{Constantss.GUID}] Could not save preferences: {ex.Message}"); }
     }

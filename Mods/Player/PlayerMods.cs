@@ -80,7 +80,7 @@ public static class PlayerMods
     [MenuDisable("Beacons")]
     public static void StopBeacons() => PlayerESPRuntime.ClearBeacons();
 
-    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 6, Description = "Aim and select a player; uses Settings > Tag Method")]
+    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 6, Description = "Aim and select a player; uses Settings > Network & Privacy > Tag Method")]
     public static void TG()
     {
         if (!NetworkSafety.AllowTagMod("Tag Gun") || !PortTools.Ready || GunLib.AimHand == null)
@@ -129,7 +129,7 @@ public static class PlayerMods
         ButtonManager.SetEnabled("Tag Aura", false);
     }
 
-    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 8, Description = "Automatically tag eligible players using Settings > Tag Method")]
+    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 8, Description = "Automatically tag eligible players using Settings > Network & Privacy > Tag Method")]
     public static void TagAura()
     {
         if (!NetworkSafety.AllowTagMod("Tag Aura")) return;
@@ -144,7 +144,7 @@ public static class PlayerMods
         ButtonManager.SetEnabled("Tag All", false);
     }
 
-    [MenuButton("Tag All", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 9, Description = "Queue eligible players using Settings > Tag Method; Extended Reach includes distant players when hosting a private infection round")]
+    [MenuButton("Tag All", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 9, Description = "Queue eligible players using Settings > Network & Privacy > Tag Method. Extended Reach includes distant players.")]
     public static void TagAll()
     {
         if (!NetworkSafety.AllowTagMod("Tag All")) return;

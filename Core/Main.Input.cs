@@ -89,7 +89,7 @@ public partial class Main
         if (camera == null || !DesktopPoint(camera, new Vector2(gui.x, Screen.height - gui.y), out var point)) return false;
         return MenuLayout.Panel.Contains(point) || View.KeyboardVisible && MenuLayout.Keyboard.Contains(point)
             || MenuLayout.Discord.Contains(point) || MenuLayout.Leave.Contains(point) || MenuLayout.Search.Contains(point)
-            || MenuLayout.Previous.Contains(point) || MenuLayout.Next.Contains(point) || MenuLayout.Home.Contains(point);
+            || MenuLayout.Previous.Contains(point) || MenuLayout.Next.Contains(point) || point.y >= MenuLayout.Home.y && View.Hit(point) != null;
     }
 
     private static void FitDesktop()
@@ -170,7 +170,7 @@ public partial class Main
         Palm = RightPalm ? tagger.rightHandTransform : tagger.leftHandTransform;
         Transform menu = MenuMain.transform;
         menu.SetParent(Palm, false);
-        UpdatePlacement(true);
+        UpdatePlacement(false);
         ClearPointer();
         FingerPointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         FingerPointer.name = "Zenith Finger";
@@ -201,17 +201,55 @@ public partial class Main
         ApplyPalmPose();
     }
 
+    private static float[] RotationValues(Quaternion value) => new[] { value.x, value.y, value.z, value.w };
+    private static Quaternion Rotation(float[] q) => new Quaternion(q[0], q[1], q[2], q[3]).normalized;
+
+    internal static PalmPose? CurrentPalmPose()
+    {
+        if (OnPC || !IsMenuOpen || MenuMain == null || Palm == null || !HandsReady() ||
+            MenuSettings.Mode != MenuSettings.Alignment.Palm || RightPalm != MenuSettings.RightPalm ||
+            Palm != (RightPalm ? GorillaTagger.Instance.rightHandTransform : GorillaTagger.Instance.leftHandTransform)) return null;
+        var menu = MenuMain.transform;
+        if (menu.parent != Palm) return null;
+        var local = menu.localPosition;
+        var pose = new PalmPose
+        {
+            X = local.x, Y = local.y, Z = local.z, Rotation = RotationValues(menu.localRotation),
+            Scale = menu.localScale.x, SizeFactor = MenuSettings.Size
+        };
+        return pose.Valid() ? pose : null;
+    }
+
     internal static void UpdatePlacement(bool recenter)
     {
         if (OnPC || MenuMain == null || Palm == null || !HandsReady()) return;
-        var pos = MenuPreferences.CurrentPalm;
-        PalmOffset = new Vector3(-pos.Side, pos.Height, -0.068f - pos.Distance);
-        PalmTurn = Quaternion.Euler(PalmSettings.Angle(pos.Pitch), PalmSettings.Angle(pos.Yaw), PalmSettings.Angle(pos.Roll));
-        MenuMain.transform.localScale = Vector3.one * (0.00044f * MenuSettings.Size * pos.Size);
-        if (recenter) FaceHead(true);
-        else ApplyPalmPose();
         PreviousDepth = -1000;
         Touching = true;
+        var menu = MenuMain.transform;
+        var mode = MenuSettings.Mode;
+        bool preset = mode == MenuSettings.Alignment.Default;
+        if (preset && MenuPreferences.CurrentDefault is { } pose)
+        {
+            menu.localPosition = new Vector3(pose.X, pose.Y, pose.Z);
+            menu.localRotation = Rotation(pose.Rotation);
+            menu.localScale = Vector3.one * (pose.Scale * (MenuSettings.Size / pose.SizeFactor));
+            return;
+        }
+
+        var pos = preset ? PalmSettings.Preset(RightPalm) : MenuPreferences.CurrentPalm;
+        bool useOffsets = mode != MenuSettings.Alignment.Palm;
+        PalmOffset = useOffsets ? new Vector3(-pos.Side, pos.Height, -0.068f - pos.Distance) : Vector3.back * 0.068f;
+        PalmTurn = useOffsets ? Quaternion.Euler(PalmSettings.Angle(pos.Pitch), PalmSettings.Angle(pos.Yaw), PalmSettings.Angle(pos.Roll)) : Quaternion.identity;
+        menu.localScale = Vector3.one * (0.00044f * MenuSettings.Size * (useOffsets ? pos.Size : 1f));
+        bool useBase = preset || (mode == MenuSettings.Alignment.Position && !recenter);
+        if (useBase && pos.BaseRotation != null)
+        {
+            PalmBase = Rotation(pos.BaseRotation);
+            ApplyPalmPose();
+            return;
+        }
+        FaceHead(true);
+        if (mode == MenuSettings.Alignment.Position) pos.BaseRotation = RotationValues(PalmBase);
     }
 
     private static void ApplyPalmPose()
@@ -236,10 +274,11 @@ public partial class Main
         }
         Vector3 local = MenuMain.transform.InverseTransformPoint(FingerPointer.transform.position);
         var button = View.Hit(PanelPoint(local));
-        View.Hover(local.z >= -95 && local.z <= 28 ? button : null);
-        if (local.z < -38) Touching = false;
-        bool tap = !Touching && PreviousDepth < -16 && local.z >= -16 && local.z < 80;
-        PreviousDepth = local.z;
+        float depth = local.z * MenuMain.transform.localScale.z;
+        View.Hover(depth >= -0.042f && depth <= 0.012f ? button : null);
+        if (depth < -0.016f) Touching = false;
+        bool tap = !Touching && PreviousDepth < -0.007f && depth >= -0.007f && depth < 0.035f;
+        PreviousDepth = depth;
         if (!tap) return;
         Touching = true;
         button?.Press(!RightPalm);

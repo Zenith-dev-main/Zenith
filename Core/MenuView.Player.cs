@@ -54,7 +54,7 @@ internal sealed partial class MenuView
         Button(new Rect(526, 640, 176, 92), "Next", loaded ? SoundboardManager.Next : null);
         Button(new Rect(122, 752, 280, 84), "Stop", loaded ? SoundboardManager.Stop : null);
         Button(new Rect(422, 752, 280, 84), "Reload", SoundboardManager.Reload);
-        Button(new Rect(122, 856, 580, 84), TranslationManager.T("Back to") + " " + TranslationManager.T(CategoryManager.CurrentCategory), CloseSoundboardControl);
+        Button(new Rect(122, 856, 580, 84), TranslationManager.T("Back to") + " " + TranslationManager.T(CategoryManager.CategoryLabel), CloseSoundboardControl);
         lastTime = lastLength = -1;
         nextUpdate = 0;
         UpdatePlayer();

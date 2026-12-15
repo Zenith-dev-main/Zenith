@@ -74,22 +74,24 @@ public static partial class FileManager
 
             var entries = new Dictionary<string, SavedButton>(StringComparer.OrdinalIgnoreCase);
             foreach (var saved in state.Buttons)
-                if (saved != null && !string.IsNullOrWhiteSpace(saved.Name)) entries[saved.Name] = saved;
+                if (saved != null && !string.IsNullOrWhiteSpace(saved.Name)) entries[MenuPreferences.CurrentName(saved.Name)] = saved;
 
-            bool newerPlacement = MenuPreferences.PlacementSaved && File.GetLastWriteTimeUtc(SettingsPath) > File.GetLastWriteTimeUtc(MenuStatePath);
+            bool newerPreferences = File.Exists(SettingsPath) && File.GetLastWriteTimeUtc(SettingsPath) > File.GetLastWriteTimeUtc(MenuStatePath);
             int restored = 0;
             ButtonManager.Restoring = true;
             foreach (var button in ButtonManager.Buttons)
             {
                 if (button.Type != ButtonType.Option || !CanSave(button) || !entries.TryGetValue(button.Name, out var saved) || saved.Option == null) continue;
-                if (newerPlacement && button.Name is "Menu Hand" or "Menu Position" or "Menu Size") continue;
-                int index = Array.IndexOf(button.Attribute.Options, saved.Option);
+                if (MenuPreferences.PreferLocalOption(button.Name, newerPreferences)) continue;
+                string value = MenuPreferences.CurrentValue(saved.Name, saved.Option);
+                int index = Array.IndexOf(button.Attribute.Options, value);
                 if (index >= 0 && ButtonManager.SetOption(button, index)) restored++;
             }
             foreach (var button in ButtonManager.Buttons)
             {
                 if (button.Type != ButtonType.Toggle || !CanSave(button) || !entries.TryGetValue(button.Name, out var saved) ||
                     saved.Option != null || !saved.Enabled.HasValue) continue;
+                if (MenuPreferences.PreferLocalOption(button.Name, newerPreferences)) continue;
                 ButtonManager.SetEnabled(button, saved.Enabled.Value);
                 if (button.Enabled == saved.Enabled.Value) restored++;
             }

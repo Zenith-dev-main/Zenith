@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs" />
+    <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs;Tests\**" />
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="Zenith.Icons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Icons\NOTICE.md" LogicalName="Zenith.Icons.NOTICE.md" />
     <EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Zenith.Languages.%(Filename)%(Extension)" />

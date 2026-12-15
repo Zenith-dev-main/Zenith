@@ -44,7 +44,19 @@ public static class TranslationManager
     }
 
     public static string T(string text) => entries != null && !string.IsNullOrEmpty(text) && entries.TryGetValue(text, out var value) ? value : text;
-    public static string UI(string text) => T(text);
+    public static string UI(string text)
+    {
+        string translated = T(text);
+        if (translated != text || Language == "en" || string.IsNullOrEmpty(text)) return translated;
+        if (text.StartsWith("[Playing] ", StringComparison.Ordinal)) return "[" + T("Playing") + "] " + text.Substring(10);
+        if (text.StartsWith("[Selected] ", StringComparison.Ordinal)) return "[" + T("Selected") + "] " + text.Substring(11);
+        int split = text.IndexOf(':');
+        if (split < 1) return text;
+        string prefix = text.Substring(0, split);
+        string suffix = text.Substring(split + 1).TrimStart();
+        if (prefix == "Selected" || prefix == "Playing") return T(prefix) + ": " + (suffix == "No Sounds" || suffix == "None" ? T(suffix) : suffix);
+        return T(prefix) + ": " + T(suffix);
+    }
 
     [MenuButton("Auto Translate Boards", ButtonType.Toggle, Category = "Settings", Order = 37, runOption = RunOption.Once, Notify = false,
         Description = "Translate matching board lines with the built-in dictionary. Other text stays as written.")]

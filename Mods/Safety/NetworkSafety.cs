@@ -29,6 +29,8 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
     {
         rpcRoom = null;
         calls.Reset();
+        TagCooldowns.Clear();
+        nextAttempt = nextNotice = 0f;
     }
 
     internal static bool TryRPC()
@@ -37,8 +39,8 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
         if (room == null || !PhotonNetwork.InRoom || !PhotonNetwork.IsConnectedAndReady || PhotonNetwork.LocalPlayer == null) return false;
         if (!ReferenceEquals(room, rpcRoom))
         {
+            Reset();
             rpcRoom = room;
-            calls.Reset();
         }
         return !RPCProtection || calls.TryTake(Time.unscaledTime);
     }
@@ -87,7 +89,7 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
     }
 
     public void OnPlayerEnteredRoom(PhotonPlayer player) { }
-    public void OnPlayerLeftRoom(PhotonPlayer player) { }
+    public void OnPlayerLeftRoom(PhotonPlayer player) => TagCooldowns.Remove(player.ActorNumber);
     public void OnRoomPropertiesUpdate(Hashtable properties) { }
     public void OnPlayerPropertiesUpdate(PhotonPlayer player, Hashtable properties) { }
 }

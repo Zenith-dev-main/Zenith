@@ -24,7 +24,7 @@ internal sealed class TagStudio : ExpansionWindowFeature
     private static bool aimEnabled;
     private static float lastShotSpeed = 20f;
     private int actor = -1;
-    private string status = "Uses Settings > Tag Method. Extended Reach requires a private infection host.";
+    private string status = "Uses Settings > Network & Privacy > Tag Method and Modded Tag Guard.";
     protected override void Setup()
     {
         OpenWindow(873500 + Array.IndexOf(Modes, Mode), Mode);

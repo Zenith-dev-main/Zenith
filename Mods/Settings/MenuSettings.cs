@@ -43,7 +43,9 @@ public static class MenuSettings
     private static bool Vibrate, ClickSound, ShowHelp;
     public static bool DesktopKeyboard => Enabled("Desktop Keyboard");
     public static bool RightPalm => Index("Menu Hand") == 1;
-    public static bool FaceHead => Index("Menu Position") == 1;
+    internal enum Alignment { Default, Palm, Position, FaceHead }
+    internal static Alignment Mode => (Alignment)Index("Menu Alignment");
+    public static bool FaceHead => Mode == Alignment.FaceHead;
     public static float Size => Index("Menu Size") switch { 1 => 0.84f, 2 => 1.16f, _ => 1f };
 
     private static bool Enabled(string name) => ButtonManager.GetButton(name)?.Enabled == true;
@@ -81,8 +83,12 @@ public static class MenuSettings
     [MenuButton("Menu Hand", ButtonType.Option, Category = "Settings", Order = -3, Options = new[] { "Left", "Right" }, Notify = false)]
     public static void Hand() => Core.Main.PositionHand();
 
-    [MenuButton("Menu Position", ButtonType.Option, Category = "Settings", Order = -2, Options = new[] { "Align to Palm", "Face Head" }, Notify = false)]
+    [MenuButton("Menu Alignment", ButtonType.Option, Category = "Settings", Order = -9, Options = new[] { "Default", "Align to Palm", "Pos Alignment", "Face Head" }, Notify = false)]
     public static void Position() => Core.Main.PositionHand();
+
+    [MenuButton("Save Palm Pos", ButtonType.Press, Category = "Settings", Order = -8, Notify = false,
+        Description = "Save the current VR palm placement as this hand's default and export palm-position.json")]
+    public static void SavePalm() => FileManager.SavePalmPosition();
 
     [MenuButton("Menu Size", ButtonType.Option, Category = "Settings", Order = -1, Options = new[] { "Normal", "Small", "Large" }, Notify = false)]
     public static void Scale() => Core.Main.PositionHand();

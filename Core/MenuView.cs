@@ -95,12 +95,18 @@ internal sealed partial class MenuView
         Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
         Button(MenuLayout.Previous, "", PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
-        Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
+        bool settingsGroup = CategoryManager.IsSettingsGroup;
+        if (!warning && !PositionOpen && !player && (settingsGroup || home && CategoryManager.PageNumber == 0))
+        {
+            Button(MenuLayout.Settings, settingsGroup ? "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
+            Button(MenuLayout.SmallHome, "Home", GoHome, Style.Home, "Home");
+        }
+        else Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
         if (warning) DetectedWarning();
         else if (PositionOpen) PositionControls();
         else if (player) PlayerControls();
-        else if (home) Categories();
+        else if (home || CategoryManager.IsSettingsRoot) Categories();
         else Entries();
         SetPlayerVisible(player);
         if (KeyboardVisible) KeyboardKeys();
@@ -110,7 +116,7 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CurrentCategory);
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
         if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
@@ -137,7 +143,8 @@ internal sealed partial class MenuView
     {
         if (PositionOpen)
         {
-            info.text = T(MenuSettings.RightPalm ? "Right hand" : "Left hand") + $"    |    {(int)positionAxis + 1} / {PositionNames.Length}";
+            string hand = T(MenuSettings.RightPalm ? "Right hand" : "Left hand");
+            SetLabel(info, $"{hand}   |   {T("Pos Alignment")}   |   {(int)positionAxis + 1} / {PositionNames.Length}", 29, false, MutedTextColor);
             return;
         }
         string page = SoundboardControlOpen ? T("Soundboard") : $"{T("Page")}: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
@@ -147,12 +154,18 @@ internal sealed partial class MenuView
 
     private void Categories()
     {
+        int start = 0;
+        if (CategoryManager.IsSettingsRoot && SettingsGroups.Position is { } position)
+        {
+            Button(MenuLayout.GetSlot(0, MenuThemes.Layout), position.Name, () => ButtonManager.Press(position));
+            start = 1;
+        }
         var categories = CategoryManager.GetVisibleCategories();
         for (int i = 0; i < categories.Count; i++)
         {
             string category = categories[i];
-            Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
-            Button(slot, category, () => CategoryManager.Open(category));
+            Rect slot = MenuLayout.GetSlot(i + start, MenuThemes.Layout);
+            Button(slot, SettingsGroups.Name(category), () => CategoryManager.Open(category));
         }
     }
 

@@ -21,6 +21,7 @@ public class Plugin : BaseUnityPlugin
         var face = Config.Bind("Input", "Controller", Main.FaceButton.Auto, "Auto uses Y, or B alongside ChudOS.").Value;
         Main.OpenButton = face == Main.FaceButton.Auto ? (shared ? Main.FaceButton.B : Main.FaceButton.Y) : face;
         PatchLoader.ApplyFingerPose();
+        PatchLoader.ApplyRigPoses();
         Runtime = new GameObject(Constantss.ObjectName);
         DontDestroyOnLoad(Runtime);
         Runtime.AddComponent<Main>();
@@ -30,6 +31,7 @@ public class Plugin : BaseUnityPlugin
     private void OnDestroy()
     {
         PatchLoader.RemoveFingerPose();
+        PatchLoader.RemoveRigPoses();
         if (Runtime != null) Destroy(Runtime);
     }
 }

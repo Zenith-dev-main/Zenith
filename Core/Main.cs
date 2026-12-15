@@ -34,6 +34,7 @@ public partial class Main : MonoBehaviour
         Instance = this;
         FileManager.Initialize(this);
         ButtonManager.Initialize();
+        TranslationManager.Changed += RefreshLanguage;
         MenuThemes.Initialize();
         MenuSettings.Initialize();
         CategoryManager.Initialize();
@@ -111,6 +112,7 @@ public partial class Main : MonoBehaviour
         CategoryManager.OnPageChanged -= RequestRefresh;
         ButtonManager.OnButtonsChanged -= RequestRefresh;
         SoundboardManager.Changed -= RequestRefresh;
+        TranslationManager.Changed -= RefreshLanguage;
         RemoveMenu();
         ButtonManager.Shutdown();
         PortTools.Release();
@@ -129,6 +131,13 @@ public partial class Main : MonoBehaviour
     }
 
     private static void Notify(string message) => NotifiLib.SendNotificationALL(message, 3000);
+    private static void RefreshLanguage()
+    {
+        SearchManager.RefreshLanguage();
+        RequestRefresh();
+        MenuPreferences.Save();
+    }
+
     public static void RequestRefresh() => NeedsRefresh = true;
 
     public static void OpenPC()
@@ -183,6 +192,7 @@ public partial class Main : MonoBehaviour
     {
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = false;
+        ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, (int)MenuSettings.Alignment.Position);
         PositionOpen = true;
         MenuFeedback.OpenUI();
         RequestRefresh();
@@ -217,6 +227,14 @@ public partial class Main : MonoBehaviour
         PositionOpen = false;
         SoundboardControlOpen = false;
         CategoryManager.Back();
+    }
+
+    internal static void BackToSettings()
+    {
+        PositionOpen = false;
+        SoundboardControlOpen = false;
+        MenuFeedback.Back();
+        CategoryManager.OpenSettings();
     }
 
     internal static void OpenDiscord() => Application.OpenURL(Constantss.Discord);

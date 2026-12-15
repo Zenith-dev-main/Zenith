@@ -26,7 +26,7 @@ internal static class FavoritesManager
             {
                 var saved = JsonUtility.FromJson<FavoritesFile>(File.ReadAllText(SavePath));
                 foreach (string name in saved?.Names ?? Array.Empty<string>())
-                    if (!string.IsNullOrWhiteSpace(name) && ButtonManager.GetButton(name) != null) Names.Add(name);
+                    if (!string.IsNullOrWhiteSpace(name) && ButtonManager.GetButton(MenuPreferences.CurrentName(name)) is { } button) Names.Add(button.Name);
             }
         }
         catch (Exception ex) { Debug.LogWarning($"[{Constantss.GUID}] Could not load favorites: {ex.Message}"); }

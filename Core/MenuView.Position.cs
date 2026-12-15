@@ -34,9 +34,9 @@ internal sealed partial class MenuView
         Button(MenuLayout.GetSlot(0, 0), axis + ": " + value, () => ChangeAxis(1));
         Button(new Rect(122, 472, 280, 102), "− " + step, () => AdjustPosition(-1));
         Button(new Rect(422, 472, 280, 102), "+ " + step, () => AdjustPosition(1));
-        Button(new Rect(122, 594, 280, 102), T("Fine Steps") + (finePosition ? " [ON]" : " [OFF]"), ToggleFine, active: finePosition);
+        Button(new Rect(122, 594, 280, 102), T("Fine Steps") + " [" + T(finePosition ? "ON" : "OFF") + "]", ToggleFine, active: finePosition);
         Button(new Rect(422, 594, 280, 102), "Swap Hand", SwapHand);
-        Button(new Rect(122, 716, 280, 102), "Recenter", OnPC ? null : () => UpdatePlacement(true));
+        Button(new Rect(122, 716, 280, 102), "Recenter", OnPC ? null : RecenterPosition);
         Button(new Rect(422, 716, 280, 102), "Reset Hand", ResetPosition);
         Button(new Rect(122, 838, 280, 102), "Save pos", FileManager.SavePosition, controls: "Zenith/position.json");
         Button(new Rect(422, 838, 280, 102), "Back", ClosePosition);
@@ -59,6 +59,12 @@ internal sealed partial class MenuView
     private static void SwapHand()
     {
         ButtonManager.SetOption(ButtonManager.GetButton("Menu Hand")!, MenuSettings.RightPalm ? 0 : 1);
+        MenuPreferences.Save();
+    }
+
+    private static void RecenterPosition()
+    {
+        UpdatePlacement(true);
         MenuPreferences.Save();
     }
 

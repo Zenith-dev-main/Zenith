@@ -35,7 +35,6 @@ internal sealed class RigRuntime : MonoBehaviour
     private Snapshot? snapshot;
     private bool changing;
     private static readonly string[] ExternalPoses = { "Tag Gun", "Tag Self", "Tag All", "Fake Power Off", "Rewind", "Predictions" };
-    private static readonly string[] ExternalGuns = { "Tag Gun", "Teleport Gun", "Draw Gun", "Platform Gun", "Fly Towards Gun", "Portal Gun" };
 
     internal static bool Ready => CreativeTools.Ready && GorillaTagger.Instance.bodyCollider != null &&
         GorillaTagger.Instance.leftHandTransform != null && GorillaTagger.Instance.rightHandTransform != null && VRRig.LocalRig != null &&
@@ -73,7 +72,7 @@ internal sealed class RigRuntime : MonoBehaviour
                 if (button.Category == "Rig" && button.Type == Zenith.Stuff.ButtonType.Toggle &&
                     button.Name != name && button.Name != "Max Quest Score") ButtonManager.SetEnabled(button, false);
             foreach (string other in ExternalPoses) ButtonManager.SetEnabled(other, false);
-            if (IsGun(name)) foreach (string other in ExternalGuns) ButtonManager.SetEnabled(other, false);
+            if (IsGun(name)) PortTools.ClaimPointer(name);
             manager.Stop();
             manager.owner = name;
             manager.active = new T();
@@ -110,8 +109,8 @@ internal sealed class RigRuntime : MonoBehaviour
         foreach (string name in ExternalPoses)
             if (ButtonManager.GetButton(name)?.Enabled == true) { ButtonManager.SetEnabled(owner, false); return; }
         if (!IsGun(owner)) return;
-        foreach (string name in ExternalGuns)
-            if (ButtonManager.GetButton(name)?.Enabled == true) { ButtonManager.SetEnabled(owner, false); return; }
+        foreach (string name in PortTools.PointerButtons)
+            if (name != owner && ButtonManager.GetButton(name)?.Enabled == true) { ButtonManager.SetEnabled(owner, false); return; }
     }
 
     private static bool IsGun(string name) => name.EndsWith(" Gun", StringComparison.Ordinal);
