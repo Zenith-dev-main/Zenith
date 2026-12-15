@@ -4,6 +4,8 @@
 using Zenith.Libraries;
 using Zenith.Mods.Settings;
 using UnityEngine;
+using GorillaLocomotion.Swimming;
+using Object = UnityEngine.Object;
 
 namespace Zenith.Mods.Movement;
 
@@ -13,6 +15,11 @@ internal sealed class ExpansionMovement : BetaFeature
     private bool heldLeft, heldRight, hasFirst, attached;
     private GameObject? rightRocket, leftRocket;
     private LineRenderer? tether;
+    private GameObject? volume, conveyor;
+    private readonly List<Transform> anchors = new();
+    private Collider[]? nearby;
+    private Transform? branch;
+    private float nextScan;
 
     protected override void Setup()
     {
@@ -26,6 +33,22 @@ internal sealed class ExpansionMovement : BetaFeature
             leftRocket = Shape("Left Rocket", PrimitiveType.Capsule, CreativeTools.Left.position, new Vector3(0.12f, 0.3f, 0.12f));
             rightRocket = Shape("Right Rocket", PrimitiveType.Capsule, CreativeTools.Right.position, new Vector3(0.12f, 0.3f, 0.12f));
         }
+        if (Mode == "Air Swim")
+        {
+            var template = Object.FindObjectsByType<WaterVolume>(FindObjectsSortMode.None).FirstOrDefault(v => !v.transform.IsChildOf(transform));
+            if (template == null) { Unavailable("load a map containing water before enabling this feature."); return; }
+            volume = Object.Instantiate(template.gameObject, transform, true);
+            volume.name = "Zenith Personal Swim Volume";
+            Objects.Add(volume);
+            foreach (Renderer renderer in volume.GetComponentsInChildren<Renderer>(true)) renderer.enabled = false;
+            foreach (AudioSource audio in volume.GetComponentsInChildren<AudioSource>(true)) audio.enabled = false;
+            volume.transform.position = CreativeTools.Position;
+            var collider = volume.GetComponentInChildren<Collider>();
+            if (collider == null) { Unavailable("the native water volume has no collider."); return; }
+            Vector3 size = collider.bounds.size;
+            float factor = 8f / Mathf.Max(0.1f, Mathf.Min(size.x, Mathf.Min(size.y, size.z)));
+            volume.transform.localScale *= Mathf.Clamp(factor, 0.1f, 100f);
+        }
     }
 
     protected override void Tick()
@@ -36,7 +59,40 @@ internal sealed class ExpansionMovement : BetaFeature
             if (rightRocket != null) { rightRocket.SetActive(RG); rightRocket.transform.SetPositionAndRotation(CreativeTools.Right.position, CreativeTools.Right.rotation); }
         }
         if (Mode == "Bubble Locomotion" && tether != null) CreativeTools.Circle(tether, CreativeTools.Head.position - Vector3.up * 0.2f, Forward, 0.9f * CreativeTools.Scale);
-        if (Mode is not ("Zipline Launcher" or "Bungee Anchor") || !Place(out var point, out _)) return;
+        if (Mode == "Air Swim")
+        {
+            if (volume == null) { Unavailable("water is no longer loaded."); return; }
+            volume.transform.position = CreativeTools.Position;
+        }
+        if (Mode is not ("Zipline Launcher" or "Bungee Anchor" or "Nailgun Climbing" or "Wind Tunnel Builder" or "Moving Walkway") || !Place(out var point, out var normal)) return;
+        if (Mode == "Nailgun Climbing")
+        {
+            while (anchors.Count >= ExpansionSettings.GeometryLimit)
+            {
+                var oldest = anchors[0].gameObject;
+                Objects.Remove(oldest);
+                Object.Destroy(oldest);
+                anchors.RemoveAt(0);
+            }
+            var peg = Shape("Climbing Peg", PrimitiveType.Cube, point + normal * 0.10f, new Vector3(0.3f, 0.12f, 0.3f), true);
+            peg.transform.rotation = Quaternion.FromToRotation(Vector3.up, normal);
+            anchors.Add(peg.transform);
+            return;
+        }
+        if (Mode is "Moving Walkway" or "Wind Tunnel Builder")
+        {
+            bool solid = Mode == "Moving Walkway";
+            if (conveyor == null)
+            {
+                conveyor = Shape(Mode, PrimitiveType.Cube, point, solid ? new Vector3(1.4f, 0.12f, 4f) : new Vector3(2f, 2f, 4f), solid);
+                conveyor.GetComponent<Renderer>().enabled = solid;
+            }
+            conveyor.transform.SetPositionAndRotation(point + Vector3.up * (solid ? 0.06f : 1f), Quaternion.LookRotation(Forward));
+            if (tether == null) tether = Line("Direction");
+            tether.SetPosition(0, point + Vector3.up * 0.2f);
+            tether.SetPosition(1, point + Forward * 3f + Vector3.up * 0.2f);
+            return;
+        }
         if (Mode == "Bungee Anchor")
         {
             anchor = point;
@@ -65,6 +121,32 @@ internal sealed class ExpansionMovement : BetaFeature
         tether.SetPosition(1, anchor);
     }
 
+    private void FindBranch()
+    {
+        Vector3 position = CreativeTools.Position;
+        float range = ExpansionSettings.MovementRange;
+        nearby ??= new Collider[128];
+        int count = Physics.OverlapSphereNonAlloc(position, range, nearby, NoClipState.CollisionLayers, QueryTriggerInteraction.Ignore);
+        float nearest = range * range;
+        Vector3 forward = Forward;
+        branch = null;
+        for (int i = 0; i < count; i++)
+        {
+            for (Transform t = nearby[i].transform; t != null; t = t.parent)
+            {
+                if (t.name.IndexOf("branch", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                Vector3 delta = t.position - position;
+                if (delta.sqrMagnitude < nearest && Vector3.Dot(delta, forward) > 0f)
+                {
+                    nearest = delta.sqrMagnitude;
+                    branch = t;
+                }
+                break;
+            }
+        }
+        Array.Clear(nearby, 0, count);
+    }
+
     protected override void PhysicsTick()
     {
         Rigidbody body = CreativeTools.Body;
@@ -73,7 +155,7 @@ internal sealed class ExpansionMovement : BetaFeature
         Vector3 lv = Vector3.ClampMagnitude((left - previousLeft) / dt - body.linearVelocity, 15f), rv = Vector3.ClampMagnitude((right - previousRight) / dt - body.linearVelocity, 15f);
         previousLeft = left; previousRight = right;
         if (Zenith.Core.Main.IsMenuOpen) return;
-        bool ground = (Mode is "Airplane" or "Bird Fly" or "Parkour Vault") && CreativeTools.Ground(out _);
+        bool ground = (Mode is "Airplane" or "Bird Fly" or "Parkour Vault" or "Moving Walkway") && CreativeTools.Ground(out _);
         switch (Mode)
         {
             case "Airplane":
@@ -100,6 +182,38 @@ internal sealed class ExpansionMovement : BetaFeature
             case "Auto Walk":
                 Vector3 desired = Forward * power * 0.5f; desired.y = body.linearVelocity.y;
                 body.linearVelocity = Vector3.MoveTowards(body.linearVelocity, desired, power * dt);
+                break;
+            case "Auto Branch":
+                if (!RG) { branch = null; nextScan = 0f; break; }
+                if (Time.unscaledTime >= nextScan)
+                {
+                    nextScan = Time.unscaledTime + 0.25f;
+                    FindBranch();
+                }
+                if (branch != null)
+                    body.linearVelocity = Vector3.ClampMagnitude((branch.position + Vector3.up * 0.5f - CreativeTools.Position) * 3f, power);
+                break;
+            case "Nailgun Climbing":
+                if (!LG && !RG) break;
+                foreach (var peg in anchors)
+                {
+                    Vector3 offsetToPeg = peg.position - left;
+                    if (!LG || offsetToPeg.sqrMagnitude >= 0.09f)
+                    {
+                        offsetToPeg = peg.position - right;
+                        if (!RG || offsetToPeg.sqrMagnitude >= 0.09f) continue;
+                    }
+                    body.linearVelocity = Vector3.ClampMagnitude(offsetToPeg * 18f - Physics.gravity * dt, power);
+                    break;
+                }
+                break;
+            case "Moving Walkway":
+                if (ground && conveyor != null && conveyor.GetComponent<Collider>().bounds.SqrDistance(CreativeTools.Position - Vector3.up * 0.4f) < 0.3f)
+                    body.AddForce(conveyor.transform.forward * power, ForceMode.Acceleration);
+                break;
+            case "Wind Tunnel Builder":
+                if (conveyor != null && ExpansionMath.InsideUnitBox(conveyor.transform.InverseTransformPoint(CreativeTools.Position)))
+                    body.AddForce(conveyor.transform.forward * power, ForceMode.Acceleration);
                 break;
             case "Controller Flick":
                 if (CreativeTools.Pressed(X, ref heldLeft)) { anchor = lv; nextAction = Time.unscaledTime + 0.2f; }
@@ -140,6 +254,6 @@ internal sealed class ExpansionMovement : BetaFeature
 
     protected override void Cleanup()
     {
-        if (Mode is "Zipline Launcher" or "Bungee Anchor") GunLib.Hide();
+        if (Mode is "Zipline Launcher" or "Bungee Anchor" or "Nailgun Climbing" or "Moving Walkway" or "Wind Tunnel Builder") GunLib.Hide();
     }
 }

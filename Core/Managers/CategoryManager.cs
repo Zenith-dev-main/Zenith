@@ -47,6 +47,8 @@ public static class CategoryManager
         }
         var player = ButtonManager.GetButton("SB Control");
         if (player != null && player.Category != Main && Groups.TryGetValue(Main, out var main)) main.Insert(0, player);
+        var macros = ButtonManager.GetButton("Macros GUI");
+        if (macros != null && macros.Category != "Macros" && Groups.TryGetValue("Macros", out var tools)) tools.Add(macros);
         foreach (string name in DefaultOrder)
             if (name == EnabledMods || name == Favorites || Groups.ContainsKey(name)) Categories.Add(name);
         foreach (string name in ButtonManager.GetCategories())

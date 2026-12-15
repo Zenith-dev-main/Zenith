@@ -1,41 +1,72 @@
 using GorillaLocomotion;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Zenith.Core;
 using Zenith.Core.Managers;
-using Zenith.Libraries;
 using Zenith.Stuff;
 
 namespace Zenith.Mods.Movement;
 
 public static class WASDFly
 {
-    [MenuButton("WASD Fly", ButtonType.Toggle, Category = "Movement", Order = -1, Notify = false,
-        Description = "Lets you move around with the standard movement keys.")]
-    public static void Mod() // super descriptive name - Lexi
+    private static bool looking, wasVisible;
+    private static CursorLockMode previousLock;
+
+    [MenuButton("WASD Fly", ButtonType.Toggle, Category = "Movement", Order = -1, runOption = RunOption.Update, Notify = false,
+        Controls = "(WASD)(RMB)", Description = "Space rises, Ctrl descends, Shift boosts and right mouse turns your head.")]
+    public static void Mod()
     {
-        float movespeed = 0.03f; // I'm so tired of changing all of the values. - Lexi
-        VRRig.LocalRig.head.rigTarget.rotation = GTPlayer.Instance.headCollider.transform.rotation;
-        if (Keyboard.current.wKey.isPressed) GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.forward * movespeed;
-        if (Keyboard.current.sKey.isPressed) GTPlayer.Instance.transform.position -= GTPlayer.Instance.headCollider.transform.forward * movespeed;
-        if (Keyboard.current.aKey.isPressed) GTPlayer.Instance.transform.position -= GTPlayer.Instance.headCollider.transform.right * movespeed;
-        if (Keyboard.current.dKey.isPressed) GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.right * movespeed;
-        if (Keyboard.current.spaceKey.isPressed)
+        Keyboard? keyboard = Keyboard.current;
+        GTPlayer player = GTPlayer.Instance;
+        if (!Application.isFocused || keyboard == null || player == null || player.headCollider == null ||
+            player.turnParent == null || GorillaTagger.Instance == null || GorillaTagger.Instance.rigidbody == null)
         {
-            GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
-            GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.up * movespeed;
-        }        
-        if (Keyboard.current.ctrlKey.isPressed)
-        {
-            GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
-            GTPlayer.Instance.transform.position -= GTPlayer.Instance.headCollider.transform.up * movespeed;
+            StopLooking();
+            return;
         }
-        
-        if (Mouse.current.rightButton.isPressed)
+
+        Transform head = player.headCollider.transform;
+        bool blocked = Core.Main.IsMenuOpen || SearchManager.Typing || GUIManager.HasVisibleWindows;
+        Mouse? mouse = Mouse.current;
+        if (!blocked && mouse != null && mouse.rightButton.isPressed)
         {
-            Vector2 mouseDelta = Mouse.current.delta.ReadValue() * 0.35f;
-            GTPlayer.Instance.turnParent.transform.Rotate(Vector3.up, mouseDelta.x, Space.World);
-            GTPlayer.Instance.headCollider.transform.Rotate(Vector3.right, -mouseDelta.y, Space.Self);
+            if (!looking)
+            {
+                previousLock = Cursor.lockState;
+                wasVisible = Cursor.visible;
+                looking = true;
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+            Vector2 mouseDelta = mouse.delta.ReadValue() * 0.35f;
+            player.turnParent.transform.Rotate(Vector3.up, mouseDelta.x, Space.World);
+            head.Rotate(Vector3.right, -mouseDelta.y, Space.Self);
         }
+        else StopLooking();
+
+        if (VRRig.LocalRig != null && VRRig.LocalRig.head.rigTarget != null) VRRig.LocalRig.head.rigTarget.rotation = head.rotation;
+        GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
+        if (blocked) return;
+
+        Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
+        Vector3 right = Vector3.Cross(Vector3.up, forward);
+        Vector3 direction = Vector3.zero;
+        if (keyboard.wKey.isPressed) direction += forward;
+        if (keyboard.sKey.isPressed) direction -= forward;
+        if (keyboard.dKey.isPressed) direction += right;
+        if (keyboard.aKey.isPressed) direction -= right;
+        if (keyboard.spaceKey.isPressed) direction += Vector3.up;
+        if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) direction -= Vector3.up;
+        bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+        float speed = MovementMods.FlySpeed * (shift ? 2.5f : 1f);
+        if (direction.sqrMagnitude > 0f) player.transform.position += direction.normalized * speed * Time.deltaTime;
+    }
+
+    [MenuDisable("WASD Fly")]
+    public static void StopLooking()
+    {
+        if (!looking) return;
+        looking = false;
+        Cursor.lockState = previousLock;
+        Cursor.visible = wasVisible;
     }
 }

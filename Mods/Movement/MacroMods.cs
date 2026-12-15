@@ -16,7 +16,7 @@ public static class MacroMods
     private static string name = "New Macro";
     private static string? deleteFile;
 
-    [MenuButton("Macros GUI", ButtonType.Press, Category = "Macros", Order = 150, Notify = false)]
+    [MenuButton("Macros GUI", ButtonType.Press, Category = "Movement", Order = 150, Notify = false)]
     public static void Open() => SetVisible(!Visible);
     public static void SetVisible(bool visible) { if (visible && !Visible) MenuFeedback.OpenUI(); Visible = visible; deleteFile = null; if (!visible) MacroManager.ClearPreview(); }
 

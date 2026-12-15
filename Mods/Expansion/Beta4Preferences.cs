@@ -6,7 +6,7 @@ namespace Zenith.Mods.Expansion;
 internal static class Beta4Preferences
 {
     internal static float GadgetPower = 1.25f;
-    [MenuButton("Gadget Default Power", ButtonType.Option, Category = "Settings", ForMods = new[] { "Thruster Control", "SuperTag Yo-Yo Control", "Extendo Stilts", "Motorized Stilts", "Tentacle Control", "SuperTag Zipline Control", "AirGrab Control", "AirJuke Control", "Feather Fall", "Rope Winch Ride" }, Order = 1900, Options = new[] { "1.25x", "1.5x", "2x" }, Notify = false)]
+    [MenuButton("Gadget Default Power", ButtonType.Option, Category = "Settings", ForMods = new[] { "Thruster Control", "SuperTag Yo-Yo Control", "Extendo Stilts", "Motorized Stilts", "Tentacle Control", "SuperTag Zipline Control", "AirGrab Control", "AirJuke Control" }, Order = 1900, Options = new[] { "1.25x", "1.5x", "2x" }, Notify = false)]
     public static void Set0() => GadgetPower = new float[] { 1.25f, 1.5f, 2f }[ButtonManager.GetButton("Gadget Default Power")!.OptionIndex];
     internal static float BuilderInterval = 0.25f;
     [MenuButton("Builder Emission Interval", ButtonType.Option, Category = "Settings", ForMods = new[] { "Block Wall Builder", "Block Bridge Builder", "Block Stair Builder", "Builder Blueprint Workshop" }, Order = 1901, Options = new[] { "0.25s", "0.5s", "1s" }, Notify = false)]

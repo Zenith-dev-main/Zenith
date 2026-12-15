@@ -33,10 +33,25 @@ public static class MovementExpansionButtons
     [MenuDisable("Rideable Rockets")]
     public static void DisableRideableRockets() => BetaFeature.Disable("Rideable Rockets");
 
+    [MenuButton("Nailgun Climbing", ButtonType.Toggle, Category = "Movement", Order = 705, runOption = RunOption.Once, Controls = "(RG)(RT)", Description = "Place solid pegs, then grip near a peg to climb.")]
+    public static void EnableNailgunClimbing() => BetaFeature.Enable<ExpansionMovement>("Nailgun Climbing");
+    [MenuDisable("Nailgun Climbing")]
+    public static void DisableNailgunClimbing() => BetaFeature.Disable("Nailgun Climbing");
+
     [MenuButton("Auto Walk", ButtonType.Toggle, Category = "Movement", Order = 706, runOption = RunOption.Once, Controls = "", Description = "Walk in your horizontal head direction.")]
     public static void EnableAutoWalk() => BetaFeature.Enable<ExpansionMovement>("Auto Walk");
     [MenuDisable("Auto Walk")]
     public static void DisableAutoWalk() => BetaFeature.Disable("Auto Walk");
+
+    [MenuButton("Auto Branch", ButtonType.Toggle, Category = "Movement", Order = 707, runOption = RunOption.Once, Controls = "(RG)", Description = "Traverse toward a nearby forward branch while holding RG.")]
+    public static void EnableAutoBranch() => BetaFeature.Enable<ExpansionMovement>("Auto Branch");
+    [MenuDisable("Auto Branch")]
+    public static void DisableAutoBranch() => BetaFeature.Disable("Auto Branch");
+
+    [MenuButton("Air Swim", ButtonType.Toggle, Category = "Movement", Order = 708, runOption = RunOption.Once, Controls = "", Description = "Creates a personal copy of a loaded water volume; requires a water-containing scene.")]
+    public static void EnableAirSwim() => BetaFeature.Enable<ExpansionMovement>("Air Swim");
+    [MenuDisable("Air Swim")]
+    public static void DisableAirSwim() => BetaFeature.Disable("Air Swim");
 
     [MenuButton("Controller Flick", ButtonType.Toggle, Category = "Movement", Order = 709, runOption = RunOption.Once, Controls = "(X)", Description = "Store a hand motion as a short inertial locomotion stroke.")]
     public static void EnableControllerFlick() => BetaFeature.Enable<ExpansionMovement>("Controller Flick");
@@ -58,8 +73,19 @@ public static class MovementExpansionButtons
     [MenuDisable("Parkour Vault")]
     public static void DisableParkourVault() => BetaFeature.Disable("Parkour Vault");
 
+    [MenuButton("Wind Tunnel Builder", ButtonType.Toggle, Category = "Movement", Order = 713, runOption = RunOption.Once, Controls = "(RG)(RT)", Description = "Place a local directional wind volume.")]
+    public static void EnableWindTunnelBuilder() => BetaFeature.Enable<ExpansionMovement>("Wind Tunnel Builder");
+    [MenuDisable("Wind Tunnel Builder")]
+    public static void DisableWindTunnelBuilder() => BetaFeature.Disable("Wind Tunnel Builder");
+
+    [MenuButton("Moving Walkway", ButtonType.Toggle, Category = "Movement", Order = 714, runOption = RunOption.Once, Controls = "(RG)(RT)", Description = "Place a local conveyor surface; it accelerates you along its arrow.")]
+    public static void EnableMovingWalkway() => BetaFeature.Enable<ExpansionMovement>("Moving Walkway");
+    [MenuDisable("Moving Walkway")]
+    public static void DisableMovingWalkway() => BetaFeature.Disable("Moving Walkway");
+
     [MenuButton("Bungee Anchor", ButtonType.Toggle, Category = "Movement", Order = 715, runOption = RunOption.Once, Controls = "(RG)(RT)(B)", Description = "Place an elastic tether anchor; B detaches.")]
     public static void EnableBungeeAnchor() => BetaFeature.Enable<ExpansionMovement>("Bungee Anchor");
     [MenuDisable("Bungee Anchor")]
     public static void DisableBungeeAnchor() => BetaFeature.Disable("Bungee Anchor");
+
 }

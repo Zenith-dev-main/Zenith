@@ -9,7 +9,7 @@ namespace Zenith.Mods.Safety;
 internal static class ExpansionConflicts
 {
     private static readonly HashSet<string> Movement = new(StringComparer.Ordinal) { "Upside Down Body", "Airplane", "Bird Fly", "Bubble Locomotion", "Zipline Launcher", "Rideable Rockets", "Nailgun Climbing", "Auto Walk", "Auto Branch", "Air Swim", "Controller Flick", "Wall Kick", "Ledge Hang", "Parkour Vault", "Wind Tunnel Builder", "Moving Walkway", "Bungee Anchor", "Ski Pole Locomotion", "Roller Skates", "Charge Jump", "Directional Jump Jets" };
-    private static readonly HashSet<string> ExistingMovement = new(StringComparer.Ordinal) { "Car", "Fly (X)", "Trigger Fly", "Joystick Fly (LJ)", "BarkFly (JR)(JL)", "Velocity BarkFly (JR)(JL)", "Hand Fly (B)", "WASD Fly", "NoClip Fly", "Drone Fly", "Velocity Movement", "Fly Towards Gun", "Spider Man", "Grappling Hooks", "Wall Walk", "Wall Walk V2", "Low Gravity", "High Gravity", "Zero Gravity", "Throw", "Double Jump", "Rewind", "Momentum Bank", "Surface Skate", "Air Paddle", "Gravity Compass", "Landing Brake", "Advanced Checkpoints", "Climby Hands", "Auto Climb", "Bunny Hop", "PC Walking", "Predictions" };
+    private static bool ExistingMovement(string name) => name == "Predictions" || CreativeConflicts.Locomotion(name);
     private static readonly HashSet<string> Toys = new(StringComparer.Ordinal) { "Physics Sandbox", "Domino Builder", "Marble Run", "Force Lab", "Rope Bridge Builder", "RC Drone", "Boomerang", "Paper Planes", "Yo-Yo", "Juggling Practice", "Mini Bowling", "Ring Toss", "Virtual Darts", "Cup Stacking", "Air Hockey", "Pocket Basketball", "Rhythm Drums", "Metronome", "Reaction Trainer", "Memory Pads", "Precision Landing Challenge", "Balance Beam Challenge", "Laser Maze", "Throwable Target Range", "Theremin", "Echo Race", "Gate Runner", "Beat Targets" };
     private static readonly HashSet<string> Guns = new(StringComparer.Ordinal) { "Move Lucy Gun", "Prop Control Gun", "Teleport Gun", "Draw Gun", "Tag Gun", "Report Gun", "Platform Gun", "Fly Towards Gun", "Rig Gun", "Portal Gun", "Hug Gun", "Follow Player Gun", "Orbit Player Gun", "Copy Movement Gun", "Look At Gun", "Jumpscare Gun", "Zipline Launcher", "Nailgun Climbing", "Wind Tunnel Builder", "Moving Walkway", "Bungee Anchor", "Surface Inspector", "Cosmetic Inspector", "Physics Sandbox", "Domino Builder", "Marble Run", "Rope Bridge Builder", "Projectile Gun", "Impact Painter", "Water Splash Brush", "Projectile Target Painter", "Projectile Ring Gate Course", "Projectile Ricochet Course", "Projectile Intercept Trainer", "Co-op Route Relay" };
     private static readonly HashSet<string> Builders = new(StringComparer.Ordinal) { "Place Block Gun", "Block Wall Builder", "Block Bridge Builder", "Block Stair Builder", "Block Edit Gun" };
@@ -18,10 +18,10 @@ internal static class ExpansionConflicts
     internal static void OnEnable(ButtonManager.ButtonData button)
     {
         if (button.Type != ButtonType.Toggle) return;
-        foreach (var other in ButtonManager.Buttons)
+        foreach (var other in ButtonManager.EnabledMods)
         {
             if (other == button || other.Type != ButtonType.Toggle || !other.Enabled) continue;
-            bool conflict = Movement.Contains(button.Name) && (Movement.Contains(other.Name) || ExistingMovement.Contains(other.Name)) || ExistingMovement.Contains(button.Name) && Movement.Contains(other.Name);
+            bool conflict = Movement.Contains(button.Name) && (Movement.Contains(other.Name) || ExistingMovement(other.Name)) || ExistingMovement(button.Name) && Movement.Contains(other.Name);
             conflict |= Toys.Contains(button.Name) && Toys.Contains(other.Name);
             conflict |= Guns.Contains(button.Name) && (Guns.Contains(other.Name) || Builders.Contains(other.Name)) || Builders.Contains(button.Name) && Guns.Contains(other.Name);
             conflict |= Spammers.Contains(button.Name) && Spammers.Contains(other.Name);

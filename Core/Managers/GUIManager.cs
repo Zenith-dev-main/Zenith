@@ -71,6 +71,8 @@ public static class GUIManager
     {
         Keyboard? keyboard = Keyboard.current;
         if (keyboard == null) return;
+        if (keyboard.qKey.wasPressedThisFrame && (GUIInput == Key.Q || CloseAllInput == Key.Q) &&
+            ButtonManager.GetButton("Portal Gun")?.Enabled == true && Mods.Movement.PortalGun.Switching) return;
         if (keyboard[CloseAllInput].wasPressedThisFrame) CloseAll();
         else if (GUIInput != CloseAllInput && keyboard[GUIInput].wasPressedThisFrame) ToggleAll();
     }

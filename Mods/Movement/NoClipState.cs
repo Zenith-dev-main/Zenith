@@ -27,7 +27,7 @@ internal static class NoClipState
         }
         var current = GTPlayer.Instance;
         if (current == null) { Clear(); return; }
-        if (player != current)
+        if (player != current || body != current.bodyCollider || head != current.headCollider)
         {
             Restore();
             Zenith.Libraries.PortTools.Register(Clear);
