@@ -73,7 +73,7 @@ public partial class Main
     private static bool DesktopPoint(Camera camera, Vector2 screen, out Vector2 point)
     {
         point = default;
-        if (MenuMain == null || !camera.pixelRect.Contains(screen)) return false;
+        if (MenuMain == null || !camera.pixelRect.Contains(screen) || !MenuFacing.Front(MenuMain.transform, camera)) return false;
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)MenuMain.transform, screen, camera, out var local)) return false;
         point = PanelPoint(local);
         return true;
@@ -208,6 +208,13 @@ public partial class Main
         if (FingerPointer == null || Palm != (RightPalm ? GorillaTagger.Instance.rightHandTransform : GorillaTagger.Instance.leftHandTransform)) PositionHand();
         else if (MenuSettings.FaceHead) FaceHead(false);
         if (FingerPointer == null) return;
+        if (!MenuFacing.Front(MenuMain.transform, GorillaTagger.Instance.headCollider.transform.position))
+        {
+            View.Hover(null);
+            Touching = true;
+            PreviousDepth = -1000;
+            return;
+        }
         Vector3 local = MenuMain.transform.InverseTransformPoint(FingerPointer.transform.position);
         var button = View.Hit(PanelPoint(local));
         View.Hover(local.z >= -95 && local.z <= 28 ? button : null);

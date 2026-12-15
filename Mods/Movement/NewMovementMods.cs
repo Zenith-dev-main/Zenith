@@ -57,7 +57,7 @@ public static class NewMovementMods
     [MenuEnable("Wall Walk")]
     public static void StartWallWalk() => ButtonManager.SetEnabled("Wall Walk V2", false);
 
-    [MenuButton("Wall Walk", ButtonType.Toggle, Category = "Movement", Order = 100, runOption = RunOption.FixedUpdate, Description = "Original forward-force wall walk; hold the selected inputs")]
+    [MenuButton("Wall Walk", ButtonType.Toggle, Category = "Movement", Order = 100, runOption = RunOption.FixedUpdate, Description = "Grip with either hand while touching a wall. Adjust input and strength in Settings.")]
     public static void WallWalk() => WallWalkV2.Tick();
 
     [MenuEnable("Grappling Hooks")]

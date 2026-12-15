@@ -26,7 +26,7 @@ internal static class CreativeConflicts
     internal static void OnEnable(ButtonManager.ButtonData button)
     {
         if (button.Type != ButtonType.Toggle) return;
-        if (button.Category == "Movement" && (MacroManager.IsPlaying || MacroManager.Recording) && MacroManager.Conflicts(button))
+        if ((button.Category == "Movement" || button.Category == "Rig") && (MacroManager.IsPlaying || MacroManager.Recording) && MacroManager.Conflicts(button))
             MacroManager.Stop();
 
         string name = button.Name;

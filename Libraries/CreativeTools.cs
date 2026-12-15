@@ -14,9 +14,10 @@ namespace Zenith.Libraries;
 
 internal static class CreativeTools
 {
-    private static Material? material;
+    private static Material? material, solid;
     private static readonly MaterialPropertyBlock Colors = new();
     private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
     private static readonly float[] Samples = new float[256];
     private static AudioClip? audioClip, unavailableClip;
     private static int audioFrame = -1;
@@ -32,13 +33,32 @@ internal static class CreativeTools
     internal static Color Theme => Zenith.Core.Main.PrimaryColorValue;
     internal static float AudioLevel { get { Analyze(); return level; } }
     internal static bool AudioBeat { get { Analyze(); return beat; } }
+    private static Shader Supported(params string[] names)
+    {
+        foreach (string name in names)
+        {
+            Shader shader = Shader.Find(name);
+            if (shader != null && shader.isSupported) return shader;
+        }
+        throw new InvalidOperationException("No compatible shader for " + names[0]);
+    }
+    internal static Material SolidMaterial
+    {
+        get
+        {
+            if (solid != null) return solid;
+            Shader shader = Supported("GorillaTag/UberShader", "Universal Render Pipeline/Simple Lit", "Universal Render Pipeline/Lit", "Universal Render Pipeline/Unlit", "Unlit/Color");
+            solid = new Material(shader) { name = "Zenith Props" };
+            PortTools.Register(Release);
+            return solid;
+        }
+    }
     internal static Material Material
     {
         get
         {
             if (material != null) return material;
-            Shader shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
-            if (shader == null) throw new InvalidOperationException("No suitable effect shader is available.");
+            Shader shader = Supported("Sprites/Default", "Universal Render Pipeline/Particles/Unlit", "Unlit/Color");
             material = new Material(shader) { name = "Zenith Creative Effects" };
             PortTools.Register(Release);
             return material;
@@ -97,7 +117,13 @@ internal static class CreativeTools
         line.gameObject.layer = 2;
         return line;
     }
-    internal static void Paint(Renderer renderer, Color color) { Colors.Clear(); Colors.SetColor(ColorId, color); renderer.SetPropertyBlock(Colors); }
+    internal static void Paint(Renderer renderer, Color color)
+    {
+        Colors.Clear();
+        Colors.SetColor(ColorId, color);
+        Colors.SetColor(BaseColorId, color);
+        renderer.SetPropertyBlock(Colors);
+    }
     internal static void Circle(LineRenderer line, Vector3 center, Vector3 normal, float radius)
     {
         Quaternion rotation = Quaternion.FromToRotation(Vector3.forward, normal.sqrMagnitude > 0.001f ? normal.normalized : Vector3.up);
@@ -133,6 +159,8 @@ internal static class CreativeTools
     private static void Release()
     {
         if (material != null) Object.Destroy(material);
+        if (solid != null) Object.Destroy(solid);
+        solid = null;
         material = null; audioClip = unavailableClip = null; audioFrame = -1; level = average = 0f;
     }
 }

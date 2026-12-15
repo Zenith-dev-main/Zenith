@@ -3,7 +3,6 @@
 
 using System.IO;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Zenith.Core.AGUI.GUIHelpers;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
@@ -60,19 +59,10 @@ internal static class BuilderTools
                 next = Time.unscaledTime + Beta4Preferences.BuilderInterval;
             }
             if (mode == Workshop) return;
-            bool desktop = Mouse.current?.rightButton.isPressed == true;
-            bool aim = GunLib.AimPressed;
-            if (desktop)
-            {
-                Vector2 mouse = Mouse.current!.position.ReadValue();
-                if (GUIManager.ContainsPointer(new Vector2(mouse.x, Screen.height - mouse.y))) aim = false;
-            }
-            bool sceneHit = GunLib.UpdateGun(GunLib.AimHand, aim, GunLib.SelectPressed, out Vector3 point, 16f);
+            bool sceneHit = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out Vector3 point, 16f);
             if (!CreativeTools.Pressed(GunLib.Enabled && GunLib.SelectPressed, ref pressed)) return;
-            Transform? from = desktop ? Zenith.Core.Main.DesktopCamera()?.transform : GunLib.AimHand;
-            if (from == null) return;
             Vector3 normal = sceneHit ? GunLib.LastHit.normal : Vector3.up;
-            var block = BuilderBlockLib.Pick(from.position, ref point, ref normal);
+            var block = BuilderBlockLib.Pick(GunLib.Origin, ref point, ref normal);
             if (mode == Edit)
             {
                 if (block == null && selected != null && sceneHit)

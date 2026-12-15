@@ -30,9 +30,9 @@ internal sealed class SpazzRig : RigBehaviour
     private void Restore()
     {
         if (rig == null) return;
-        rig.leftHand.trackingPositionOffset = left;
-        rig.rightHand.trackingPositionOffset = right;
-        rig.head.trackingPositionOffset = head;
+        if (rig.leftHand != null) rig.leftHand.trackingPositionOffset = left;
+        if (rig.rightHand != null) rig.rightHand.trackingPositionOffset = right;
+        if (rig.head != null) rig.head.trackingPositionOffset = head;
     }
     protected override void OnDisable() => Restore();
 }

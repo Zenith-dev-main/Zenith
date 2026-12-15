@@ -31,6 +31,7 @@ public static class PlatformMods
     internal static void Tick(int mode)
     {
         if (!PortTools.Ready) { ClearHands(); return; }
+        PortTools.Register(Cleanup);
         bool changed = false;
         for (int i = 0; i < 2; i++)
         {
@@ -66,19 +67,11 @@ public static class PlatformMods
 
     private static GameObject Create(Vector3 position, Quaternion rotation, Vector3 scale, bool visible, float side = -1f)
     {
-        GameObject platform = new("Zenith Platform");
+        GameObject platform = side > 0f ? MovementMods.CreateLeftPlatform() : MovementMods.CreateRightPlatfrom();
+        platform.name = "Zenith Platform";
         platform.transform.localScale = scale;
-        platform.AddComponent<BoxCollider>();
-        GameObject visual = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        var collider = visual.GetComponent<BoxCollider>();
-        collider.enabled = false;
-        Object.Destroy(collider);
-        visual.transform.SetParent(platform.transform, false);
-        visual.transform.localPosition = new Vector3(0.02f * side, 0f, 0f);
-        visual.transform.localScale = new Vector3(0.1f, 1f, 1f);
-        var renderer = visual.GetComponent<Renderer>();
-        renderer.sharedMaterial = CreativeTools.Material;
-        CreativeTools.Paint(renderer, ColorValue());
+        var renderer = platform.transform.GetChild(0).GetComponent<Renderer>();
+        renderer.material.color = ColorValue();
         renderer.enabled = visible;
         platform.transform.SetPositionAndRotation(position, rotation);
         return platform;
@@ -96,16 +89,14 @@ public static class PlatformMods
     {
         if (obj == null) return;
         obj.SetActive(false);
+        if (obj.transform.childCount > 0)
+        {
+            var renderer = obj.transform.GetChild(0).GetComponent<Renderer>();
+            if (renderer != null) Object.Destroy(renderer.sharedMaterial);
+        }
         Object.Destroy(obj);
     }
     public static void ClearHands() { for (int i = 0; i < hands.Length; i++) { Remove(hands[i]); hands[i] = null; } }
-
-    [MenuButton("Platforms", ButtonType.Toggle, Category = "Movement", Order = 18, Controls = "(LG / RG)", runOption = RunOption.FixedUpdate, Description = "Hold either grip to place a platform.")]
-    public static void Platforms() => Tick(0);
-    [MenuEnable("Platforms")]
-    public static void StartPlatforms() => Activate("Platforms");
-    [MenuDisable("Platforms")]
-    public static void StopPlatforms() => ClearHands();
 
     [MenuButton("Invisible Platforms", ButtonType.Toggle, Category = "Movement", Order = 140, runOption = RunOption.FixedUpdate, Description = "Hold either grip to place an invisible solid platform")]
     public static void Invisible() => Tick(1);
@@ -139,6 +130,7 @@ public static class PlatformMods
     public static void PlatformGun()
     {
         if (!PortTools.Ready) { StopGun(); return; }
+        PortTools.Register(Cleanup);
         bool trigger = GunLib.SelectPressed;
         bool hit = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, trigger, out Vector3 point);
         if (!hit) { nextPlacement = 0f; return; }
@@ -152,11 +144,12 @@ public static class PlatformMods
             var obj = Create(point + normal * (customScale.y / 2f), rotation, customScale, customVisible);
             placed.Enqueue(obj);
             Physics.SyncTransforms();
+            Object.Destroy(obj.transform.GetChild(0).GetComponent<Renderer>().sharedMaterial, 30f);
             Object.Destroy(obj, 30f);
         }
     }
     [MenuEnable("Platform Gun")]
-    public static void StartGun() { StopGun(); PortTools.Register(Cleanup); PortTools.ClaimPointer("Platform Gun"); }
+    public static void StartGun() { StopGun(); PortTools.ClaimPointer("Platform Gun"); }
     [MenuDisable("Platform Gun")]
     public static void StopGun() { while (placed.Count > 0) Remove(placed.Dequeue()); nextPlacement = 0f; GunLib.Hide(); }
 
@@ -165,13 +158,7 @@ public static class PlatformMods
     {
         ClearHands();
         foreach (var platform in placed)
-        {
-            if (platform == null) continue;
-            platform.transform.localScale = customScale;
-            var visual = platform.transform.GetChild(0).GetComponent<Renderer>();
-            visual.enabled = customVisible;
-            CreativeTools.Paint(visual, ColorValue());
-        }
+            if (platform != null) platform.transform.GetChild(0).GetComponent<Renderer>().material.color = ColorValue();
     }
     [MenuButton("Platform Width", ButtonType.Option, Category = "Settings", ForMods = new[] { "Custom Platforms", "Platform Gun" }, Order = 160, Options = new[] { "0.25", "0.5", "0.75", "1", "1.5", "2" }, Notify = false)]
     public static void SetWidth() { customScale.x = new[] { 0.25f, 0.5f, 0.75f, 1f, 1.5f, 2f }[Index("Platform Width")]; Refresh(); }

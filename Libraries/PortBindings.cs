@@ -15,6 +15,13 @@ internal static class PortBindings
         bool desktop = !XRSettings.isDeviceActive;
         bool left = ButtonManager.GetButton("Gun Hand")?.OptionIndex == 1;
         string gun = desktop ? "(RMB)(LMB)" : left ? "(LG)(LT)" : "(RG)(RT)";
+        Set("Pose Sequencer", Core.Main.OpenButton switch
+        {
+            Core.Main.FaceButton.X => "(RT)(A)(B)",
+            Core.Main.FaceButton.A => "(X)(RT)(B)",
+            Core.Main.FaceButton.B => "(X)(A)(RT)",
+            _ => "(X)(A)(B)"
+        });
         Set("Portal Gun", gun + (desktop ? "(Q)" : "(A)"));
         Set("C4", desktop ? "(G)(Space)" : "(RG)(A)");
         Set("PC Walking", "(WASD)(Space)(Shift)(Ctrl)(RMB)");

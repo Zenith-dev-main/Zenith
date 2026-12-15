@@ -1,184 +1,204 @@
-using GorillaLocomotion;
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Astra
+
 using UnityEngine;
+using Zenith.Stuff;
+using GorillaLocomotion;
 using UnityEngine.InputSystem;
 using UnityEngine.XR;
-using Zenith.Core;
-using Zenith.Core.Managers;
-using Zenith.Stuff;
 
 namespace Zenith.Libraries;
 
 public static class GunLib
 {
     public static GameObject? Pointer;
+    private static LineRenderer? Line;
     public static RaycastHit LastHit;
     public static bool HasHit;
     public static bool Enabled;
-    private static LineRenderer? Line;
-    private static Material? PointerMaterial;
-    private static RaycastHit[] Hits = new RaycastHit[32];
-    private static bool LeftHand;
-    private static bool Desktop => !XRSettings.isDeviceActive || Mouse.current?.rightButton.isPressed == true;
-    public static Transform? AimHand => GorillaTagger.Instance == null ? null :
-        LeftHand ? GorillaTagger.Instance.leftHandTransform : GorillaTagger.Instance.rightHandTransform;
-
-    public static bool AimPressed => !Main.IsMenuOpen && (Desktop
-        ? Application.isFocused && Mouse.current?.rightButton.isPressed == true
-        : ControllerInputPoller.instance != null && (LeftHand ? InputLib.LeftGrab : InputLib.RightGrab));
-
-    public static bool SelectPressed => !Main.IsMenuOpen && (Desktop
-        ? Application.isFocused && Mouse.current?.leftButton.isPressed == true
-        : ControllerInputPoller.instance != null && (LeftHand ? InputLib.LeftTrigger : InputLib.RightTrigger));
-
+    private static RaycastHit[] Hits = new RaycastHit[64];
+    private static Camera? DesktopCamera;
+    private static float NextCameraScan;
+    internal static Vector3 Origin { get; private set; }
+    private static bool RayComplete;
+    private static bool leftHanded;
+    public static Transform AimHand => GorillaTagger.Instance == null ? null! : leftHanded ? GorillaTagger.Instance.leftHandTransform : GorillaTagger.Instance.rightHandTransform;
     [MenuButton("Gun Hand", ButtonType.Option, Category = "Settings", Order = 152, Options = new[] { "Right", "Left" }, Notify = false)]
-    public static void SetHand()
+    public static void SetHand() { leftHanded = (Zenith.Core.Managers.ButtonManager.GetButton("Gun Hand")?.OptionIndex ?? 0) == 1; Hide(); PortBindings.Refresh(); }
+    public static bool AimPressed => XRSettings.isDeviceActive ? ControllerInputPoller.instance != null && (leftHanded ? InputLib.LeftGrab : InputLib.RightGrab) : Mouse.current?.rightButton.isPressed == true;
+    public static bool SelectPressed => XRSettings.isDeviceActive ? ControllerInputPoller.instance != null && (leftHanded ? InputLib.LeftTrigger : InputLib.RightTrigger) : Mouse.current?.leftButton.isPressed == true;
+
+    private static Ray AimRay(Transform hand)
     {
-        LeftHand = ButtonManager.GetButton("Gun Hand")?.OptionIndex == 1;
-        PortBindings.Refresh();
-        Hide();
+        if (XRSettings.isDeviceActive || Mouse.current == null) return new Ray(hand.position, hand.forward);
+        if (DesktopCamera == null || !DesktopCamera.isActiveAndEnabled || Time.unscaledTime >= NextCameraScan)
+        {
+            NextCameraScan = Time.unscaledTime + 1f;
+            DesktopCamera = null;
+            bool builtIn = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null;
+            foreach (Camera camera in Camera.allCameras)
+            {
+                if (!camera.isActiveAndEnabled || camera.targetTexture != null) continue;
+                if (builtIn ? camera.stereoTargetEye != StereoTargetEyeMask.None : camera.stereoEnabled) continue;
+                if (DesktopCamera == null || camera.depth > DesktopCamera.depth) DesktopCamera = camera;
+            }
+            DesktopCamera ??= Camera.main;
+        }
+        return DesktopCamera != null ? DesktopCamera.ScreenPointToRay(Mouse.current.position.ReadValue()) : new Ray(hand.position, hand.forward);
     }
 
-    public static bool UpdateGun(Transform? hand, bool active, bool select, out Vector3 point, float distance = 80f)
-        => Aim(hand, active, false, distance, out point) && select;
+    public static bool UpdateGun(Transform hand, bool active, bool select, out Vector3 point, float distance = 80f)
+        => UpdateGunInternal(hand, active, select, out point, distance, false);
 
-    public static bool UpdateRigGun(Transform? hand, bool active, bool select, ref VRRig? target, float distance = 80f)
+    private static bool UpdateGunInternal(Transform hand, bool active, bool select, out Vector3 point, float distance, bool playerTargets)
     {
-        target = null;
-        if (!Aim(hand, active, true, distance, out _) || !select) return false;
-        VRRig rig = LastHit.collider.GetComponentInParent<VRRig>();
-        if (rig == null || VRRigCache.ActiveRigs == null || !VRRigCache.ActiveRigs.Contains(rig)) return false;
-        target = rig;
+        RayComplete = false;
+        point = Vector3.zero;
+        if (!active || hand == null || !Finite(hand.position) || !Finite(hand.forward) || float.IsNaN(distance) || float.IsInfinity(distance) || distance <= 0f) { Hide(); return false; }
+        distance = Mathf.Min(distance, 500f);
+        if (!XRSettings.isDeviceActive && Mouse.current != null)
+        {
+            Vector2 mouse = Mouse.current.position.ReadValue();
+            if (!Application.isFocused || DesktopPointer.Blocked(-1, new Vector2(mouse.x, Screen.height - mouse.y))) { Hide(); return false; }
+        }
+        if (Line == null || Pointer == null) { Cleanup(); Create(); }
+        Ray ray = AimRay(hand);
+        Vector3 origin = ray.origin;
+        Vector3 direction = ray.direction;
+        if (!Finite(origin) || !Finite(direction) || direction.sqrMagnitude < 0.0001f) { Hide(); return false; }
+        Origin = origin;
+        HasHit = RaycastNearest(origin, direction, distance, playerTargets, out LastHit);
+        point = HasHit ? LastHit.point : origin + direction * distance;
+        if (Pointer != null) { Pointer.SetActive(true); Pointer.transform.position = point; }
+        if (Line != null) { Line.enabled = true; Line.SetPosition(0, origin); Line.SetPosition(1, point); }
+        Enabled = true;
+        return select && HasHit;
+    }
+
+    public static bool UpdateRigGun(Transform hand, bool active, bool select, ref VRRig? target, float distance = 80f)
+    {
+        if (NetworkSystem.Instance == null || !NetworkSystem.Instance.InRoom)
+        {
+            target = null;
+            Hide();
+            return false;
+        }
+
+        bool selected = UpdateGunInternal(hand, active, select, out _, distance, true);
+        if (!RayComplete) { target = null; Hide(); return false; }
+        if (!active || !select || hand == null || !Finite(hand.position) || !Finite(hand.forward) || float.IsNaN(distance) || float.IsInfinity(distance) || distance <= 0f)
+        {
+            target = null;
+            return false;
+        }
+
+        if (!IsRemoteRig(target) || (target!.transform.position - hand.position).sqrMagnitude > distance * distance)
+        {
+            target = null;
+            if (selected && LastHit.collider != null)
+            {
+                VRRig candidate = LastHit.collider.GetComponentInParent<VRRig>();
+                if (IsRemoteRig(candidate)) target = candidate;
+            }
+            if (target == null) target = FindRigOnRay(AimRay(hand), HasHit ? Mathf.Min(distance, LastHit.distance) : distance);
+        }
+
+        if (target == null) return false;
+        Vector3 point = target.head != null && target.head.rigTarget != null ? target.head.rigTarget.position : target.transform.position;
+        if (Pointer != null) Pointer.transform.position = point;
+        if (Line != null) Line.SetPosition(1, point);
         return true;
     }
 
-    private static bool Aim(Transform? hand, bool active, bool rigs, float distance, out Vector3 point)
+    private static bool IsRemoteRig(VRRig? rig) => rig != null && rig != VRRig.LocalRig && rig.gameObject.activeInHierarchy &&
+        !rig.isLocal && !rig.isOfflineVRRig && Finite(rig.transform.position) &&
+        !float.IsNaN(rig.scaleFactor) && !float.IsInfinity(rig.scaleFactor) && rig.scaleFactor > 0f &&
+        rig.head != null && rig.head.rigTarget != null && rig.leftHand != null && rig.leftHand.rigTarget != null && rig.rightHand != null && rig.rightHand.rigTarget != null &&
+        VRRigCache.ActiveRigs != null && VRRigCache.ActiveRigs.Contains(rig);
+
+    private static bool Finite(Vector3 value) => !float.IsNaN(value.x) && !float.IsInfinity(value.x) &&
+        !float.IsNaN(value.y) && !float.IsInfinity(value.y) && !float.IsNaN(value.z) && !float.IsInfinity(value.z);
+
+    private static VRRig? FindRigOnRay(Ray ray, float distance)
     {
-        point = default;
-        if (!active || Main.IsMenuOpen || !(distance > 0f) || float.IsInfinity(distance))
+        if (VRRigCache.ActiveRigs == null) return null;
+        VRRig? result = null;
+        float nearest = Mathf.Min(distance, 500f);
+        foreach (VRRig rig in VRRigCache.ActiveRigs)
         {
-            Hide();
-            return false;
-        }
-
-        Ray ray;
-        Vector3 start;
-        if (Desktop && Mouse.current != null)
-        {
-            Camera? camera = Main.DesktopCamera();
-            Vector2 mouse = Mouse.current.position.ReadValue();
-            if (!Application.isFocused || camera == null || !camera.isActiveAndEnabled || !camera.pixelRect.Contains(mouse) ||
-                DesktopPointer.Blocked(-1, new Vector2(mouse.x, Screen.height - mouse.y)))
+            if (!IsRemoteRig(rig)) continue;
+            float radius = 0.3f * Mathf.Clamp(rig.scaleFactor, 0.5f, 2f);
+            Vector3 body = rig.bodyRenderer != null ? rig.bodyRenderer.transform.position : rig.transform.position;
+            for (int i = 0; i < 2; i++)
             {
-                Hide();
-                return false;
+                Vector3 point = i == 0 ? body : rig.head.rigTarget.position;
+                float along = Vector3.Dot(point - ray.origin, ray.direction);
+                if (along <= 0f || along > nearest) continue;
+                if ((point - ray.GetPoint(along)).sqrMagnitude > radius * radius) continue;
+                nearest = along;
+                result = rig;
             }
-            ray = camera.ScreenPointToRay(mouse);
-            start = ray.origin - camera.transform.up * 0.05f;
         }
-        else if (hand != null)
-        {
-            start = hand.position;
-            ray = new Ray(start, hand.forward);
-        }
-        else
-        {
-            Hide();
-            return false;
-        }
-
-        distance = Mathf.Min(distance, 500f);
-        if (!(ray.origin.sqrMagnitude < float.PositiveInfinity) || !(ray.direction.sqrMagnitude > 0f) ||
-            !FindSurface(ray, distance, rigs))
-        {
-            Hide();
-            return false;
-        }
-
-        point = HasHit ? LastHit.point : ray.GetPoint(distance);
-        if (Line == null || Pointer == null) Create();
-        Line!.enabled = true;
-        Line.startColor = Main.MenuOutlineColor;
-        Line.SetPosition(0, start);
-        Line.SetPosition(1, point);
-        Pointer!.transform.position = point;
-        if (!Pointer.activeSelf) Pointer.SetActive(true);
-        Enabled = true;
-        return HasHit;
+        return result;
     }
 
-    private static bool FindSurface(Ray ray, float distance, bool rigs)
+    private static bool RaycastNearest(Vector3 origin, Vector3 direction, float distance, bool playerTargets, out RaycastHit hit)
     {
-        HasHit = false;
-        LastHit = default;
-        var triggers = rigs ? QueryTriggerInteraction.Collide : QueryTriggerInteraction.Ignore;
+        RayComplete = true;
+        hit = default;
         int count;
-        while ((count = Physics.RaycastNonAlloc(ray, Hits, distance, Physics.DefaultRaycastLayers, triggers)) == Hits.Length)
+        while (true)
         {
-            if (Hits.Length == 512) return false;
+            count = Physics.RaycastNonAlloc(origin, direction, Hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+            if (count < Hits.Length) break;
+            if (Hits.Length >= 512) { RayComplete = false; return false; }
             Hits = new RaycastHit[Hits.Length * 2];
         }
-
-        Transform? player = GTPlayer.Instance == null ? null : GTPlayer.Instance.transform;
+        float closest = distance;
+        bool found = false;
         for (int i = 0; i < count; i++)
         {
-            RaycastHit hit = Hits[i];
-            if (HasHit && hit.distance >= LastHit.distance) continue;
-            Collider collider = hit.collider;
-            if (collider == null || player != null && collider.transform.IsChildOf(player)) continue;
+            Collider collider = Hits[i].collider;
+            if (collider == null || collider.gameObject == Pointer) continue;
             VRRig rig = collider.GetComponentInParent<VRRig>();
-            if (rig != null && (rig == VRRig.LocalRig || rig.isLocal || rig.isOfflineVRRig)) continue;
-            if (collider.isTrigger && rig == null) continue;
-            HasHit = true;
-            LastHit = hit;
+            if (rig != null && !IsRemoteRig(rig)) continue;
+            if (GTPlayer.Instance != null && collider.transform.IsChildOf(GTPlayer.Instance.transform)) continue;
+            if (collider.isTrigger && (!playerTargets || rig == null)) continue;
+            if (Hits[i].distance > closest) continue;
+            closest = Hits[i].distance;
+            hit = Hits[i];
+            found = true;
         }
-        return true;
+        return found;
     }
 
     private static void Create()
     {
-        CleanupVisuals();
-        Line = new GameObject(Constantss.Name + " Line").AddComponent<LineRenderer>();
+        GameObject root = new GameObject(Constantss.GUID + ".GunLine");
+        Line = root.AddComponent<LineRenderer>();
         Line.positionCount = 2;
-        Line.useWorldSpace = true;
         Line.startWidth = 0.008f;
         Line.endWidth = 0.004f;
+        Line.useWorldSpace = true;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader != null) Line.material = new Material(shader);
+        Line.startColor = Color.magenta;
         Line.endColor = Color.white;
         Pointer = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        Pointer.name = Constantss.Name + " Pointer";
+        Pointer.name = Constantss.GUID + ".GunPointer";
         Pointer.layer = 2;
-        Pointer.transform.SetParent(Line.transform, false);
         Pointer.transform.localScale = Vector3.one * 0.035f;
         Collider collider = Pointer.GetComponent<Collider>();
-        collider.enabled = false;
-        UnityEngine.Object.Destroy(collider);
-        Shader shader = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color");
-        if (shader == null) return;
-        PointerMaterial = new Material(shader);
-        Line.sharedMaterial = PointerMaterial;
-        Pointer.GetComponent<Renderer>().sharedMaterial = PointerMaterial;
+        if (collider != null) { collider.enabled = false; UnityEngine.Object.Destroy(collider); }
     }
-
-    public static void Hide()
-    {
-        if (Line != null) Line.enabled = false;
-        if (Pointer != null && Pointer.activeSelf) Pointer.SetActive(false);
-        LastHit = default;
-        HasHit = Enabled = false;
-    }
-
-    private static void CleanupVisuals()
-    {
-        if (Line != null) UnityEngine.Object.Destroy(Line.gameObject);
-        else if (Pointer != null) UnityEngine.Object.Destroy(Pointer);
-        if (PointerMaterial != null) UnityEngine.Object.Destroy(PointerMaterial);
-        PointerMaterial = null;
-        Pointer = null;
-        Line = null;
-    }
-
+    public static void Hide() { Enabled = false; HasHit = false; LastHit = default; if (Line != null) Line.enabled = false; if (Pointer != null) Pointer.SetActive(false); }
     public static void Cleanup()
     {
         Hide();
-        CleanupVisuals();
+        if (Line != null) { if (Line.sharedMaterial != null) UnityEngine.Object.Destroy(Line.sharedMaterial); UnityEngine.Object.Destroy(Line.gameObject); }
+        if (Pointer != null) UnityEngine.Object.Destroy(Pointer);
+        Line = null; Pointer = null; HasHit = false; Enabled = false;
+        DesktopCamera = null;
+        Array.Clear(Hits, 0, Hits.Length);
     }
 }

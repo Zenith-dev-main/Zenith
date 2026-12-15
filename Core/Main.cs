@@ -154,6 +154,7 @@ public partial class Main : MonoBehaviour
         var canvas = MenuMain.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = camera;
+        MenuMain.AddComponent<MenuFacing>();
         ((RectTransform)canvas.transform).sizeDelta = new Vector2(MenuLayout.Width, MenuLayout.Height);
         IsMenuOpen = true;
         View = new MenuView(MenuMain.transform);

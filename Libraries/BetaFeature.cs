@@ -87,7 +87,7 @@ internal abstract class BetaFeature : MonoBehaviour
         collider.enabled = solid;
         if (!solid) Object.Destroy(collider);
         Renderer renderer = obj.GetComponent<Renderer>();
-        renderer.sharedMaterial = CreativeTools.Material;
+        renderer.sharedMaterial = solid ? CreativeTools.SolidMaterial : CreativeTools.Material;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         CreativeTools.Paint(renderer, CreativeTools.Theme);
         if (dynamic)

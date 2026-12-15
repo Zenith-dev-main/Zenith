@@ -83,8 +83,12 @@ public static class PlayerMods
     [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Player", RememberState = false, Order = 6, Description = "Aim and select a player; uses Settings > Tag Method")]
     public static void TG()
     {
-        if (!NetworkSafety.AllowTagMod("Tag Gun")) { GunLib.Hide(); return; }
-        if (!PortTools.Ready || GunLib.AimHand == null) { GunLib.Hide(); return; }
+        if (!NetworkSafety.AllowTagMod("Tag Gun") || !PortTools.Ready || GunLib.AimHand == null)
+        {
+            gunTarget = null;
+            GunLib.Hide();
+            return;
+        }
         bool grip = GunLib.AimPressed, trigger = GunLib.SelectPressed;
         if (GunLib.UpdateRigGun(GunLib.AimHand, grip, trigger, ref gunTarget) && gunTarget != null)
             NetworkSafety.TryTag(gunTarget, true);

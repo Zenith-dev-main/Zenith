@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
 
+using MenuMain = Zenith.Core.Main;
 using Zenith.Libraries;
 using Zenith.Mods.Settings;
 using Zenith.Stuff;
@@ -12,13 +13,16 @@ public static class PoseSequencer
 {
     private sealed class Pose { internal readonly Vector3[] Positions = new Vector3[3]; internal readonly Quaternion[] Rotations = new Quaternion[3]; }
     private static readonly List<Pose> Poses = new();
-    [MenuButton("Pose Sequencer", ButtonType.Toggle, Category = "Rig", Order = 400, Controls = "(X)(A)(B)", runOption = RunOption.Once, Description = "X saves your current head and hand pose; A starts or stops the sequence; B clears saved poses")]
+    [MenuButton("Pose Sequencer", ButtonType.Toggle, Category = "Rig", Order = 400, Controls = "(X)(A)(B)", runOption = RunOption.Once, Description = "X saves your current head and hand pose; A starts or stops the sequence; B clears saved poses. Use RT instead for any button assigned to opening Zenith.")]
     public static void Enable() => RigRuntime.Enable<Sequence>("Pose Sequencer");
     [MenuDisable("Pose Sequencer")]
     public static void Disable() => RigRuntime.Disable("Pose Sequencer");
     private sealed class Sequence : RigBehaviour
     {
         private bool saveInput, playInput, clearInput, playing;
+        private static bool SaveHeld => MenuMain.OpenButton == MenuMain.FaceButton.X ? InputLib.RightTrigger : InputLib.LeftControllerXButton;
+        private static bool PlayHeld => MenuMain.OpenButton == MenuMain.FaceButton.A ? InputLib.RightTrigger : InputLib.RightControllerAButton;
+        private static bool ClearHeld => MenuMain.OpenButton == MenuMain.FaceButton.B ? InputLib.RightTrigger : InputLib.RightControllerBButton;
         private float started;
         private Vector3 origin;
         private Quaternion rotation;
@@ -26,12 +30,12 @@ public static class PoseSequencer
         protected override void OnEnable()
         {
             session.Changed();
-            saveInput = InputLib.LeftControllerXButton; playInput = InputLib.RightControllerAButton; clearInput = InputLib.RightControllerBButton;
+            saveInput = SaveHeld; playInput = PlayHeld; clearInput = ClearHeld;
         }
         protected override void LateUpdate()
         {
             if (session.Changed()) { Poses.Clear(); Stop(); }
-            bool save = CreativeTools.Pressed(InputLib.LeftControllerXButton, ref saveInput), play = CreativeTools.Pressed(InputLib.RightControllerAButton, ref playInput), clear = CreativeTools.Pressed(InputLib.RightControllerBButton, ref clearInput);
+            bool save = CreativeTools.Pressed(SaveHeld, ref saveInput), play = CreativeTools.Pressed(PlayHeld, ref playInput), clear = CreativeTools.Pressed(ClearHeld, ref clearInput);
             if (clear) { Poses.Clear(); Stop(); return; }
             if (save && !playing && Poses.Count < 12) Save();
             if (play)

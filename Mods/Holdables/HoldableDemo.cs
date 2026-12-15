@@ -29,7 +29,7 @@ internal sealed class HoldableDemo : ExpansionWindowFeature
     private string caption = "", equipText = "", language = "";
 
     [MenuButton("Holdable Demo", ButtonType.Toggle, Category = "Holdables", Order = 0, runOption = RunOption.Once, RememberState = false,
-        Controls = "LT / RT browse, grip pauses, A equips", Description = "Preview built-in holdables in your hand. Only equipped items can be shared.")]
+        Controls = "LT / RT browse, grip pauses, A equips", Description = "Preview built-in holdables in front of you. Only equipped items can be shared.")]
     public static void StartDemo() => HandTools.Equip<HoldableDemo>(Name);
     [MenuDisable("Holdable Demo")]
     public static void StopDemo() => Disable(Name);
@@ -56,14 +56,25 @@ internal sealed class HoldableDemo : ExpansionWindowFeature
                 Debug.LogWarning($"[Zenith] Skipped {model.Name}: {ex.Message}");
                 continue;
             }
-            if (item != null) item.SetActive(false);
+            if (item != null)
+            {
+                item.SetActive(false);
+                Objects.Remove(item);
+                Destroy(item);
+            }
             selected = index;
-            item = preview;
+            item = Instantiate(preview, transform);
+            Objects.Add(item);
+            item.layer = 2;
             flag = builtin.Artwork(model.Id);
             parts = item.GetComponentsInChildren<Renderer>(true);
             item.SetActive(true);
+            Bounds bounds = new(item.transform.position, Vector3.zero);
+            foreach (var part in parts) if (part.gameObject.activeInHierarchy) bounds.Encapsulate(part.bounds);
+            float largest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
+            if (largest > 0.001f) item.transform.localScale *= 0.2f / largest;
             appearance = -1;
-            spin = 0f;
+            spin = Time.unscaledTime * Beta4Preferences.PreviewSpin;
             next = Time.unscaledTime + Interval;
             RefreshLabels();
             if (i > 0) CreativeTools.Notice("Skipped unavailable artwork. Showing " + model.Name);
@@ -117,11 +128,9 @@ internal sealed class HoldableDemo : ExpansionWindowFeature
             step = 0;
         }
         if (item == null) return;
-        Transform hand = ExpansionPreferences.LeftHand ? CreativeTools.Left : CreativeTools.Right;
-        if (!paused) spin = Mathf.Repeat(spin + Time.unscaledDeltaTime * Beta4Preferences.PreviewSpin, 360f);
-        var rotation = hand.rotation * Quaternion.Euler(ExpansionPreferences.HoldableRotation) * Quaternion.Euler(0f, spin, 0f);
-        item.transform.SetPositionAndRotation(hand.TransformPoint(ExpansionPreferences.HoldableOffset), rotation);
-        item.transform.localScale = Vector3.one * ExpansionPreferences.HoldableSize;
+        var head = CreativeTools.Head;
+        if (!paused) spin = Time.unscaledTime * Beta4Preferences.PreviewSpin;
+        item.transform.SetPositionAndRotation(head.position + head.forward * 0.65f - head.up * 0.2f, Quaternion.Euler(0f, spin, 0f));
         Color color = ExpansionPreferences.HoldableColor;
         if (appearance == ExpansionPreferences.Revision && tint == color) return;
         appearance = ExpansionPreferences.Revision;

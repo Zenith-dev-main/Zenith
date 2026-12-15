@@ -46,6 +46,7 @@ internal sealed class ExpansionToys : BetaFeature
             _ => "RG/RMB: grab"
         };
         scoreLabel = Label(Mode + "\n" + controls + " | A/Space: reset", basePoint + Vector3.up * 1.5f, 0.025f);
+        scoreLabel.color = Color.Lerp(CreativeTools.Theme, Color.white, 0.8f);
         score = placements = 0; scored = false; began = Time.unscaledTime; paintedPad = -2; touchedPad = -1;
         if (Mode is "Rhythm Drums" or "Metronome" or "Theremin")
         {
@@ -59,7 +60,10 @@ internal sealed class ExpansionToys : BetaFeature
             case "Physics Sandbox":
                 Table(); Piece(PrimitiveType.Cube, basePoint + Vector3.up * 0.5f, Vector3.one * 0.25f); break;
             case "Domino Builder":
-                Table(); for (int i = 0; i < 14; i++) Piece(PrimitiveType.Cube, basePoint + Forward * (i * 0.16f - 1f) + Vector3.up * 0.25f, new Vector3(0.18f, 0.5f, 0.045f)); break;
+                Table();
+                for (int i = 0; i < 14; i++)
+                    Piece(PrimitiveType.Cube, basePoint + heading * ((i - 6.5f) * 0.16f) + Vector3.up * 0.25f, new Vector3(0.18f, 0.5f, 0.045f));
+                break;
             case "Marble Run":
                 Table(); for (int i = 0; i < 4; i++) { var ramp = Shape("Ramp", PrimitiveType.Cube, basePoint + Vector3.up * (0.25f + i * 0.35f) + Forward * (i * 0.7f - 1f), new Vector3(0.8f, 0.08f, 1f), true); ramp.transform.rotation = Quaternion.LookRotation(Forward) * Quaternion.Euler(18f, 0, 0); }
                 mainBall = Piece(PrimitiveType.Sphere, basePoint + Vector3.up * 2f + Forward * 1.1f, Vector3.one * 0.12f); break;
@@ -108,11 +112,19 @@ internal sealed class ExpansionToys : BetaFeature
     }
     private void Table(float width = 2f, float length = 2.5f)
     {
-        var table = Shape("Practice Surface", PrimitiveType.Cube, basePoint - Vector3.up * 0.06f, new Vector3(width, 0.12f, length), true); table.transform.rotation = Quaternion.LookRotation(Forward);
+        var table = Shape("Practice Surface", PrimitiveType.Cube, basePoint - Vector3.up * 0.06f, new Vector3(width, 0.12f, length), true);
+        table.transform.rotation = Quaternion.LookRotation(heading);
+        CreativeTools.Paint(table.GetComponent<Renderer>(), new Color(0.16f, 0.18f, 0.23f));
     }
     private Rigidbody Piece(PrimitiveType type, Vector3 position, Vector3 size)
     {
         var obj = Shape("Practice Prop", type, position, size, true, true); var body = obj.GetComponent<Rigidbody>();
+        if (Mode == "Domino Builder")
+        {
+            body.rotation = Quaternion.LookRotation(heading);
+            Color tint = Color.Lerp(CreativeTools.Theme, Color.white, pieces.Count % 2 == 0 ? 0.25f : 0.85f);
+            CreativeTools.Paint(obj.GetComponent<Renderer>(), tint);
+        }
         body.mass = ExpansionSettings.PropMass; pieces.Add(body); return body;
     }
     private Rigidbody Ring(Vector3 position, bool wide = false)
@@ -164,7 +176,7 @@ internal sealed class ExpansionToys : BetaFeature
                 if (Mode == "Marble Run") { var ramp = Shape("Placed Ramp", PrimitiveType.Cube, point + normal * 0.06f, new Vector3(0.7f, 0.08f, 0.9f), true); ramp.transform.rotation = Quaternion.LookRotation(Forward) * Quaternion.Euler(20, 0, 0); }
                 else Piece(Mode == "Domino Builder" || shape == 0 ? PrimitiveType.Cube : shape == 1 ? PrimitiveType.Sphere : PrimitiveType.Capsule, point + normal * 0.25f, Mode == "Domino Builder" ? new Vector3(0.18f, 0.5f, 0.045f) : Vector3.one * 0.25f);
             }
-            if (Mode == "Domino Builder" && alternate && pieces.Count > 0) pieces[0].AddForce(Forward * 0.35f, ForceMode.Impulse);
+            if (Mode == "Domino Builder" && alternate && pieces.Count > 0) pieces[0].AddForce(heading * 0.35f, ForceMode.Impulse);
             if (Mode == "Physics Sandbox" && alternate && pieces.Count >= 2)
             {
                 Rigidbody last = pieces[^1], prior = pieces[^2];

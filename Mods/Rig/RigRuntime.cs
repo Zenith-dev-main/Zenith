@@ -37,7 +37,8 @@ internal sealed class RigRuntime : MonoBehaviour
     private static readonly string[] ExternalPoses = { "Tag Gun", "Tag Self", "Tag All", "Fake Power Off", "Rewind", "Predictions" };
     private static readonly string[] ExternalGuns = { "Tag Gun", "Teleport Gun", "Draw Gun", "Platform Gun", "Fly Towards Gun", "Portal Gun" };
 
-    internal static bool Ready => CreativeTools.Ready && VRRig.LocalRig != null &&
+    internal static bool Ready => CreativeTools.Ready && GorillaTagger.Instance.bodyCollider != null &&
+        GorillaTagger.Instance.leftHandTransform != null && GorillaTagger.Instance.rightHandTransform != null && VRRig.LocalRig != null &&
         VRRig.LocalRig.head?.rigTarget != null && VRRig.LocalRig.leftHand?.rigTarget != null && VRRig.LocalRig.rightHand?.rigTarget != null;
     internal static bool InVR => XRSettings.isDeviceActive;
     internal static bool SharingGhost => instance?.active?.Enabled == true && instance.owner is "Ghost Monke" or "Invis Monke" && !IsRigEnabled;
@@ -117,7 +118,7 @@ internal sealed class RigRuntime : MonoBehaviour
 
     private void BeginWhenReady()
     {
-        if (!Ready || active == null || active.Enabled) return;
+        if (active == null || active.Enabled || !Ready) return;
         snapshot = new Snapshot(VRRig.LocalRig);
         active.Begin();
     }
@@ -128,14 +129,15 @@ internal sealed class RigRuntime : MonoBehaviour
     private void RunPhase(bool late)
     {
         if (active == null) return;
-        if (snapshot != null && snapshot.Rig != VRRig.LocalRig)
-        {
-            ButtonManager.SetEnabled(owner, false);
-            return;
-        }
-        if (!Ready) { GhostHands.Hide(); return; }
         try
         {
+            bool ready = Ready;
+            if (snapshot != null && (!ready || snapshot.Rig != VRRig.LocalRig))
+            {
+                ButtonManager.SetEnabled(owner, false);
+                return;
+            }
+            if (!ready) return;
             BeginWhenReady();
             if (late)
             {
@@ -158,24 +160,24 @@ internal sealed class RigRuntime : MonoBehaviour
         active = null;
         enabled = false;
         owner = "";
+        var saved = snapshot;
+        snapshot = null;
         try { if (previous?.Enabled == true) previous.End(); }
-        finally { snapshot?.Restore(); snapshot = null; }
+        finally { saved?.Restore(); }
     }
 
     internal static void ToggleRig(bool enabled)
     {
-        if (VRRig.LocalRig == null) return;
-        VRRig.LocalRig.enabled = enabled ? instance?.snapshot?.WasEnabled ?? true : false;
+        var saved = instance?.snapshot;
+        if (saved == null || saved.Rig == null || saved.Rig != VRRig.LocalRig) return;
+        saved.Rig.enabled = enabled && saved.WasEnabled;
     }
-    internal static void RestorePose()
-    {
-        instance?.snapshot?.Restore();
-        ToggleRig(true);
-    }
+    internal static void RestorePose() => instance?.snapshot?.Restore();
     internal static void ToggleRig(bool enabled, Vector3 position)
     {
         ToggleRig(enabled);
-        if (VRRig.LocalRig != null) VRRig.LocalRig.transform.position = position;
+        var rig = instance?.snapshot?.Rig;
+        if (rig != null && rig == VRRig.LocalRig) rig.transform.position = position;
     }
 
     private void OnDestroy()
@@ -190,42 +192,54 @@ internal sealed class RigRuntime : MonoBehaviour
         internal readonly VRRig Rig;
         internal readonly bool WasEnabled;
         private readonly LocalPose[] poses;
-        private readonly float leftT, rightT, li, lm, lt, ri, rm, rt;
 
         internal Snapshot(VRRig rig)
         {
             Rig = rig;
             WasEnabled = rig.enabled;
+            var player = GTPlayer.Instance;
             poses = new[]
             {
-                new LocalPose(rig.transform), new LocalPose(rig.head.rigTarget),
-                new LocalPose(rig.leftHand.rigTarget), new LocalPose(rig.rightHand.rigTarget),
-                new LocalPose(GTPlayer.Instance.LeftHand.controllerTransform),
-                new LocalPose(GTPlayer.Instance.RightHand.controllerTransform)
+                new LocalPose(rig.transform, player.bodyCollider.transform),
+                new LocalPose(rig.head.rigTarget, player.headCollider.transform),
+                new LocalPose(rig.leftHand.rigTarget, player.LeftHand.controllerTransform),
+                new LocalPose(rig.rightHand.rigTarget, player.RightHand.controllerTransform)
             };
-            leftT = rig.leftHand.calcT; rightT = rig.rightHand.calcT;
-            li = rig.leftIndex.calcT; lm = rig.leftMiddle.calcT; lt = rig.leftThumb.calcT;
-            ri = rig.rightIndex.calcT; rm = rig.rightMiddle.calcT; rt = rig.rightThumb.calcT;
         }
 
         internal void Restore()
         {
-            foreach (LocalPose pose in poses) pose.Restore();
             if (Rig == null) return;
-            Rig.leftHand.calcT = leftT; Rig.rightHand.calcT = rightT;
-            Rig.leftIndex.calcT = li; Rig.leftMiddle.calcT = lm; Rig.leftThumb.calcT = lt;
-            Rig.rightIndex.calcT = ri; Rig.rightMiddle.calcT = rm; Rig.rightThumb.calcT = rt;
-            Rig.enabled = WasEnabled;
+            try
+            {
+                foreach (var pose in poses) pose.Restore(WasEnabled && Rig == VRRig.LocalRig);
+            }
+            finally { Rig.enabled = WasEnabled; }
         }
     }
 
     private readonly struct LocalPose
     {
-        private readonly Transform target;
-        private readonly Vector3 position;
-        private readonly Quaternion rotation;
-        internal LocalPose(Transform value) { target = value; position = value.localPosition; rotation = value.localRotation; }
-        internal void Restore() { if (target != null) { target.localPosition = position; target.localRotation = rotation; } }
+        private readonly Transform target, tracker;
+        private readonly Vector3 offset, position;
+        private readonly Quaternion turn, rotation;
+
+        internal LocalPose(Transform value, Transform source)
+        {
+            target = value;
+            tracker = source;
+            position = value.localPosition;
+            rotation = value.localRotation;
+            offset = source.InverseTransformPoint(value.position);
+            turn = Quaternion.Inverse(source.rotation) * value.rotation;
+        }
+
+        internal void Restore(bool follow)
+        {
+            if (target == null || target == tracker) return;
+            if (follow && tracker != null) target.SetPositionAndRotation(tracker.TransformPoint(offset), tracker.rotation * turn);
+            else target.SetLocalPositionAndRotation(position, rotation);
+        }
     }
 }
 
@@ -239,7 +253,7 @@ internal sealed class RigInput
     private static readonly RigInput instance = new();
     internal static RigInput Instance { get { instance.Refresh(); return instance; } }
     internal readonly RigButton RightPrimary = new(), RightSecondary = new(), LeftPrimary = new(), LeftSecondary = new(), LeftGrip = new(), RightGrip = new();
-    internal readonly RigStick LeftJoystick = new(), RightJoystick = new();
+    internal readonly RigStick LeftJoystick = new(true), RightJoystick = new(false);
     private int frame = -1;
     private void Refresh()
     {
@@ -249,13 +263,11 @@ internal sealed class RigInput
         {
             RightPrimary.Set(false); RightSecondary.Set(false); LeftPrimary.Set(false); LeftSecondary.Set(false);
             LeftGrip.Set(false); RightGrip.Set(false);
-            LeftJoystick.Axis = RightJoystick.Axis = Vector2.zero;
             return;
         }
         RightPrimary.Set(InputLib.RightControllerAButton); RightSecondary.Set(InputLib.RightControllerBButton);
         LeftPrimary.Set(InputLib.LeftControllerXButton); LeftSecondary.Set(InputLib.LeftControllerYButton);
         LeftGrip.Set(InputLib.LeftGrab); RightGrip.Set(InputLib.RightGrab);
-        LeftJoystick.Axis = InputLib.LeftJoyStickAxis; RightJoystick.Axis = InputLib.RightJoyStickAxis;
     }
 }
 internal sealed class RigButton
@@ -263,7 +275,13 @@ internal sealed class RigButton
     internal bool IsPressed, WasPressed;
     internal void Set(bool current) { WasPressed = current && !IsPressed; IsPressed = current; }
 }
-internal sealed class RigStick { internal Vector2 Axis; }
+
+internal readonly struct RigStick
+{
+    private readonly bool left;
+    internal RigStick(bool left) => this.left = left;
+    internal Vector2 Axis => left ? InputLib.LeftJoyStickAxis : InputLib.RightJoyStickAxis;
+}
 
 internal static class RigKeys
 {

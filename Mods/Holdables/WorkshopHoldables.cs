@@ -34,17 +34,17 @@ internal sealed class WorkshopHoldables : BetaFeature
     protected override void Tick()
     {
         var hand = ExpansionPreferences.LeftHand ? CreativeTools.Left : CreativeTools.Right;
-        tool!.SetPositionAndRotation(hand.TransformPoint(ExpansionPreferences.HoldableOffset), hand.rotation * Quaternion.Euler(ExpansionPreferences.HoldableRotation));
+        tool!.SetPositionAndRotation(hand.position, hand.rotation);
         HandTools.UpdateHand(this, Mode, ref handIndex);
-        readout!.transform.SetPositionAndRotation(tool.position + tool.up * .12f, CreativeTools.Head.rotation);
+        readout!.transform.SetPositionAndRotation(hand.position + hand.up * .12f, CreativeTools.Head.rotation);
         bool refresh = Time.unscaledTime >= nextText;
         string value = Mode;
-        var origin = tool.position;
+        var origin = hand.position;
         switch (Mode)
         {
             case "Laser Distance Meter":
-                bool hit = Physics.Raycast(origin, tool.forward, out var target, 100f, NoClipState.CollisionLayers, QueryTriggerInteraction.Ignore);
-                guide!.SetPosition(0, origin); guide.SetPosition(1, hit ? target.point : origin + tool.forward * 10f); guide.SetPosition(2, hit ? target.point : origin + tool.forward * 10f);
+                bool hit = Physics.Raycast(origin, hand.forward, out var target, 100f, NoClipState.CollisionLayers, QueryTriggerInteraction.Ignore);
+                guide!.SetPosition(0, origin); guide.SetPosition(1, hit ? target.point : origin + hand.forward * 10f); guide.SetPosition(2, hit ? target.point : origin + hand.forward * 10f);
                 if (refresh) value = hit ? target.distance.ToString("F2") + " m" : "No surface within 100 m";
                 break;
             case "Protractor":
@@ -59,11 +59,11 @@ internal sealed class WorkshopHoldables : BetaFeature
                 break;
             case "Drawing Compass":
                 float radius = Mathf.Clamp(Vector3.Distance(CreativeTools.Left.position, CreativeTools.Right.position), .05f, 2f);
-                CreativeTools.Circle(guide!, origin, tool.up, radius);
+                CreativeTools.Circle(guide!, origin, hand.up, radius);
                 if (refresh) value = "Radius: " + radius.ToString("F2") + " m";
                 break;
             case "Tuning Fork":
-                guide!.SetPosition(0, tool.position + tool.rotation * new Vector3(-.025f, .04f, 0)); guide.SetPosition(1, tool.position + tool.rotation * new Vector3(0, -.01f, 0)); guide.SetPosition(2, tool.position + tool.rotation * new Vector3(.025f, .04f, 0));
+                guide!.SetPosition(0, hand.TransformPoint(new Vector3(-.025f, .04f, 0))); guide.SetPosition(1, hand.TransformPoint(new Vector3(0, -.01f, 0))); guide.SetPosition(2, hand.TransformPoint(new Vector3(.025f, .04f, 0)));
                 if (CreativeTools.Pressed(A || InputLib.RightTrigger || Vector3.Distance(CreativeTools.Left.position, CreativeTools.Right.position) < .1f, ref primary) && HoldableFeedback.AllowInput && Time.unscaledTime >= nextTone)
                 { nextTone = Time.unscaledTime + .6f; audio!.PlayOneShot(tone); }
                 value = "440 Hz / A4";

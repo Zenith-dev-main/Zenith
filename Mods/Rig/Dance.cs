@@ -11,7 +11,7 @@ internal sealed class Dance : RigBehaviour
     {
         if (!RigInput.Instance.RightPrimary.IsPressed)
         {
-            if (!RigRuntime.IsRigEnabled) RigRuntime.ToggleRig(true);
+            if (!RigRuntime.IsRigEnabled) RigRuntime.RestorePose();
             return;
         }
 

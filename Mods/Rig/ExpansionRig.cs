@@ -28,6 +28,16 @@ internal abstract class ExpansionPose : RigBehaviour
     protected override void LateUpdate()
     {
         var rig = VRRig.LocalRig;
+        if (Mode == "Weeping Angel" && VRRigCache.ActiveRigs != null)
+        {
+            foreach (VRRig other in VRRigCache.ActiveRigs)
+            {
+                if (other == null || other == rig || other.head?.rigTarget == null) continue;
+                Transform head = other.head.rigTarget;
+                Vector3 toward = frozen - head.position;
+                if (toward.sqrMagnitude < 225f && Vector3.Dot(head.forward, toward.normalized) > 0.8f) return;
+            }
+        }
         Vector3 center = CreativeTools.Head.position - Vector3.up * 0.35f * CreativeTools.Scale;
         Quaternion yaw = Quaternion.Euler(0f, CreativeTools.Head.eulerAngles.y, 0f);
         rig.transform.SetPositionAndRotation(center, yaw);
@@ -38,15 +48,8 @@ internal abstract class ExpansionPose : RigBehaviour
         switch (Mode)
         {
             case "Weeping Angel":
-                bool watched = false;
-                foreach (VRRig other in VRRigCache.ActiveRigs)
-                {
-                    if (other == null || other == rig || other.head?.rigTarget == null) continue;
-                    Transform head = other.head.rigTarget;
-                    Vector3 toward = frozen - head.position;
-                    if (toward.sqrMagnitude < 225f && Vector3.Dot(head.forward, toward.normalized) > 0.8f) { watched = true; break; }
-                }
-                if (!watched) { frozen = Vector3.MoveTowards(frozen, center, Time.unscaledDeltaTime * 5f); rotation = yaw; }
+                frozen = Vector3.MoveTowards(frozen, center, Time.unscaledDeltaTime * 5f);
+                rotation = yaw;
                 Vector3 offset = frozen - center;
                 rig.transform.SetPositionAndRotation(frozen, rotation);
                 rig.head.rigTarget.position = CreativeTools.Head.position + offset; rig.leftHand.rigTarget.position = CreativeTools.Left.position + offset; rig.rightHand.rigTarget.position = CreativeTools.Right.position + offset;
@@ -68,6 +71,7 @@ internal abstract class ExpansionPose : RigBehaviour
                 rig.transform.position += lift; rig.head.rigTarget.position = CreativeTools.Head.position + lift; rig.leftHand.rigTarget.position = CreativeTools.Left.position + lift; rig.rightHand.rigTarget.position = CreativeTools.Right.position + lift;
                 break;
             case "Eye Contact":
+                if (VRRigCache.ActiveRigs == null) break;
                 VRRig? target = null; float nearest = 100f;
                 foreach (VRRig other in VRRigCache.ActiveRigs)
                     if (other != null && other != rig && other.head?.rigTarget != null)

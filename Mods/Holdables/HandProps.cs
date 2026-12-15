@@ -129,8 +129,7 @@ internal sealed partial class HandProps : PreviewFeature
     {
         if (handle == null || label == null || beam == null)
             return;
-        handle.SetPositionAndRotation(Hand.TransformPoint(ExpansionPreferences.HoldableOffset), Hand.rotation * Quaternion.Euler(ExpansionPreferences.HoldableRotation));
-        handle.localScale = Vector3.one * ExpansionPreferences.HoldableSize;
+        handle.SetPositionAndRotation(Hand.position, Hand.rotation);
         HandTools.UpdateHand(this, Mode, ref handIndex);
         label.transform.SetPositionAndRotation(handle.position + handle.up * .15f, CreativeTools.Head.rotation);
         if (Mode == "Drawing Tablet" && display != null && (ExpansionPreferences.LeftHand ? RG : LG) && HoldableFeedback.AllowInput)
