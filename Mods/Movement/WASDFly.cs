@@ -19,19 +19,20 @@ public static partial class MovementMods
     private static bool Looking;
     private static CursorLockMode PreviousLock;
     private static bool PreviousVisibility;
+    private static bool HasOverriden = false;
 
     [MenuButton("WASD Fly", ButtonType.Toggle, Category = "Movement", Order = 16, runOption = RunOption.Update)]
     public static void WASD()
     {
         Keyboard keyboard = Keyboard.current;
         Mouse mouse = Mouse.current;
+        Rigidbody rb = GorillaTagger.Instance.rigidbody;
         if (!Application.isFocused || keyboard == null || !PortTools.Ready || GTPlayer.Instance.headCollider == null || GTPlayer.Instance.turnParent == null)
         {
             StopLooking();
             return;
         }
-
-        Rigidbody rb = GorillaTagger.Instance.rigidbody;
+        
         Transform head = GTPlayer.Instance.headCollider.transform;
         if (mouse != null && mouse.rightButton.isPressed)
         {
@@ -59,7 +60,7 @@ public static partial class MovementMods
         {
             StopLooking();
         }
-
+        VRRig.LocalRig.head.rigTarget.transform.rotation = head.rotation;
         Vector3 forward = Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized;
         Vector3 right = Vector3.Cross(Vector3.up, forward);
         Vector3 direction = Vector3.zero;
@@ -71,7 +72,14 @@ public static partial class MovementMods
         if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) direction -= Vector3.up;
         bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
         float speed = FlySpeed * (shift ? ShiftMultiplier : 1f);
-        rb.linearVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero; // I think this is. - Lexi
+        if (!HasOverriden) // so apparently this isn't the fix to stop it from making me fly in random directions - Lexi
+        {
+            GorillaLocomotion.GTPlayer.Instance.SetGravityOverride(GorillaLocomotion.GTPlayer.Instance,
+                q => q.AddForce(Vector3.zero, ForceMode.Acceleration));
+            HasOverriden = true;
+        }
+
         if (direction.sqrMagnitude > 0f) GTPlayer.Instance.transform.position += direction.normalized * speed * Time.deltaTime;
     }
 
@@ -84,8 +92,11 @@ public static partial class MovementMods
             Transform head = GTPlayer.Instance.headCollider.transform;
             GTPlayer.Instance.turnParent.transform.RotateAround(head.position, head.right, -Pitch);
         }
+
+        HasOverriden = false;
         Pitch = 0f;
         if (GorillaTagger.Instance != null && GorillaTagger.Instance.rigidbody != null) GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
+        if (GTPlayer.Instance != null) GTPlayer.Instance.UnsetGravityOverride(GorillaLocomotion.GTPlayer.Instance);
     }
 
     private static void StopLooking()
