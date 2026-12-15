@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <Import Project="SteamPaths.props" />
 
@@ -19,7 +19,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs;Tests\**" />
+    <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs" />
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="Zenith.Icons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Icons\NOTICE.md" LogicalName="Zenith.Icons.NOTICE.md" />
     <EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Zenith.Languages.%(Filename)%(Extension)" />
