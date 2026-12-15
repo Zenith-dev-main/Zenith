@@ -59,14 +59,14 @@ public static class MenuSettings
     internal static bool GripHeld(bool right) => ControllerInputPoller.instance != null &&
         (right ? InputLib.RightGrab : InputLib.LeftGrab);
 
-    internal static void Feedback(bool? right)
+    internal static void Feedback(bool? right, bool? toggle = null)
     {
         if (right.HasValue && Vibrate && GorillaTagger.Instance != null)
         {
             var tagger = GorillaTagger.Instance;
             tagger.StartVibration(right.Value, tagger.tagHapticStrength * 0.5f, tagger.tagHapticDuration * 0.5f);
         }
-        if (ClickSound) MenuFeedback.Play(right);
+        if (ClickSound) MenuFeedback.Play(right, toggle);
     }
 
     [MenuButton("Show Controls", ButtonType.Toggle, Category = "Settings", Order = -5, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
@@ -115,7 +115,10 @@ public static class MenuSettings
 
     internal static void FavoriteNotice(ButtonManager.ButtonData button)
     {
-        string message = CategoryManager.IsFavorite(button) ? "Added to Favorites" : "Removed from Favorites";
+        bool added = CategoryManager.IsFavorite(button);
+        if (added) MenuFeedback.Confirm();
+        else MenuFeedback.Back();
+        string message = added ? "Added to Favorites" : "Removed from Favorites";
         NotifiLib.SendNotificationALL(message + " • " + button.Name, 2200);
     }
 

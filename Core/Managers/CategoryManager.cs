@@ -125,6 +125,17 @@ public static class CategoryManager
     public static void Back() { SearchManager.Close(); CurrentCategory = Home; PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SearchChanged() { PageNumber = 0; OnPageChanged?.Invoke(); }
     public static void SetPageLimit(int limit) { PageLimit = Mathf.Clamp(limit, 1, 12); Refresh(); }
-    public static void NextPage() { PageNumber = (PageNumber + 1) % TotalPages; OnPageChanged?.Invoke(); }
-    public static void PreviousPage() { PageNumber = (PageNumber + TotalPages - 1) % TotalPages; OnPageChanged?.Invoke(); }
+    public static void NextPage()
+    {
+        if (TotalPages > 1) MenuFeedback.Play();
+        PageNumber = (PageNumber + 1) % TotalPages;
+        OnPageChanged?.Invoke();
+    }
+
+    public static void PreviousPage()
+    {
+        if (TotalPages > 1) MenuFeedback.Back();
+        PageNumber = (PageNumber + TotalPages - 1) % TotalPages;
+        OnPageChanged?.Invoke();
+    }
 }

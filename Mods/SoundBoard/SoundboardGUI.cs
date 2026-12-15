@@ -8,7 +8,18 @@ namespace Zenith.Mods.SoundBoard;
 
 public static class SoundboardGUI
 {
-    public static bool Visible;
+    private static bool visible;
+    public static bool Visible
+    {
+        get => visible;
+        set
+        {
+            if (visible == value) return;
+            visible = value;
+            if (visible) MenuFeedback.OpenUI();
+            else MenuFeedback.Back();
+        }
+    }
     public static Rect Window = new(165f, 145f, 530f, 460f);
     private static Vector2 Scroll;
     private static int Tab;

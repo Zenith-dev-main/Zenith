@@ -182,7 +182,7 @@ internal static class AntiReport
             }
             else message += " No position saved away from the boards yet.";
         }
-        SafetyMods.Toast(message);
+        SafetyMods.Warning(message);
     }
 
     private static VRRig? Nearby(Vector3 point, float range)

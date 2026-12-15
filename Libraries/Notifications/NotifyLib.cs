@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Astra
 
 using UnityEngine;
+using Zenith.Core.Managers;
 using Zenith.Libraries.Notifications.CanvasNotify;
 
 namespace Zenith.Libraries.Notifications;
@@ -63,11 +64,18 @@ public static class NotifyLib
 
     public static void MessageToast(string message, int durationMilliseconds = 5000)
     {
+        MenuFeedback.Notification();
         Toasts.Add(new ToastData
         {
             toast = message,
             toastUntil = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + durationMilliseconds
         });
+    }
+
+    public static void SendWarning(string message, int milliseconds = 3000)
+    {
+        MenuFeedback.Warning();
+        SendNotificationALL(message, milliseconds);
     }
 
     public static void SendNotificationALL(string message, int Mills)

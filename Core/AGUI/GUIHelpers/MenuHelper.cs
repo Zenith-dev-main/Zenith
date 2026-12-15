@@ -31,7 +31,7 @@ public static class MenuHelper
     public static bool Toggle(string text, bool state)
     {
         bool value = GUILayout.Toggle(state, text, GlobalStyles.ToggleStyle);
-        if (value != state) MenuSettings.Feedback(null);
+        if (value != state) MenuSettings.Feedback(null, value);
         return value;
     }
 

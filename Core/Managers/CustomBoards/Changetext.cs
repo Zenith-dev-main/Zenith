@@ -140,7 +140,7 @@ public sealed class Changetext : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogWarning($"[{Constantss.GUID}] Board text: {ex.Message}");
-            NotifiLib.SendNotificationALL("Check Zenith/boards.json and reload.", 3000);
+            NotifyLib.SendWarning("Check Zenith/boards.json and reload.", 3000);
             return false;
         }
         RefreshText();

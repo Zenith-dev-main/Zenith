@@ -77,7 +77,7 @@ internal sealed class NetworkSafety : Photon.Realtime.IInRoomCallbacks
         leaving = true;
         SafetyMods.StopToggles(keepSafety: true);
         Leave();
-        SafetyMods.Toast("Leaving after five rapid master changes.");
+        SafetyMods.Warning("Leaving after five rapid master changes.");
     }
 
     internal static void Leave()

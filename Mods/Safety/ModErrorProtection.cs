@@ -72,7 +72,7 @@ internal static class ModErrorProtection
             {
                 if (!button.Enabled || !Failed.Contains(button)) continue;
                 ButtonManager.SetEnabled(button, false);
-                if (!button.Enabled) SafetyMods.Toast($"Stopped {button.Name} after a mod error.");
+                if (!button.Enabled) SafetyMods.Warning($"Stopped {button.Name} after a mod error.");
             }
         }
         finally

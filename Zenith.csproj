@@ -704,7 +704,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Mods\Movement\" />
     <Folder Include="Mods\Fun\" />
     <Folder Include="Mods\Overpowerd\" />
     <Folder Include="Mods\Weather\" />

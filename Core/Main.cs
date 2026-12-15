@@ -98,6 +98,7 @@ public partial class Main : MonoBehaviour
         ButtonManager.LateUpdate();
         PortTools.LateUpdate();
         if (IsMenuOpen && !OnPC) HandInput();
+        MenuFeedback.Flush();
     }
 
     private void OnDestroy()
@@ -176,18 +177,21 @@ public partial class Main : MonoBehaviour
     public static void OpenSoundboardControl()
     {
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
+        if (!SoundboardControlOpen) MenuFeedback.OpenUI();
         SoundboardControlOpen = true;
         RequestRefresh();
     }
 
     public static void CloseSoundboardControl()
     {
+        if (SoundboardControlOpen) MenuFeedback.Back();
         SoundboardControlOpen = false;
         RequestRefresh();
     }
 
     internal static void GoHome()
     {
+        if (!CategoryManager.IsHome || SoundboardControlOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
         SoundboardControlOpen = false;
         CategoryManager.Back();
     }

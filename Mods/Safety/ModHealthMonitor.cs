@@ -18,6 +18,7 @@ internal static class ModHealthMonitor
     public static void Open()
     {
         Reset();
+        MenuFeedback.OpenUI();
         GUIManager.Register(Name, value => ButtonManager.SetEnabled(Name, value), () => ButtonManager.GetButton(Name)?.Enabled == true, GUIWindow, () => window);
         Application.logMessageReceived += OnLog;
     }

@@ -36,6 +36,8 @@ public partial class Main
     {
         SoundboardControlOpen = false;
         SearchManager.Toggle();
+        if (SearchManager.Typing) MenuFeedback.OpenUI();
+        else MenuFeedback.Back();
     }
 }
 

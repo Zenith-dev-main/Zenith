@@ -18,6 +18,7 @@ public static class SafetyMods
     private static bool armed;
 
     internal static void Toast(string message) => NotifyLib.SendNotificationALL(message, 3000);
+    internal static void Warning(string message) => NotifyLib.SendWarning(message);
 
     internal static int StopToggles(bool movementOnly = false, bool keepSafety = false)
     {
@@ -120,7 +121,7 @@ public static class SafetyMods
         armed = false;
         StopToggles(true);
         GunLib.Hide();
-        Toast("Controller disconnected. Movement and macros stopped.");
+        Warning("Controller disconnected. Movement and macros stopped.");
     }
 
     [MenuButton("No Finger Gestures", ButtonType.Toggle, Category = "Safety", Order = 11, runOption = RunOption.Once, Description = "Keep your local fingers open while retaining normal menu inputs")]

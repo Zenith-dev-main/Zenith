@@ -49,12 +49,13 @@ public static partial class FileManager
             if (File.Exists(MenuStatePath)) File.Replace(temp, MenuStatePath, null);
             else File.Move(temp, MenuStatePath);
             MenuStateLoaded = true;
+            MenuFeedback.Confirm();
             NotifyLib.SendNotificationALL("Menu state saved!", 3000);
         }
         catch (Exception ex)
         {
             Debug.LogError($"[{Constantss.GUID}] Save menu state: {ex.Message}");
-            NotifyLib.SendNotificationALL("Couldn't save your menu state.", 3500);
+            NotifyLib.SendWarning("Couldn't save your menu state.", 3500);
         }
     }
 
@@ -95,7 +96,7 @@ public static partial class FileManager
         catch (Exception ex)
         {
             Debug.LogWarning($"[{Constantss.GUID}] Load menu state: {ex.Message}");
-            NotifyLib.SendNotificationALL("Couldn't load your saved menu state.", 3500);
+            NotifyLib.SendWarning("Couldn't load your saved menu state.", 3500);
         }
         finally { ButtonManager.Restoring = false; }
     }

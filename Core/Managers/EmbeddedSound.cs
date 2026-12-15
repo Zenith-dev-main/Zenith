@@ -44,8 +44,11 @@ internal static class EmbeddedSound
 
         if (channels == 0 || data == 0 || bytes % (channels * 2) != 0 || bytes > 5 * rate * channels * 2) return false;
         stream.Position = data;
+        byte[] pcm = reader.ReadBytes(bytes);
+        if (pcm.Length != bytes) return false;
         samples = new float[bytes / 2];
-        for (int i = 0; i < samples.Length; i++) samples[i] = reader.ReadInt16() / 32768f;
+        for (int i = 0, j = 0; i < samples.Length; i++, j += 2)
+            samples[i] = unchecked((short)(pcm[j] | pcm[j + 1] << 8)) / 32768f;
         return true;
     }
 }

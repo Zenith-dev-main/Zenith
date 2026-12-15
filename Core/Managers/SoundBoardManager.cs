@@ -167,6 +167,7 @@ public static class SoundboardManager
         var selected = Selected;
         if (selected == null)
         {
+            MenuFeedback.Warning();
             LastError = $"Add files to {Constantss.GameRootPath}/Sounds and reload.";
             Changed?.Invoke();
             return;
@@ -210,6 +211,7 @@ public static class SoundboardManager
         if (TrackClip != null) SoundManager.Play(TrackClip);
         else
         {
+            MenuFeedback.Warning();
             LastError = "Could not load " + track.Name;
             Playing = null;
         }
