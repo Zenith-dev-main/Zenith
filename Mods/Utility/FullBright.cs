@@ -76,7 +76,7 @@ public static class Fullbright
             RenderSettings.ambientIntensity = oldIntensity;
             saved = false;
         }
-        if (headLight != null) Object.Destroy(headLight.gameObject);
+        if (headLight != null) GameObject.Destroy(headLight.gameObject);
         headLight = null;
     }
 
