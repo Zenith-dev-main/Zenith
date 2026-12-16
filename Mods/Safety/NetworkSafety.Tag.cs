@@ -14,7 +14,7 @@ namespace Zenith.Mods.Safety;
 internal sealed partial class NetworkSafety
 {
     internal static event Action<VRRig>? TagRequested;
-    internal static bool ModdedRoomGuard;
+    internal static bool ModdedRoomGuard = false;
     private static readonly CallWindow Calls = new(4, 1f);
     private static readonly Dictionary<VRRig, float> Targets = new();
     private static Photon.Realtime.Room? room;
@@ -55,6 +55,10 @@ internal sealed partial class NetworkSafety
 
     internal static string? TagReadiness()
     {
+        if (!SessionSafety.GameplayAllowed()) return "Tag tools are blocked by Safety room restrictions.";
+        if (ModdedRoomGuard && (PhotonNetwork.CurrentRoom == null || PhotonNetwork.CurrentRoom.IsVisible ||
+            PhotonNetwork.CurrentRoom.CustomProperties["gameMode"] is not string mode || mode.IndexOf("MODDED", StringComparison.OrdinalIgnoreCase) < 0))
+            return "Tag tools require a private MODDED room.";
         if (!PhotonNetwork.InRoom || PhotonNetwork.CurrentRoom == null || NetworkSystem.Instance == null || GorillaTagger.Instance == null) return "Join a room before using tag tools.";
         VRRig local = VRRig.LocalRig;
         var player = NetworkSystem.Instance.LocalPlayer;

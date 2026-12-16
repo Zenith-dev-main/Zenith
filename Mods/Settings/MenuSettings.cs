@@ -55,6 +55,7 @@ public static class MenuSettings
     {
         ButtonManager.GetButton("GUI Input")!.OptionIndex = 4;
         ButtonManager.GetButton("Close GUI Input")!.OptionIndex = 5;
+        ButtonManager.SetOption(ButtonManager.GetButton("Tag Method")!, 1);
         MenuPreferences.Load();
     }
 

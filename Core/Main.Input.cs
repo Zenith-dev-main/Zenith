@@ -9,7 +9,7 @@ namespace Zenith.Core;
 public partial class Main
 {
     public enum FaceButton { Auto, Y, B, X, A, Disabled }
-    public static Key OpenKey = Key.H;
+    public static Key OpenKey = Key.Z;
     public static FaceButton OpenButton = FaceButton.Y;
     public static Vector3 VRMenuPosition = new(0f, 0.02f, 0f);
     public static Vector3 VRMenuRotation = Vector3.zero;

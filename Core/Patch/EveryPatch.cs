@@ -14,7 +14,7 @@ public class EveryPatch
     [HarmonyPatch(typeof(MonkeAgent), "SendReport")]
     public class SendReportPatch
     {
-        // If you want to log, or send notifications for anti cheat reports you can do it here
+
         private static bool Prefix(string susReason, string susId, string susNick) => false;
     }
 
@@ -151,7 +151,7 @@ public class EveryPatch
             false;
     }
 
-    [HarmonyPatch(typeof(PlayFabClientAPI), "UpdateUserTitleDisplayName")] // Credits to Shiny for letting me use this
+    [HarmonyPatch(typeof(PlayFabClientAPI), "UpdateUserTitleDisplayName")]
     public class DisplayNamePatch
     {
         private static string RandomString(int length = 4)

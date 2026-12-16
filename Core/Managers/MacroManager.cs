@@ -138,6 +138,8 @@ public static partial class MacroManager
 
     public static void Play(bool requireTrigger = false)
     {
+        if (!Mods.Safety.SessionSafety.AllowService("Macro playback")) return;
+        Mods.Safety.SafetyJournal.Record("macro", "play");
         var data = Selected;
         if (!PortTools.Ready || data == null || !Valid(data) || !CheckConflicts()) return;
         Vector3 startPosition = !MacroSettings.Legacy && data!.HasRigPose && VRRig.LocalRig != null ? VRRig.LocalRig.transform.position : GorillaTagger.Instance.bodyCollider.transform.position;

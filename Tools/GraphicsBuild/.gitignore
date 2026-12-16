@@ -1,0 +1,12 @@
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/Assets/ZenithAtmosphere.shader*
+/Assets/ZenithAtmosphere.mat*
+/Assets/Editor/*.meta
+/Assets/Editor.meta
+/Assets/*.meta
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt

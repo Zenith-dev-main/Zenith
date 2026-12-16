@@ -11,21 +11,6 @@ using Zenith.Stuff;
 
 namespace Zenith.Mods.Room;
 
-internal static class Room
-{
-    internal static bool ValidCode(string? code) => code is { Length: >= 1 and <= 12 } && code.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9');
-
-    internal static void JoinRoom(string? text)
-    {
-        string code = text?.Trim().ToUpperInvariant() ?? "";
-        if (!ValidCode(code)) { CreativeTools.Notice("Use a room code with 1-12 letters or numbers."); return; }
-        if (PhotonNetwork.CurrentRoom?.Name == code) { CreativeTools.Notice("You're already in that room."); return; }
-        var controller = PhotonNetworkController.Instance;
-        if (controller == null) { CreativeTools.Notice("The room controller isn't ready."); return; }
-        controller.AttemptToJoinSpecificRoom(code, JoinType.Solo);
-    }
-}
-
 internal sealed class RoomNotebook : MonoBehaviourPunCallbacks
 {
     private const string WindowName = "Room Notebook";
@@ -47,6 +32,8 @@ internal sealed class RoomNotebook : MonoBehaviourPunCallbacks
     internal static void Initialize(GameObject host)
     {
         if (instance != null) return;
+        host.AddComponent<RoomSession>();
+        host.AddComponent<Room>();
         instance = host.AddComponent<RoomNotebook>();
         instance.Load();
         instance.RoomChanged(PhotonNetwork.CurrentRoom);

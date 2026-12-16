@@ -19,7 +19,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Resources\**;Core\Patches\Internal\EveryPatch.cs" />
+    <Compile Remove="Resources\**" />
+    <Compile Remove="Tools\GraphicsBuild\**" />
+    <EmbeddedResource Include="Assets\Graphics\zenith-atmosphere" LogicalName="Zenith.Graphics.Atmosphere" />
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="Zenith.Icons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Icons\NOTICE.md" LogicalName="Zenith.Icons.NOTICE.md" />
     <EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Zenith.Languages.%(Filename)%(Extension)" />
@@ -708,7 +710,6 @@
   <ItemGroup>
     <Folder Include="Mods\Fun\" />
     <Folder Include="Mods\Overpowerd\" />
-    <Folder Include="Mods\Weather\" />
     <Folder Include="Mods\Visuals\" />
     <Folder Include="Mods\Rig\" />
     <Folder Include="Mods\Player\" />

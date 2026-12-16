@@ -80,7 +80,7 @@ public static class PlayerMods
     [MenuDisable("Beacons")]
     public static void StopBeacons() => PlayerESPRuntime.ClearBeacons();
 
-    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Detected", Order = 6, Description = "Aim and select a player; uses Settings > Tag Method")]
+    [MenuButton("Tag Gun", ButtonType.Toggle, Category = "Player", Order = 6, Description = "Aim and select a player; uses Settings > Tag Method")]
     public static void TG()
     {
         if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Gun")) { Zenith.Mods.Safety.NetworkSafety.CancelTag(); GunLib.Hide(); return; }
@@ -103,7 +103,7 @@ public static class PlayerMods
     [MenuDisable("Tag Gun")]
     public static void TGStop() { Zenith.Mods.Safety.NetworkSafety.CancelTag(); gunTarget = null; GunLib.Cleanup(); }
 
-    [MenuButton("Tag Self", ButtonType.Toggle, Category = "Detected", Order = 7, Description = "Private modded tag room master only; does not teleport your rig")]
+    [MenuButton("Tag Self", ButtonType.Toggle, Category = "Player", Order = 7, Description = "Private modded tag room master only; does not teleport your rig")]
     public static void TagSelf()
     {
         if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Self")) return;
@@ -126,7 +126,7 @@ public static class PlayerMods
         ButtonManager.SetEnabled("Tag Aura", false);
     }
 
-    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Detected", Order = 8, Description = "Automatically tag eligible players using Settings > Tag Method")]
+    [MenuButton("Tag Aura", ButtonType.Toggle, Category = "Player", Order = 8, Description = "Automatically tag eligible players using Settings > Tag Method")]
     public static void TagAura()
     {
         if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag Aura")) return;
@@ -143,7 +143,7 @@ public static class PlayerMods
     [MenuDisable("Tag Aura")]
     public static void StopTagAura() => Zenith.Mods.Safety.NetworkSafety.CancelTag();
 
-    [MenuButton("Tag All", ButtonType.Toggle, Category = "Detected", Order = 9, Description = "Queue eligible players using Settings > Tag Method; Extended Reach includes distant players")]
+    [MenuButton("Tag All", ButtonType.Toggle, Category = "Player", Order = 9, Description = "Queue eligible players using Settings > Tag Method; Extended Reach includes distant players")]
     public static void TagAll()
     {
         if (!Zenith.Mods.Safety.NetworkSafety.AllowTagMod("Tag All")) return;

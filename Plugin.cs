@@ -16,12 +16,11 @@ public class Plugin : BaseUnityPlugin
     private void Start()
     {
         bool shared = Chainloader.PluginInfos.ContainsKey("ChudOS.Menu");
-        Main.OpenKey = Config.Bind("Input", "Desktop", Key.None, "None uses H, or J alongside ChudOS.").Value;
-        if (Main.OpenKey == Key.None) Main.OpenKey = shared ? Key.J : Key.H;
+        Main.OpenKey = Config.Bind("Input", "Desktop", Key.None, "None uses Z.").Value;
+        if (Main.OpenKey == Key.None) Main.OpenKey = Key.Z;
         var face = Config.Bind("Input", "Controller", Main.FaceButton.Auto, "Auto uses Y, or B alongside ChudOS.").Value;
         Main.OpenButton = face == Main.FaceButton.Auto ? (shared ? Main.FaceButton.B : Main.FaceButton.Y) : face;
-        PatchLoader.ApplyFingerPose();
-        PatchLoader.ApplyRigPoses();
+        PatchLoader.Apply();
         Runtime = new GameObject(Constantss.ObjectName);
         DontDestroyOnLoad(Runtime);
         Runtime.AddComponent<Main>();
@@ -32,7 +31,7 @@ public class Plugin : BaseUnityPlugin
     {
         PatchLoader.RemoveFingerPose();
         PatchLoader.RemoveRigPoses();
+        PatchLoader.RemoveSafety();
         if (Runtime != null) Destroy(Runtime);
     }
 }
-// TODO: Figure out why this works before touching it again.

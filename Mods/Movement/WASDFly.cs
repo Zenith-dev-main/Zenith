@@ -32,7 +32,7 @@ public static partial class MovementMods
             StopLooking();
             return;
         }
-        
+
         Transform head = GTPlayer.Instance.headCollider.transform;
         if (mouse != null && mouse.rightButton.isPressed)
         {
@@ -72,8 +72,8 @@ public static partial class MovementMods
         if (keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed) direction -= Vector3.up;
         bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
         float speed = FlySpeed * (shift ? ShiftMultiplier : 1f);
-        rb.linearVelocity = Vector3.zero; // I think this is. - Lexi
-        if (!HasOverriden) // so apparently this isn't the fix to stop it from making me fly in random directions - Lexi
+        rb.linearVelocity = Vector3.zero;
+        if (!HasOverriden)
         {
             GorillaLocomotion.GTPlayer.Instance.SetGravityOverride(GorillaLocomotion.GTPlayer.Instance,
                 q => q.AddForce(Vector3.zero, ForceMode.Acceleration));

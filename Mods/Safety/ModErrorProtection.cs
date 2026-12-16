@@ -51,8 +51,8 @@ internal static class ModErrorProtection
         if (handling || type is not (LogType.Error or LogType.Exception) || string.IsNullOrEmpty(trace) || !trace.Contains("Zenith.Mods.")) return;
         foreach (string line in trace.Split('\n'))
         {
-            int end = line.IndexOf("()", StringComparison.Ordinal);
-            if (end < 0 || end + 2 < line.Length && !char.IsWhiteSpace(line[end + 2])) continue;
+            int end = line.IndexOf('(');
+            if (end < 0) continue;
             string method = line.Substring(0, end).Trim().Replace(':', '.');
             if (method.StartsWith("at ", StringComparison.Ordinal)) method = method.Substring(3).TrimStart();
             if (!Methods.TryGetValue(method, out var button) || !button.Enabled) continue;

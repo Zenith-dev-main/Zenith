@@ -71,7 +71,7 @@ public static class SafetyMods
     [MenuEnable("Disable Mods On Leave")]
     public static void WatchRoom() => lastRoom = PhotonNetwork.CurrentRoom;
 
-    [MenuButton("Disable Mods On Leave", ButtonType.Toggle, Category = "Safety", Order = 7, Description = "Turn off other mods when leaving or changing rooms")]
+    [MenuButton("Disable Mods On Leave", ButtonType.Toggle, Category = "Safety", Order = 7, DefaultEnabled = false, Description = "Turn off other mods when leaving or changing rooms")]
     public static void LeaveProtection()
     {
         var room = PhotonNetwork.CurrentRoom;

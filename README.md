@@ -1,2 +1,14 @@
 ## Zenith 
 A Gorilla Tag PCVR Menu. 
+
+Press **Z** to open or close the menu on PC. You can change the key under `Input > Desktop` in the BepInEx config.
+
+The **Safety** category offers optional room restrictions. **Private Modded Rooms Only**, **Offline Practice Only**, **Safe State Restore**, **Stop Gameplay On Room Change**, and **Disable Mods On Leave** default OFF. Enable **Private Modded Rooms Only** to restrict gameplay tools to offline practice or private rooms whose game mode contains `MODDED`. Enable **Offline Practice Only** for stricter restrictions. Private rooms do not guarantee that a mod is permitted or safe from a ban.
+
+**Safe State Restore** keeps saved gameplay toggles off on startup. **Stop Gameplay On Room Change** stops gameplay tools, tag movement, macros and soundboard playback during room transitions. **Block Mass Reports** disables Report All by default.
+
+**Malformed Voice Protection** validates frame headers/bounds and contains voice decoder exceptions. **Incoming Data Protection** rejects malformed signal envelopes and nonfinite local throw velocities. **Safety Status** shows patch startup failures; an enabled protection setting alone does not prove its Harmony patch loaded.
+
+**Local Safety Journal** keeps a rotating timeline under `Zenith/Diagnostics` in the game folder. **Export Safety Report** writes the current room classification, enabled mods and Harmony owners there. These diagnostics do not upload data or include player identifiers or room codes. Other plugins can still change game behavior independently.
+
+Enhanced Graphics processes texture-array eyes separately and preserves headset render scale, HDR and MSAA. Unsupported XR layouts skip custom screen effects to preserve the headset view.

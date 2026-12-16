@@ -40,7 +40,7 @@ internal abstract class BetaFeature : MonoBehaviour
     private bool built, cleaned;
     private void Update()
     {
-        if (!CreativeTools.Ready) return;
+        if (RequiresTracking && !CreativeTools.Ready) return;
         if (session.Changed() && built) { if(!PersistAcrossSession){ButtonManager.SetEnabled(Mode, false); return;}SessionChanged(); }
         try
         {
@@ -62,6 +62,7 @@ internal abstract class BetaFeature : MonoBehaviour
         catch (Exception ex) { Debug.LogWarning("[Zenith " + Mode + "] " + ex.Message); ButtonManager.SetEnabled(Mode, false); }
     }
     protected virtual void Setup() { }
+    protected virtual bool RequiresTracking => true;
     protected virtual bool PersistAcrossSession => false;
     protected virtual void SessionChanged() { }
     protected virtual void Tick() { }

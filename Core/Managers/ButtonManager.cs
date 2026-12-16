@@ -146,6 +146,8 @@ public static class ButtonManager
     public static void Press(ButtonData button)
     {
         if (!All.Contains(button)) return;
+        if (button.Type == ButtonType.Press && !Mods.Safety.SessionSafety.Allow(button)) return;
+        if (button.Type == ButtonType.Press) Mods.Safety.SafetyJournal.Record("press", button.Name);
         if (button.Type == ButtonType.Toggle) SetEnabled(button, !button.Enabled);
         else if (button.Type == ButtonType.Option) ChangeOption(button, 1);
         else if (Execute(button.Run, button.Name)) Notify(button, button.Attribute.messagePress, $"{TranslationManager.T(button.Name)} {TranslationManager.T("pressed")}");
@@ -155,7 +157,9 @@ public static class ButtonManager
     public static void SetEnabled(ButtonData button, bool state)
     {
         if (!Initialized || !All.Contains(button) || button.Type != ButtonType.Toggle || button.Enabled == state) return;
+        if (state && !Mods.Safety.SessionSafety.Allow(button)) return;
         button.Enabled = state;
+        Mods.Safety.SafetyJournal.Record(state ? "enable" : "disable", button.Name);
         if (state)
         {
             Mods.Safety.CreativeConflicts.OnEnable(button);
@@ -214,13 +218,13 @@ public static class ButtonManager
         }
     }
 
-    public static void Update() => RunPhase(UpdateRuns);
+    public static void Update() { Mods.Safety.SessionSafety.Tick(); RunPhase(UpdateRuns); }
     public static void FixedUpdate() => RunPhase(FixedRuns);
     public static void LateUpdate() => RunPhase(LateRuns);
     private static void RunPhase(ButtonData[] runs)
     {
         foreach (ButtonData button in runs)
-            if (button.Enabled && !Execute(button.Run, button.Name)) SetEnabled(button, false);
+            if (button.Enabled && (!Mods.Safety.SessionSafety.Allow(button, false) || !Execute(button.Run, button.Name))) SetEnabled(button, false);
     }
 
     private static bool Execute(Action? action, string name)

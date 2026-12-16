@@ -241,6 +241,7 @@ public partial class Main : MonoBehaviour
 
     internal static void LeaveRoom()
     {
+        Zenith.Mods.Room.RoomSession.Cancel();
         if (PhotonNetwork.InRoom) PhotonNetwork.Disconnect();
         else Notify("You aren't in a room.");
     }

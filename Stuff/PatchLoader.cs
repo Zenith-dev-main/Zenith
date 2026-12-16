@@ -7,7 +7,38 @@ namespace Zenith.Stuff;
 
 public class PatchLoader
 {
-    public static void Apply() => new Harmony(Constantss.GUID).PatchAll();
+    private static Harmony? safety;
+    internal static readonly List<string> Audit = new();
+    internal static string SafetyStatus { get; private set; } = "not started";
+    public static void Apply()
+    {
+        if (safety != null) return;
+        safety = new Harmony(Constantss.GUID);
+        try
+        {
+            safety.PatchAll(typeof(PatchLoader).Assembly);
+            int count = Harmony.GetAllPatchedMethods().Count(method => Harmony.GetPatchInfo(method)?.Owners.Contains(Constantss.GUID) == true);
+            SafetyStatus = "PatchAll applied to " + count + " methods";
+            Audit.Add(SafetyStatus);
+            SafetyJournal.Record("patch-start", SafetyStatus);
+            UnityEngine.Debug.Log("[Zenith] " + SafetyStatus);
+        }
+        catch (Exception ex)
+        {
+            SafetyStatus = "PatchAll failed (" + ex.GetType().Name + ")";
+            Audit.Add(SafetyStatus);
+            UnityEngine.Debug.LogError("[Zenith] " + SafetyStatus + ": " + ex);
+            throw;
+        }
+    }
+
+    internal static void RemoveSafety()
+    {
+        safety?.UnpatchSelf();
+        safety = null;
+        Audit.Clear();
+        SafetyStatus = "stopped";
+    }
 
     private static Harmony? fingers;
     private static Harmony? rigPoses;
@@ -21,10 +52,11 @@ public class PatchLoader
             foreach (var type in new[] { typeof(PCRigPatch), typeof(RigTweaks_LateUpdatePatch), typeof(RigTweaksV2_LateUpdatePatch) })
                 rigPoses.CreateClassProcessor(type).Patch();
         }
-        catch
+        catch (Exception ex)
         {
             RemoveRigPoses();
-            throw;
+            Audit.Add("RigPoses: failed (" + ex.GetType().Name + ")");
+            UnityEngine.Debug.LogError("[Zenith] Rig pose patches failed: " + ex.GetType().Name);
         }
     }
 

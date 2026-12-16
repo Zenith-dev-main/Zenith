@@ -34,6 +34,7 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
 
     internal static bool TryRPC()
     {
+        if (!SessionSafety.GameplayAllowed()) return false;
         if (!PhotonNetwork.InRoom || !PhotonNetwork.IsConnectedAndReady || PhotonNetwork.LocalPlayer == null) return false;
         if (!ReferenceEquals(room, PhotonNetwork.CurrentRoom)) Reset();
         return !RPCProtection || Calls.TryTake(Time.unscaledTime);
@@ -78,8 +79,8 @@ internal sealed partial class NetworkSafety : Photon.Realtime.IInRoomCallbacks
 
     internal static void Leave()
     {
-        if (NetworkSystem.Instance != null && NetworkSystem.Instance.InRoom) _ = NetworkSystem.Instance.ReturnToSinglePlayer();
-        else if (PhotonNetwork.InRoom) Core.Main.LeaveRoom();
+        Zenith.Mods.Room.RoomSession.Cancel();
+        if (PhotonNetwork.InRoom) PhotonNetwork.Disconnect();
     }
 
     public void OnPlayerEnteredRoom(PhotonPlayer player) { }

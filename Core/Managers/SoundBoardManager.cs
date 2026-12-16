@@ -164,6 +164,8 @@ public static class SoundboardManager
 
     public static void Play()
     {
+        if (!Mods.Safety.SessionSafety.AllowService("Soundboard playback")) return;
+        Mods.Safety.SafetyJournal.Record("soundboard", "play");
         if (Host == null) return;
         var selected = Selected;
         if (selected == null)
@@ -209,6 +211,7 @@ public static class SoundboardManager
         }
         Loading = null;
         IsLoading = false;
+        if (!Mods.Safety.SessionSafety.GameplayAllowed()) { ResetPlayback(); yield break; }
         if (TrackClip != null) SoundManager.Play(TrackClip);
         else
         {

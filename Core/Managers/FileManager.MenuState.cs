@@ -92,6 +92,7 @@ public static partial class FileManager
                 if (button.Type != ButtonType.Toggle || !CanSave(button) || !entries.TryGetValue(button.Name, out var saved) ||
                     saved.Option != null || !saved.Enabled.HasValue) continue;
                 if (MenuPreferences.PreferLocalOption(button.Name, newerPreferences)) continue;
+                if (saved.Enabled.Value && Mods.Safety.SessionSafety.Protected(button) && Mods.Safety.SessionSafety.On("Safe State Restore", false)) continue;
                 ButtonManager.SetEnabled(button, saved.Enabled.Value);
                 if (button.Enabled == saved.Enabled.Value) restored++;
             }
