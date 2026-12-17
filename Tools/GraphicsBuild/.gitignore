@@ -2,6 +2,8 @@
 /Temp/
 /Logs/
 /UserSettings/
+/TemplatePack/
+/Assets/ZenithPackTemplate.mat*
 /obj/
 /Assets/ZenithAtmosphere.shader*
 /Assets/ZenithAtmosphere.mat*

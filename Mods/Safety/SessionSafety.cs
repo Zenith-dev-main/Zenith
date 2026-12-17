@@ -16,7 +16,7 @@ internal static class SessionSafety
     private static float nextNotice;
     internal static bool On(string name, bool fallback = true) => ButtonManager.GetButton(name)?.Enabled ?? fallback;
     internal static bool Protected(ButtonManager.ButtonData button) => ProtectedCategory(button.Category);
-    internal static bool ProtectedCategory(string category) => category is not ("Settings" or "Safety" or "Visual" or "Visuals" or "Weather" or "Room" or "Main");
+    internal static bool ProtectedCategory(string category) => category is not ("Settings" or "Safety" or "Visual" or "Visuals" or "Shaders" or "Weather" or "Room" or "Main");
     internal static bool Permitted(bool inRoom, bool visible, bool modded, bool privateOnly, bool offlineOnly) =>
         !inRoom || !offlineOnly && (!privateOnly || !visible && modded);
     internal static string RoomKind()

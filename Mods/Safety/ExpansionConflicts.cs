@@ -22,7 +22,8 @@ internal static class ExpansionConflicts
         {
             if (other == button || other.Type != ButtonType.Toggle || !other.Enabled) continue;
             bool conflict = Movement.Contains(button.Name) && (Movement.Contains(other.Name) || ExistingMovement(other.Name)) || ExistingMovement(button.Name) && Movement.Contains(other.Name);
-            conflict |= (button.Name is "Optimize Game" or "Enhanced Graphics" or "Very Low Quality" or "Ultra Low Quality") && (other.Name is "Optimize Game" or "Enhanced Graphics" or "Very Low Quality" or "Ultra Low Quality");
+            conflict |= (button.Name is "Optimize Game" or "Enhanced Graphics" or "Very Low Quality" or "Ultra Low Quality" or "Shader Effects") && (other.Name is "Optimize Game" or "Enhanced Graphics" or "Very Low Quality" or "Ultra Low Quality" or "Shader Effects");
+            conflict |= button.Name == "Shader Effects" && (other.Name is "Hide Fog" or "Fullbright" or "Ambient Tint") || other.Name == "Shader Effects" && (button.Name is "Hide Fog" or "Fullbright" or "Ambient Tint");
             conflict |= button.Name == "Enhanced Graphics" && other.Name == "Hide Fog" || button.Name == "Hide Fog" && other.Name == "Enhanced Graphics";
             conflict |= Toys.Contains(button.Name) && Toys.Contains(other.Name);
             conflict |= Guns.Contains(button.Name) && (Guns.Contains(other.Name) || Builders.Contains(other.Name)) || Builders.Contains(button.Name) && Guns.Contains(other.Name);

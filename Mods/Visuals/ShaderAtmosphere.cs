@@ -32,6 +32,7 @@ internal sealed class ShaderAtmosphere
     private Material? rayMaterial;
     private int quality, style;
     private float strength = 1f, nextRays;
+    private float rayFactor = 1f;
     private readonly List<Vector3> vertices = new();
     private readonly List<Color> colors = new();
     private readonly List<int> triangles = new();
@@ -110,6 +111,7 @@ internal sealed class ShaderAtmosphere
 
     internal void Apply(int quality, int style, int strengthIndex, int bloomIndex = 0)
     {
+        rayFactor = 1f;
         this.quality = Mathf.Clamp(quality, 0, 2);
         this.style = style;
         strength = Strength(strengthIndex);
@@ -174,6 +176,21 @@ internal sealed class ShaderAtmosphere
 
     internal static float Strength(int index) => index switch { 1 => 0.65f, 2 => 1.3f, _ => 1f };
 
+    internal void ApplyPreset(ShaderPreset preset, int quality, float intensity)
+    {
+        Apply(quality, preset.Atmosphere, 0, 1);
+        strength = intensity; rayFactor = preset.SunRays;
+        foreach (var feature in atmosphereFeatures) feature.ConfigurePreset(preset, quality, intensity);
+        foreach (var settings in aoSettings) Set(settings, "Intensity", preset.ContactShadows * intensity);
+        if (preset.Atmosphere != 2)
+        {
+            RenderSettings.fogColor = new Color(preset.HazeTint[0], preset.HazeTint[1], preset.HazeTint[2]);
+            RenderSettings.fogDensity = .012f * preset.Haze * intensity;
+            if (sun != null) sun.color = new Color(preset.LightTint[0], preset.LightTint[1], preset.LightTint[2]);
+            BuildRays();
+        }
+    }
+
     private static void Set(object settings, string name, object value)
     {
         var field = settings.GetType().GetField(name, Fields);
@@ -193,6 +210,7 @@ internal sealed class ShaderAtmosphere
 
     private void BuildRays()
     {
+        if (rayFactor <= 0f) { if (rayObject != null) rayObject.SetActive(false); RayCount = 0; return; }
         if (!CreativeTools.Ready || sun == null) return;
         if (rayObject == null)
         {
@@ -246,7 +264,7 @@ internal sealed class ShaderAtmosphere
             float t = y / 3f;
             vertices.Add(Vector3.Lerp(start, end, t) + right * ((x - 1) * width * Mathf.Lerp(1.3f, 0.65f, t)));
             Color color = style == 0 ? new Color(1f, 0.83f, 0.57f) : new Color(0.89f, 0.94f, 1f);
-            color.a = x == 1 && y is 1 or 2 ? 0.04f * strength : 0f;
+            color.a = x == 1 && y is 1 or 2 ? Mathf.Min(.1f, 0.04f * strength * rayFactor) : 0f;
             colors.Add(color);
         }
         for (int y = 0; y < 3; y++)

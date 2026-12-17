@@ -53,7 +53,7 @@ internal static class SettingsGroups
         if (button.Name is "Nearby Alert Targets" or "Tracer Filter" or "Expansion Visual Range") return "Rig & Visuals";
         return button.Run.Method.DeclaringType?.Name switch
         {
-            "GraphicsModes" => "Rig & Visuals",
+            "GraphicsModes" or "ShaderSelector" => "Rig & Visuals",
             "MenuThemes" or "CustomThemeSettings" => "Themes & Fonts",
             "KeyboardSettings" => "Keyboard",
             "MenuFeedback" => "Sounds & Haptics",

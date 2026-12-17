@@ -9,7 +9,7 @@ public static class CategoryManager
     public const string EnabledMods = "Enabled Mods";
     public const string Favorites = "Favorites";
     public const string Main = "Main";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Shaders", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
     private static readonly List<string> Categories = new();
     private static int SettingsPage, SettingsLimit;
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
@@ -54,6 +54,12 @@ public static class CategoryManager
         if (player != null && player.Category != Main && Groups.TryGetValue(Main, out var main)) main.Insert(0, player);
         var macros = ButtonManager.GetButton("Macros GUI");
         if (macros != null && macros.Category != "Macros" && Groups.TryGetValue("Macros", out var tools)) tools.Add(macros);
+        if (Groups.TryGetValue("Shaders", out var shaders))
+        {
+            var controls = new[] { "Shader Preset", "Shader Effects", "Shader Preset Quality", "Shader Strength", "VR Stylized Effects", "Reload Shader Packs", "Reset Graphics" }
+                .Select(ButtonManager.GetButton).Where(b => b != null).Cast<ButtonData>().ToArray();
+            shaders.InsertRange(1, controls);
+        }
         foreach (string name in DefaultOrder)
             if (name == EnabledMods || name == Favorites || Groups.ContainsKey(name)) Categories.Add(name);
         foreach (string name in ButtonManager.GetCategories())

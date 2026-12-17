@@ -22,6 +22,7 @@ public static class SafetyMods
 
     internal static int StopToggles(bool movementOnly = false, bool keepSafety = false)
     {
+        if (!movementOnly) Visuals.ShaderSelector.StopComparison();
         int stopped = 0;
         foreach (var button in ButtonManager.EnabledMods)
         {

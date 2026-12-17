@@ -12,3 +12,7 @@ The **Safety** category offers optional room restrictions. **Private Modded Room
 **Local Safety Journal** keeps a rotating timeline under `Zenith/Diagnostics` in the game folder. **Export Safety Report** writes the current room classification, enabled mods and Harmony owners there. These diagnostics do not upload data or include player identifiers or room codes. Other plugins can still change game behavior independently.
 
 Enhanced Graphics processes texture-array eyes separately and preserves headset render scale, HDR and MSAA. Unsupported XR layouts skip custom screen effects to preserve the headset view.
+
+Open **Visual > Shader Selector** or **Home > Shaders** for 18 built-in presets and custom pack selection inside the menu. Each built-in look has its own button. The pages include quality, strength, compare, save, reload and reset controls. **Shader Selector Window** opens the desktop customization window. The selector starts on **Original Graphics** and does not restore active shaders from saved menu states.
+
+Put custom `*.zenithshader.json` packs and optional compatible shader bundles in `Zenith/Shaders` inside the game folder, then choose **Reload Shader Packs**. [Shader pack instructions and template](Tools/GraphicsBuild/SHADER-PACKS.md). Pixelation, grain, scanlines and chromatic drift default OFF in VR; **VR Stylized Effects** is an explicit opt-in.

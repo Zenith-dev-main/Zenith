@@ -10,4 +10,6 @@ Run the editor in batch mode with this directory as `-projectPath` and `BuildSha
 
 The build copies the shader from `Mods/Visuals/Shaders`, compiles the Windows bundle into `Assets/Graphics`, checks for compiler errors, and verifies that the resulting bundle can load its shader. The project explicitly includes the AssetBundle module and a material asset so the bundle contains asset container metadata. Then build `Zenith.csproj` to embed the bundle in Zenith.dll. Users do not need Unity Editor or a separate shader download to run the mod.
 
-The native pass supports Unity 6 RenderGraph and the URP compatibility path. Its bloom buffers retain the camera texture dimension and stereo layout. Desktop rendering and VR must be verified separately after shader changes.
+The native pass supports Unity 6 RenderGraph and the desktop URP compatibility path. RenderGraph extracts texture-array eyes into separate 2D color/depth textures, processes them separately, then writes matching output slices. Unsupported XR layouts skip custom effects. Desktop rendering and VR must be verified separately after shader changes.
+
+See [SHADER-PACKS.md](SHADER-PACKS.md) for the Shader Selector, JSON presets, the custom fullscreen shader contract, and the compiled template pack builder.

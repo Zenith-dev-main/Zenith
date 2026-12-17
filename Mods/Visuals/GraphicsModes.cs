@@ -34,8 +34,25 @@ internal sealed class GraphicsModes : BetaFeature
     private readonly Dictionary<Camera, CameraSnapshot> cameras = new();
     private float nextScan;
     private bool Low => Mode == "Very Low Quality";
+    private bool Selector => Mode == "Shader Effects";
     protected override bool RequiresTracking => false;
     private static int Index(string name) => ButtonManager.GetButton(name)?.OptionIndex ?? 0;
+
+    [MenuButton("Shader Effects", ButtonType.Toggle, Category = "Visual", Order = 720, RememberState = false, runOption = RunOption.Once,
+        Description = "Apply the selected Shader Selector preset. Starts on Original Graphics.")]
+    public static void EnableShader()
+    {
+        if (ShaderSelector.Current == null) { CreativeTools.Notice("Choose a preset in Shader Selector first."); ButtonManager.SetEnabled("Shader Effects", false); return; }
+        Enable<GraphicsModes>("Shader Effects");
+    }
+    [MenuDisable("Shader Effects")]
+    public static void DisableShader() => Disable("Shader Effects");
+    internal static void RefreshSelector(bool quality)
+    {
+        if (active?.Selector != true) return;
+        if (quality) active.Apply();
+        else if (ShaderSelector.Current != null) active.atmosphere?.ApplyPreset(ShaderSelector.Current, ShaderSelector.Quality, ShaderSelector.Strength);
+    }
 
     [MenuButton("Enhanced Graphics", ButtonType.Toggle, Category = "Visual", Order = 721, RememberState = false, runOption = RunOption.Once,
         Description = "Minecraft shader-inspired contact shadows, soft sunlight, shadow-aware light shafts, distance haze and cinematic grading. Keeps original scenery textures.")]
@@ -75,9 +92,9 @@ internal sealed class GraphicsModes : BetaFeature
         Options = new[] { "Golden Hour", "Daylight", "Off" }, Notify = false, Description = "Choose warm sunset lighting or cool daylight. Off disables the added sunlight, haze and shafts while keeping grading and supported contact shadows.")]
     public static void SetAtmosphere() => active?.Apply();
 
-    [MenuButton("Shader Strength", ButtonType.Option, Category = "Settings", ForMods = new[] { "Enhanced Graphics" }, Order = 730,
+    [MenuButton("Shader Strength", ButtonType.Option, Category = "Settings", ForMods = new[] { "Enhanced Graphics", "Shader Effects" }, Order = 730,
         Options = new[] { "Balanced", "Soft", "Dramatic" }, Notify = false, Description = "Adjust contact-shadow intensity, atmospheric haze and light-shaft strength.")]
-    public static void SetShaderStrength() => active?.Apply();
+    public static void SetShaderStrength() { if (active?.Selector == true) RefreshSelector(false); else active?.Apply(); }
 
     [MenuButton("Graphics Info", ButtonType.Press, Category = "Visual", Order = 726, Notify = false,
         Description = "Show the current graphics mode, rendering pipeline and frame time.")]
@@ -92,7 +109,7 @@ internal sealed class GraphicsModes : BetaFeature
         original = new QualitySnapshot();
         previousPipeline = QualitySettings.renderPipeline;
         active = this;
-        if (Mode == "Enhanced Graphics") atmosphere = new ShaderAtmosphere();
+        if (Mode == "Enhanced Graphics" || Selector) atmosphere = new ShaderAtmosphere();
         if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset source)
         {
 
@@ -125,7 +142,7 @@ internal sealed class GraphicsModes : BetaFeature
     private void Apply()
     {
         if (original == null) return;
-        int quality = Mathf.Clamp(Index("Enhanced Graphics Quality"), 0, 2);
+        int quality = Selector ? ShaderSelector.Quality : Mathf.Clamp(Index("Enhanced Graphics Quality"), 0, 2);
         original.Restore();
         QualitySettings.globalTextureMipmapLimit = Low ? Mathf.Max(original.Textures, 3) : 0;
         QualitySettings.antiAliasing = Low ? 0 : UnityEngine.XR.XRSettings.enabled ? QualitySettings.antiAliasing : 4;
@@ -174,10 +191,11 @@ internal sealed class GraphicsModes : BetaFeature
                 split.balance.Override(5f);
             }
         }
-        atmosphere?.Apply(quality, Index("Shader Atmosphere"), Index("Shader Strength"), Index("Graphics Bloom"));
+        if (Selector && ShaderSelector.Current != null) atmosphere?.ApplyPreset(ShaderSelector.Current, quality, ShaderSelector.Strength);
+        else atmosphere?.Apply(quality, Index("Shader Atmosphere"), Index("Shader Strength"), Index("Graphics Bloom"));
         if (volume != null) volume.enabled = atmosphere?.ScreenEffects != true;
         scenery?.Restore();
-        scenery = new SceneGraphics(Low, Index("Low Quality Style") == 0, pipeline != null, Mode == "Enhanced Graphics");
+        scenery = new SceneGraphics(Low, Index("Low Quality Style") == 0, pipeline != null, Mode == "Enhanced Graphics" || Selector);
         scenery.Scan();
         if (!scenery.MaterialSupport) CreativeTools.Notice("Surface shader unavailable. Graphics quality settings still apply.");
         foreach (var pair in cameras)

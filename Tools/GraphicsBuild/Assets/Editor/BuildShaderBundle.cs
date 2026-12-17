@@ -8,6 +8,25 @@ using UnityEngine;
 
 public static class BuildShaderBundle
 {
+    public static void BuildTemplate()
+    {
+        if (Application.unityVersion != "6000.2.9f1") throw new InvalidOperationException("Use Unity 6000.2.9f1.");
+        const string shaderPath = "Assets/ZenithPackTemplate.shader", materialPath = "Assets/ZenithPackTemplate.mat";
+        var shader = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath);
+        if (shader == null) throw new InvalidOperationException("Template shader missing.");
+        AssetDatabase.DeleteAsset(materialPath);
+        AssetDatabase.CreateAsset(new Material(shader), materialPath);
+        AssetDatabase.SaveAssets();
+        Directory.CreateDirectory("TemplatePack");
+        var build = new AssetBundleBuild { assetBundleName = "zenith-template.bundle", assetNames = new[] { shaderPath, materialPath } };
+        var result = BuildPipeline.BuildAssetBundles("TemplatePack", new[] { build }, BuildAssetBundleOptions.ForceRebuildAssetBundle | BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows64);
+        if (result == null) throw new InvalidOperationException("Template bundle build failed.");
+        foreach (var message in ShaderUtil.GetShaderMessages(shader))
+            if (message.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error) throw new InvalidOperationException(message.message);
+        File.WriteAllText("TemplatePack/aurora-circuit.zenithshader.json", "{\n  \"FormatVersion\": 1,\n  \"Name\": \"Aurora Circuit\",\n  \"Author\": \"Zenith\",\n  \"Description\": \"Custom compiled shader example with a blue-green aurora grade.\",\n  \"Bundle\": \"zenith-template.bundle\",\n  \"ShaderAsset\": \"Assets/ZenithPackTemplate.shader\",\n  \"UnityVersion\": \"6000.2.9f1\"\n}\n");
+        Debug.Log("ZENITH_CUSTOM_TEMPLATE_COMPLETE");
+    }
+
     public static void Build()
     {
         if (Application.unityVersion != "6000.2.9f1") throw new InvalidOperationException("Use Unity 6000.2.9f1 to match the game's shader format.");
