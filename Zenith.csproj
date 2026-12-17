@@ -709,7 +709,6 @@
 
   <ItemGroup>
     <Folder Include="Mods\Fun\" />
-    <Folder Include="Mods\Overpowerd\" />
     <Folder Include="Mods\Visuals\" />
     <Folder Include="Mods\Rig\" />
     <Folder Include="Mods\Player\" />

@@ -11,6 +11,7 @@ using Zenith.Libraries.Notifications.CanvasNotify;
 using Zenith.Mods.Settings;
 using Zenith.Mods.SoundBoard;
 using Zenith.Stuff;
+using Zenith.Mods.Utility;
 
 namespace Zenith.Core;
 
@@ -128,6 +129,7 @@ public partial class Main : MonoBehaviour
         MenuWidgets.Release();
         if (PointerMaterial != null) Destroy(PointerMaterial);
         Instance = null;
+        AntiAFK.ReleaseAntiAFK();
     }
 
     private static void Notify(string message) => NotifiLib.SendNotificationALL(message, 3000);
