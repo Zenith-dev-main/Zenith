@@ -9,7 +9,7 @@ public static class AntiAFK
     private static PhotonNetworkController? afkController;
     private static bool previousAFK;
 
-    [MenuButton("Anti AFK", ButtonType.Toggle, Category = "Utility", Order = 4, messageEnable = "Gives Anti AFK kick a break from working [Enabled: Anti AFK]", messageDisable = "Restarts everything for AFK [Disable: Anti AFK]", runOption = RunOption.Update)]
+    [MenuButton("Anti AFK", ButtonType.Toggle, Category = "Utility", Order = 4, messageEnable = "Gives AFK kick a break from working [Enabled: Anti AFK]", messageDisable = "Restarts everything for AFK [Disable: Anti AFK]", runOption = RunOption.Update)]
     public static void AntiAFKMod()
     {
         var controller = PhotonNetworkController.Instance;
