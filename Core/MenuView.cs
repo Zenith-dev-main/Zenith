@@ -188,6 +188,7 @@ internal sealed partial class MenuView
                 _ when SearchManager.Active => SearchManager.Query.Length == 0 ? "Type a name or control" : "No matching buttons",
                 CategoryManager.Favorites => "Shift-click a button or hold grip\nwhile tapping it to add a favorite.",
                 CategoryManager.EnabledMods => "No enabled mods",
+                CategoryManager.RecentlyUsed => "Use a mod to see it here.\nYour last 20 are saved.",
                 _ => "No buttons yet"
             };
             empty.enabled = true;
@@ -200,8 +201,8 @@ internal sealed partial class MenuView
             Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
             if (data.Type == ButtonType.Option)
             {
-                Button(MenuLayout.Option(slot, -1), "−", () => ButtonManager.ChangeOption(data, -1), data: data);
-                Button(MenuLayout.Option(slot, 1), "+", () => ButtonManager.ChangeOption(data, 1), data: data);
+                Button(MenuLayout.Option(slot, -1), "−", () => ButtonManager.PressOption(data, -1), data: data);
+                Button(MenuLayout.Option(slot, 1), "+", () => ButtonManager.PressOption(data, 1), data: data);
                 slot = MenuLayout.Option(slot, 0);
             }
             bool favorite = CategoryManager.IsFavorite(data);

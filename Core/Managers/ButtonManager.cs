@@ -148,9 +148,18 @@ public static class ButtonManager
         if (!All.Contains(button)) return;
         if (button.Type == ButtonType.Press && !Mods.Safety.SessionSafety.Allow(button)) return;
         if (button.Type == ButtonType.Press) Mods.Safety.SafetyJournal.Record("press", button.Name);
-        if (button.Type == ButtonType.Toggle) SetEnabled(button, !button.Enabled);
-        else if (button.Type == ButtonType.Option) ChangeOption(button, 1);
-        else if (Execute(button.Run, button.Name)) Notify(button, button.Attribute.messagePress, $"{TranslationManager.T(button.Name)} {TranslationManager.T("pressed")}");
+        if (button.Type == ButtonType.Toggle)
+        {
+            bool requested = !button.Enabled;
+            SetEnabled(button, requested);
+            if (button.Enabled == requested) CategoryManager.RecordUse(button);
+        }
+        else if (button.Type == ButtonType.Option) PressOption(button, 1);
+        else if (Execute(button.Run, button.Name))
+        {
+            CategoryManager.RecordUse(button);
+            Notify(button, button.Attribute.messagePress, $"{TranslationManager.T(button.Name)} {TranslationManager.T("pressed")}");
+        }
     }
 
     public static void SetEnabled(string name, bool state) { ButtonData? button = GetButton(name); if (button != null) SetEnabled(button, state); }
@@ -185,13 +194,17 @@ public static class ButtonManager
         else Notify(button, button.Attribute.messageDisable, $"{TranslationManager.T(button.Name)} {TranslationManager.T("disabled")}");
     }
 
-    public static void ChangeOption(ButtonData button, int direction)
+    public static void ChangeOption(ButtonData button, int direction) => ChangeOption(button, direction, false);
+    internal static void PressOption(ButtonData button, int direction) => ChangeOption(button, direction, true);
+
+    private static void ChangeOption(ButtonData button, int direction, bool userPressed)
     {
         if (!All.Contains(button) || button.Type != ButtonType.Option) return;
         int count = button.Attribute.Options.Length;
         int next = button.OptionIndex + direction;
         next = button.Attribute.LoopOptions ? (next % count + count) % count : Mathf.Clamp(next, 0, count - 1);
-        SetOption(button, next);
+        if (next != button.OptionIndex && SetOption(button, next) && userPressed)
+            CategoryManager.RecordUse(button);
     }
 
     public static bool SetOption(ButtonData button, int next)
