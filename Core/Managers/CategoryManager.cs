@@ -8,8 +8,12 @@ public static class CategoryManager
     public const string Home = "Home";
     public const string EnabledMods = "Enabled Mods";
     public const string Favorites = "Favorites";
+    public const string RecentlyUsed = "Recently Used";
+    private const int RecentLimit = 20;
+    private static readonly List<ButtonData> Recent = new();
+    private static ButtonData[] recentView = Array.Empty<ButtonData>();
     public const string Main = "Main";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, "Safety", "Movement", "Player", "Rig", "Visual", "Shaders", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, RecentlyUsed, "Safety", "Movement", "Player", "Rig", "Visual", "Shaders", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
     private static readonly List<string> Categories = new();
     private static int SettingsPage, SettingsLimit;
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
@@ -29,7 +33,47 @@ public static class CategoryManager
     internal static bool IsReserved(string name) => string.IsNullOrWhiteSpace(name) ||
         string.Equals(name, Home, StringComparison.OrdinalIgnoreCase) ||
         string.Equals(name, EnabledMods, StringComparison.OrdinalIgnoreCase) ||
-        string.Equals(name, Favorites, StringComparison.OrdinalIgnoreCase);
+        string.Equals(name, Favorites, StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(name, RecentlyUsed, StringComparison.OrdinalIgnoreCase);
+
+    private static string RecentPath => Path.Combine(FileManager.RootFolder, "recently-used.txt");
+    private static bool IsMod(ButtonData button) =>
+        !string.Equals(button.Category, "Settings", StringComparison.OrdinalIgnoreCase);
+
+    private static void LoadRecent()
+    {
+        Recent.Clear();
+        try
+        {
+            if (!File.Exists(RecentPath) || new FileInfo(RecentPath).Length > 262144) return;
+            foreach (string name in File.ReadLines(RecentPath))
+            {
+                if (string.IsNullOrWhiteSpace(name)) continue;
+                var button = ButtonManager.GetButton(MenuPreferences.CurrentName(name));
+                if (button == null || !IsMod(button) || Recent.Contains(button)) continue;
+                Recent.Add(button);
+                if (Recent.Count == RecentLimit) break;
+            }
+        }
+        catch (Exception ex) { Debug.LogWarning($"[Zenith] Could not load recent mods: {ex.Message}"); }
+    }
+
+    internal static void RecordUse(ButtonData button)
+    {
+        if (!IsMod(button) || (Recent.Count > 0 && Recent[0] == button)) return;
+        Recent.Remove(button);
+        Recent.Insert(0, button);
+        if (Recent.Count > RecentLimit) Recent.RemoveAt(RecentLimit);
+        try
+        {
+            Directory.CreateDirectory(FileManager.RootFolder);
+            string temporary = RecentPath + ".tmp";
+            File.WriteAllLines(temporary, Recent.Select(b => b.Name));
+            if (File.Exists(RecentPath)) File.Replace(temporary, RecentPath, null);
+            else File.Move(temporary, RecentPath);
+        }
+        catch (Exception ex) { Debug.LogWarning($"[Zenith] Could not save recent mods: {ex.Message}"); }
+    }
 
     internal static string GroupName(string category)
     {
@@ -42,6 +86,7 @@ public static class CategoryManager
     public static void Initialize()
     {
         Groups.Clear();
+        recentView = Array.Empty<ButtonData>();
         Categories.Clear();
         foreach (var button in ButtonManager.Buttons)
         {
@@ -61,13 +106,14 @@ public static class CategoryManager
             shaders.InsertRange(1, controls);
         }
         foreach (string name in DefaultOrder)
-            if (name == EnabledMods || name == Favorites || Groups.ContainsKey(name)) Categories.Add(name);
+            if (name == EnabledMods || name == Favorites || name == RecentlyUsed || Groups.ContainsKey(name)) Categories.Add(name);
         foreach (string name in ButtonManager.GetCategories())
             if (!Categories.Contains(name, StringComparer.OrdinalIgnoreCase))
                 Categories.Add(name);
 
         SettingsGroups.Initialize();
         FavoritesManager.Load();
+        LoadRecent();
         ButtonManager.OnButtonsChanged -= UpdateSearch;
         ButtonManager.OnButtonsChanged += UpdateSearch;
         ButtonManager.OnEnabledModsChanged -= RefreshEnabled;
@@ -83,6 +129,7 @@ public static class CategoryManager
             if (IsSettingsRoot) return Array.Empty<ButtonData>();
             if (CurrentCategory == EnabledMods) return ButtonManager.EnabledMods;
             if (CurrentCategory == Favorites) return FavoritesManager.Buttons;
+            if (CurrentCategory == RecentlyUsed) return recentView;
             if (SettingsGroups.IsGroup(CurrentCategory)) return SettingsGroups.Buttons(CurrentCategory);
             return Groups.TryGetValue(CurrentCategory, out var group) ? group : Array.Empty<ButtonData>();
         }
@@ -165,6 +212,8 @@ public static class CategoryManager
         SearchManager.Close();
         ConfirmingDetected = false;
         CurrentCategory = found;
+        // Keep buttons under the same hand position until the tab is reopened.
+        if (found == RecentlyUsed) recentView = Recent.ToArray();
         PageNumber = Mathf.Clamp(page, 0, TotalPages - 1);
         OnPageChanged?.Invoke();
     }
