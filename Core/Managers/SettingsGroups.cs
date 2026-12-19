@@ -7,12 +7,13 @@ namespace Zenith.Core.Managers;
 internal static class SettingsGroups
 {
     internal const string Root = "Settings";
+    internal const string ArrayList = "Settings/Array List", Flow = ArrayList + "/Flow";
     private const string Prefix = Root + "/";
     private static readonly Dictionary<string, List<ButtonManager.ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
     private static string[] Paths = Array.Empty<string>();
     internal static IReadOnlyList<string> Names => Paths;
     internal static ButtonManager.ButtonData? Position { get; private set; }
-    internal static int IndexOf(string path) => Array.IndexOf(Paths, path);
+    internal static int IndexOf(string path) => Array.IndexOf(Paths, path == Flow ? ArrayList : path);
 
     internal static void Initialize()
     {
@@ -25,7 +26,7 @@ internal static class SettingsGroups
             if (!Groups.TryGetValue(path, out var buttons)) Groups.Add(path, buttons = new());
             buttons.Add(button);
         }
-        Paths = Groups.Keys.OrderBy(path => Name(path) switch
+        Paths = Groups.Keys.Where(path => path != Flow).OrderBy(path => Name(path) switch
         {
             "Menu Controls" => 0,
             "Menu & Profiles" => 1,
@@ -35,13 +36,14 @@ internal static class SettingsGroups
         }).ThenBy(Name, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    internal static string Name(string path) => path.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) ? path.Substring(Prefix.Length) : path;
+    internal static string Name(string path) => path == Flow ? "Flow" : path.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) ? path.Substring(Prefix.Length) : path;
     internal static bool IsGroup(string path) => Groups.ContainsKey(path);
     internal static IReadOnlyList<ButtonManager.ButtonData> Buttons(string path) => Groups[path];
 
     internal static string Group(ButtonManager.ButtonData button)
     {
         if (!string.Equals(button.Category, Root, StringComparison.OrdinalIgnoreCase)) return "";
+        if (button.Name == "Array List") return "Array List";
         if (button.Name == "Menu Font") return "Themes & Fonts";
         if (button.Name.StartsWith("Holdable", StringComparison.Ordinal) || button.Name.StartsWith("Flashlight", StringComparison.Ordinal) || button.Name == "Reset Holdable Placement") return "Holdables";
         if (button.Name is "GUI Input" or "Close GUI Input" or "Gun Hand" or "PC Look Sensitivity" or "PC Walking Speed" or "PC Sprint Multiplier") return "Input";
@@ -56,6 +58,8 @@ internal static class SettingsGroups
             "GraphicsModes" or "ShaderSelector" => "Rig & Visuals",
             "MenuThemes" or "CustomThemeSettings" => "Themes & Fonts",
             "JarvisSettings" => "Jarvis",
+            "ArraySettings" when button.Name.StartsWith("Flow ", StringComparison.Ordinal) && button.Name != "Flow Settings" => "Array List/Flow",
+            "ArraySettings" => "Array List",
             "KeyboardSettings" => "Keyboard",
             "MenuFeedback" => "Sounds & Haptics",
             "MenuSettings" when button.Name is "Menu Hand" or "Menu Alignment" or "Save Palm Pos" or "Menu Size" or "Adjust Position" or "PC View" => "Menu Controls",

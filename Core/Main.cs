@@ -40,6 +40,7 @@ public partial class Main : MonoBehaviour
         MenuThemes.Initialize();
         MenuSettings.Initialize();
         CategoryManager.Initialize();
+        ArrayListGUI.Initialize();
         SoundboardManager.Initialize(this);
         Mods.Room.RoomNotebook.Initialize(gameObject);
         MacroManager.Reload();
@@ -65,48 +66,72 @@ public partial class Main : MonoBehaviour
 
     private void OnGUI()
     {
-        NotifiLib.InitToast();
-        ArrayListGUI.CreateArray();
-        GUIManager.CreateGUIs();
+        long started = MenuTiming.Begin();
+        try
+        {
+            NotifiLib.InitToast();
+            ArrayListGUI.CreateArray();
+            GUIManager.CreateGUIs();
+        }
+        finally { MenuTiming.End(started); }
     }
 
     private void Update()
     {
-        ButtonManager.Update();
-        SoundboardManager.Tick();
-        CanvasNotifyLib.CanvasUpdate();
-        Keyboard? keyboard = Keyboard.current;
-        if (!TextInputActive && Application.isFocused) GUIManager.Tick();
-        CheckOpen(keyboard);
-        if (!IsMenuOpen) return;
-        if (MenuMain == null || View == null || !MenuMain.activeInHierarchy) { RemoveMenu(); return; }
-        UpdateSearchInput(keyboard);
-        if (NeedsRefresh) RefreshPage();
-        if (OnPC) DesktopInput();
-        if (!IsMenuOpen || View == null) return;
-        if (NeedsRefresh) RefreshPage();
-        View.UpdatePresses(Time.unscaledTime);
-        View.UpdatePlayer();
-        View.UpdateJarvis();
-        Frames++;
-        float elapsed = Time.unscaledTime - LastFpsTime;
-        if (elapsed < 0.25f) return;
-        int current = Mathf.RoundToInt(Frames / elapsed);
-        Frames = 0;
-        LastFpsTime = Time.unscaledTime;
-        if (LastFps == current) return;
-        LastFps = current;
-        if (MenuSettings.ShowFps && !SearchManager.Active) View.Status(LastFps);
+        long started = MenuTiming.Begin();
+        try
+        {
+            ButtonManager.Update();
+            ArrayListGUI.Tick();
+            SoundboardManager.Tick();
+            CanvasNotifyLib.CanvasUpdate();
+            Keyboard? keyboard = Keyboard.current;
+            if (!TextInputActive && Application.isFocused) GUIManager.Tick();
+            CheckOpen(keyboard);
+            if (!IsMenuOpen) return;
+            if (MenuMain == null || View == null || !MenuMain.activeInHierarchy) { RemoveMenu(); return; }
+            UpdateSearchInput(keyboard);
+            if (NeedsRefresh) RefreshPage();
+            if (OnPC) DesktopInput();
+            if (!IsMenuOpen || View == null) return;
+            if (NeedsRefresh) RefreshPage();
+            View.UpdatePresses(Time.unscaledTime);
+            View.UpdatePlayer();
+            View.UpdateJarvis();
+            Frames++;
+            float elapsed = Time.unscaledTime - LastFpsTime;
+            if (elapsed < 0.25f) return;
+            int current = Mathf.RoundToInt(Frames / elapsed);
+            Frames = 0;
+            LastFpsTime = Time.unscaledTime;
+            if (LastFps == current) return;
+            LastFps = current;
+            if (MenuSettings.ShowFps && !SearchManager.Active) View.Status(LastFps);
+        }
+        finally { MenuTiming.End(started); }
     }
 
-    private void FixedUpdate() => ButtonManager.FixedUpdate();
+    private void FixedUpdate()
+    {
+        long started = MenuTiming.Begin();
+        try
+        {
+            ButtonManager.FixedUpdate();
+        }
+        finally { MenuTiming.End(started); }
+    }
 
     private void LateUpdate()
     {
-        ButtonManager.LateUpdate();
-        PortTools.LateUpdate();
-        if (IsMenuOpen && !OnPC) HandInput();
-        MenuFeedback.Flush();
+        long started = MenuTiming.Begin();
+        try
+        {
+            ButtonManager.LateUpdate();
+            PortTools.LateUpdate();
+            if (IsMenuOpen && !OnPC) HandInput();
+            MenuFeedback.Flush();
+        }
+        finally { MenuTiming.End(started); }
     }
 
     private void OnDestroy()
@@ -118,6 +143,7 @@ public partial class Main : MonoBehaviour
         TranslationManager.Changed -= RefreshLanguage;
         RemoveMenu();
         ButtonManager.Shutdown();
+        ArrayListGUI.Shutdown();
         JarvisManager.Shutdown();
         PortTools.Release();
         GUIManager.Shutdown();
@@ -195,6 +221,7 @@ public partial class Main : MonoBehaviour
 
     internal static void OpenPosition()
     {
+        CloseFlowColors();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = false;
         CloseJarvisControls();
@@ -213,6 +240,7 @@ public partial class Main : MonoBehaviour
 
     public static void OpenSoundboardControl()
     {
+        CloseFlowColors();
         CloseJarvisControls();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         PositionOpen = false;
@@ -230,6 +258,7 @@ public partial class Main : MonoBehaviour
 
     internal static void GoHome()
     {
+        CloseFlowColors();
         CloseJarvisControls();
         if (!CategoryManager.IsHome || SoundboardControlOpen || PositionOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
         PositionOpen = false;
@@ -239,11 +268,13 @@ public partial class Main : MonoBehaviour
 
     internal static void BackToSettings()
     {
+        CloseFlowColors();
         CloseJarvisControls();
         PositionOpen = false;
         SoundboardControlOpen = false;
         MenuFeedback.Back();
-        CategoryManager.OpenSettings();
+        if (CategoryManager.CurrentCategory == SettingsGroups.Flow) CategoryManager.Open(SettingsGroups.ArrayList);
+        else CategoryManager.OpenSettings();
     }
 
     internal static void OpenDiscord() => Application.OpenURL(Constantss.Discord);
@@ -259,6 +290,7 @@ public partial class Main : MonoBehaviour
     {
         if (IsMenuOpen) MenuPreferences.Save();
         CloseJarvisControls();
+        CloseFlowColors();
         IsMenuOpen = false;
         Instance?.BindSearchKeyboard(null);
         if (OnPC) RestoreCursor();

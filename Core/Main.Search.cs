@@ -40,6 +40,7 @@ public partial class Main
 
     internal static void ToggleSearch()
     {
+        CloseFlowColors();
         CloseJarvisControls();
         PositionOpen = false;
         SoundboardControlOpen = false;

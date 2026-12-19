@@ -3,6 +3,12 @@ A Gorilla Tag PCVR Menu.
 
 Press **Z** to open or close the menu on PC. You can change the key under `Input > Desktop` in the BepInEx config.
 
+Open **Settings > Array List** to choose **Flow**, **OG Array**, **Array 1**, **Array 2**, or **Glass**, and place the list on the left or right. **Flow** is the default. Set **Array List Rows** to Auto or 5–20 rows. Long lists use pages, with styled previous/next buttons and a page counter. **Array List Page Buttons** can hide the buttons. Scroll over the list to change pages either way. Hold **Left Alt** to use the cursor without opening the menu.
+
+Open **Flow Settings** inside Array List settings for gradient or solid fills, start/end colors, gradient direction, strength, opacity and pulse animation. **Flow RGB** cycles rainbow colors at the selected speed. **Flow RGB Editor** adjusts either custom color's red, green and blue channels from 0–255. Fine Adjust changes the step from 17 to 1. Custom colors and display preferences save automatically.
+
+FPS and performance displays have separate toggles and start off. The footer shows **Array** rendering time and **Menu** CPU time side by side. Menu timing covers Zenith's main Update, FixedUpdate, LateUpdate and GUI callbacks, including the registered mod work they execute. Separate component callbacks and GPU rendering are outside that measurement.
+
 Open **Main > Jarvis Controls** for the built-in Jarvis page. Its Chat, Input, Voice and Info tabs replace the floating Jarvis window. Enable Jarvis there, then use **Listen**, **F8**, or say the selected wake word and wait for the tone. Click **Type a request** to use your keyboard or Zenith's on-screen keyboard. **Enter** sends a typed request.
 
 **Voice Assistant** handles registered menu commands locally, including music controls and settings. **ChudGPT Jarvis** sends conversation requests to the selected ChudGPT model and requires its service to be available. Windows Default speech uses your installed Windows voice. Other voice choices use the existing online speech service with Windows speech as a fallback. Choose **Headset Mic** under Input for local recognition that accepts lower-confidence command phrases. Microphone access and Windows speech setup are required for voice input.

@@ -77,7 +77,7 @@ internal sealed partial class MenuView
         bool home = CategoryManager.IsHome;
         bool player = SoundboardControlOpen;
         bool warning = CategoryManager.ConfirmingDetected;
-        bool pages = !warning && !player && (JarvisControlsOpen || CategoryManager.TotalPages > 1);
+        bool pages = !warning && !player && (FlowColorsOpen || JarvisControlsOpen || CategoryManager.TotalPages > 1);
         bool search = SearchManager.Active;
         KeyboardVisible = showKeyboard && TextInputActive;
         Color edge = MenuOutlineColor;
@@ -93,23 +93,25 @@ internal sealed partial class MenuView
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
         Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
         Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
-        Button(MenuLayout.Previous, "", JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
-        Button(MenuLayout.Next, "", JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
+        Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
+        Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
-        if (!warning && !PositionOpen && !player && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0))
+        if (!warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0))
         {
-            Button(MenuLayout.Settings, settingsGroup ? "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
+            Button(MenuLayout.Settings, settingsGroup ? CategoryManager.CurrentCategory == SettingsGroups.Flow ? "Back to Array List" : "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
             Button(MenuLayout.SmallHome, "Home", GoHome, Style.Home, "Home");
         }
         else Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
         if (warning) DetectedWarning();
+        else if (FlowColorsOpen) FlowColors();
         else if (PositionOpen) PositionControls();
         else if (player) PlayerControls();
         else if (JarvisControlsOpen) JarvisControls();
         else if (home || CategoryManager.IsSettingsRoot) Categories();
         else Entries();
         SetPlayerVisible(player);
+        if (colorPreview != null) colorPreview.enabled = FlowColorsOpen;
         SetJarvisVisible(JarvisControlsOpen);
         if (KeyboardVisible) KeyboardKeys();
         for (int i = used; i < buttons.Count; i++)
@@ -118,7 +120,7 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : JarvisControlsOpen ? "Jarvis / " + JarvisTabs[jarvisTab] : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : FlowColorsOpen ? "Flow / Custom RGB" : PositionOpen ? "Adjust Position" : player ? "SB Control" : JarvisControlsOpen ? "Jarvis / " + JarvisTabs[jarvisTab] : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
         if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
@@ -143,6 +145,11 @@ internal sealed partial class MenuView
 
     internal void Status(int fps)
     {
+        if (FlowColorsOpen)
+        {
+            SetLabel(info, FlowColorEnd ? "End Color" : "Start Color", 29, false, MutedTextColor);
+            return;
+        }
         if (JarvisControlsOpen)
         {
             SetLabel(info, "Jarvis: " + JarvisManager.State, 29, false, MutedTextColor);
