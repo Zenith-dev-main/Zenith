@@ -28,3 +28,5 @@ public static class AntiAFK
         afkController = null;
     }
 }
+
+// hello i love mercyxz
