@@ -59,7 +59,8 @@ internal sealed partial class MenuView
         new[] { "QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM", "ÁÉÍÓÚÜ¡¿" },
         new[] { "AZERTYUIOP", "QSDFGHJKLM", "WXCVBN", "ÀÂÇÉÈÊËÎÏ", "ÔŒÙÛÜŸÆ" },
         new[] { "QWERTZUIOPÜ", "ASDFGHJKLÖÄ", "YXCVBNMß" },
-        new[] { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "ÀÈÉÌÒÙ" }
+        new[] { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "ÀÈÉÌÒÙ" },
+        new[] { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM", "ĄĆĘŁŃÓŚŹŻ" }
     };
 
     private void KeyboardKeys()

@@ -21,7 +21,7 @@ public static class KeyboardSettings
     [MenuButton("Keyboard Size", ButtonType.Option, Category = "Settings", Order = 20, Options = new[] { "Normal", "Small", "Large" }, Notify = false)]
     public static void SetSize() => Size = Index("Keyboard Size") switch { 1 => 0.85f, 2 => 1.15f, _ => 1f };
 
-    [MenuButton("Keyboard Language", ButtonType.Option, Category = "Settings", Order = 21, Options = new[] { "English", "Portuguese", "Spanish", "French", "German", "Italian" }, Notify = false)]
+    [MenuButton("Keyboard Language", ButtonType.Option, Category = "Settings", Order = 21, Options = new[] { "English", "Portuguese", "Spanish", "French", "German", "Italian", "Polish" }, Notify = false)]
     public static void SetLanguage() => Language = Index("Keyboard Language");
 
     [MenuButton("Keyboard Keys", ButtonType.Option, Category = "Settings", Order = 22, Options = new[] { "Theme", "Accent", "Text Only" }, Notify = false)]

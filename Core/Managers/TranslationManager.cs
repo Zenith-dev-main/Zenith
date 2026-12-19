@@ -9,12 +9,12 @@ namespace Zenith.Core.Managers;
 
 public static class TranslationManager
 {
-    private static readonly string[] Codes = { "en", "es", "fr", "de", "pt", "it" };
+    private static readonly string[] Codes = { "en", "es", "fr", "de", "pt", "it", "pl" };
     private static Dictionary<string, string>? entries;
     public static string Language { get; private set; } = "en";
     public static event Action? Changed;
 
-    [MenuButton("Menu Language", ButtonType.Option, Category = "Settings", Order = -20, Options = new[] { "English", "Español", "Français", "Deutsch", "Português", "Italiano" }, Notify = false)]
+    [MenuButton("Menu Language", ButtonType.Option, Category = "Settings", Order = -20, Options = new[] { "English", "Español", "Français", "Deutsch", "Português", "Italiano", "Polski" }, Notify = false)]
     public static void SetLanguage()
     {
         int index = Mathf.Clamp(ButtonManager.GetButton("Menu Language")?.OptionIndex ?? 0, 0, Codes.Length - 1);

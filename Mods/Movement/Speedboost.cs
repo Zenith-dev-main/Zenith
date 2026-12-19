@@ -13,15 +13,15 @@ public static class Speedboost
     [MenuButton("Speed Boost", ButtonType.Toggle, Category = "Movement", Order = 0, runOption = RunOption.FixedUpdate, Description = "Increase jump speed while enabled")]
     public static void Spedboost() => Apply(SpeedBoostSettings.JumpSpeed, SpeedBoostSettings.Multiplier);
 
-    [MenuButton("Mosa Speed Boost", ButtonType.Toggle, Category = "Movement", Order = 1, runOption = RunOption.FixedUpdate, Description = "Sets maxJumpSpeed to 999 and jumpMultiplier to 2.2")]
+    [MenuButton("Ultra Speed Boost", ButtonType.Toggle, Category = "Movement", Order = 1, runOption = RunOption.FixedUpdate, Description = "Sets maxJumpSpeed to 999 and jumpMultiplier to 2.2")]
     public static void MosaSpedboost() => Apply(999f, 2.2f);
 
     public static void MegaSpedboost() => Apply(10f, 1.8f);
 
     [MenuEnable("Speed Boost")]
-    public static void StartNormal() => ButtonManager.SetEnabled("Mosa Speed Boost", false);
+    public static void StartNormal() => ButtonManager.SetEnabled("Ultra Speed Boost", false);
 
-    [MenuEnable("Mosa Speed Boost")]
+    [MenuEnable("Ultra Speed Boost")]
     public static void StartMosa() => ButtonManager.SetEnabled("Speed Boost", false);
 
     private static void Apply(float speed, float multiplier)
