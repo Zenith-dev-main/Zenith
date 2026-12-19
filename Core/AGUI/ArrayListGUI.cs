@@ -51,7 +51,7 @@ public static partial class ArrayListGUI
         {
             RowStyle = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold, padding = new RectOffset(), clipping = TextClipping.Clip, wordWrap = false };
             HeaderStyle = new GUIStyle(RowStyle);
-            FooterStyle = new GUIStyle(RowStyle) { fontSize = 12, fontStyle = FontStyle.Normal };
+            FooterStyle = new GUIStyle(RowStyle) { fontSize = 13, fontStyle = FontStyle.Bold };
         }
         if (style != LastStyle)
         {
@@ -65,7 +65,8 @@ public static partial class ArrayListGUI
         RowStyle.alignment = HeaderStyle!.alignment = FooterStyle!.alignment = alignment;
         RowStyle.normal.textColor = style == 1 ? Color.Lerp(Main.MenuOutlineColor, Color.white, 0.3f) : Main.TextColor;
         HeaderStyle.normal.textColor = style == 1 ? RowStyle.normal.textColor : Main.TextColor;
-        FooterStyle.normal.textColor = Main.MutedTextColor;
+        FooterStyle.alignment = TextAnchor.MiddleCenter;
+        FooterStyle.normal.textColor = Color.white;
         if (!Dirty) return;
         Dirty = false;
         Labels = ButtonManager.GetEnabledNames().Select(name => new GUIContent(TranslationManager.T(name))).ToArray();
@@ -164,7 +165,7 @@ public static partial class ArrayListGUI
         float width = Mathf.Min(PanelWidth, Screen.width - Margin * 2);
         float step = style == 0 ? 28 : style == 3 ? 25 : style == 4 ? 30 : 21;
         float top = style == 1 ? 41 : 44;
-        if (!Layout(width, top, step, performance ? 24 : 0, left, out float x, out float bottom)) return;
+        if (!Layout(width, top, step, performance ? 42 : 0, left, out float x, out float bottom)) return;
         Color previous = GUI.color;
         int previousDepth = GUI.depth;
         try
@@ -206,7 +207,14 @@ public static partial class ArrayListGUI
             }
             PagerAccent = style == 0 ? CachedRgb ? tint : CachedStart : Main.MenuOutlineColor;
             bottom = Pager(x, bottom, width);
-            if (performance) GUI.Label(new Rect(x + Padding, bottom, width - Padding * 2, 22), Footer, FooterStyle);
+            if (performance)
+            {
+                var bubble = new Rect(x, bottom + 8, width, 34);
+                GUI.DrawTexture(bubble, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, PagerAccent, 0, 8);
+                GUI.DrawTexture(new Rect(bubble.x + 1, bubble.y + 1, bubble.width - 2, bubble.height - 2), Texture2D.whiteTexture,
+                    ScaleMode.StretchToFill, true, 0, new Color32(12, 12, 16, 255), 0, 7);
+                GUI.Label(new Rect(bubble.x + 10, bubble.y, bubble.width - 20, bubble.height), Footer, FooterStyle);
+            }
         }
         finally
         {

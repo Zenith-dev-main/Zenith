@@ -72,7 +72,7 @@ public static partial class ArrayListGUI
         }
         Pages.Configure(Labels.Length, capacity, requested);
         bottom = top + Pages.Count * step;
-        float height = bottom + pager + metric - Margin;
+        float height = bottom + pager - Margin;
         Bounds = new Rect(x, Margin, width, height);
         PreviousButton = Pages.TotalPages > 1 && ArraySettings.PageButtons ? new Rect(x, bottom + 3, 34, 28) : default;
         NextButton = Pages.TotalPages > 1 && ArraySettings.PageButtons ? new Rect(x + width - 34, bottom + 3, 34, 28) : default;
