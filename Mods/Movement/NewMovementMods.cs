@@ -61,19 +61,24 @@ public static class NewMovementMods
     public static void WallWalk() => WallWalkV2.Tick();
 
     [MenuEnable("Grappling Hooks")]
-    public static void StartGrappling() => ButtonManager.SetEnabled("Spider Man", false);
+    public static void StartGrappling()
+    {
+        ButtonManager.SetEnabled("Spider Man", false);
+        ButtonManager.SetEnabled("Spider Monke", false);
+    }
 
     [MenuButton("Grappling Hooks", ButtonType.Toggle, Category = "Movement", Controls = "(LG)/(RG)", Order = 101, runOption = RunOption.FixedUpdate, Description = "Hold either grip to pull toward a hand anchor")]
     public static void GrapplingHooks()
     {
-        if (!Ready()) return;
+        if (session.Changed()) Cleanup();
+        if (!PortTools.Ready) { StopGrappling(); return; }
         PortTools.Register(Cleanup);
-        Grapple(0, CreativeTools.Left, InputLib.LeftGrab && !Zenith.Core.Main.IsMenuOpen);
-        Grapple(1, CreativeTools.Right, InputLib.RightGrab && !Zenith.Core.Main.IsMenuOpen);
+        Grapple(0, GorillaTagger.Instance.leftHandTransform, InputLib.LeftGrab);
+        Grapple(1, GorillaTagger.Instance.rightHandTransform, InputLib.RightGrab);
     }
     private static void Grapple(int index, Transform hand, bool held)
     {
-        if (!held)
+        if (!held || hand == null || !CreativeTools.Finite(hand.position) || !CreativeTools.Finite(hand.forward))
         {
             grappling[index] = false;
             if (grappleLines[index] != null) grappleLines[index]!.enabled = false;

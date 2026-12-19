@@ -12,7 +12,7 @@ internal static class CreativeConflicts
     private static readonly HashSet<string> Velocity = new(StringComparer.Ordinal)
     {
         "Car", "Fly (X)", "Trigger Fly", "Joystick Fly (LJ)", "BarkFly (JR)(JL)", "Velocity BarkFly (JR)(JL)",
-        "Hand Fly (B)", "WASD Fly", "NoClip Fly", "Drone Fly", "Velocity Movement", "Fly Towards Gun", "Spider Man",
+        "Hand Fly (B)", "WASD Fly", "NoClip Fly", "Drone Fly", "Velocity Movement", "Fly Towards Gun", "Spider Man", "Spider Monke",
         "Slingshot Fly (A)", "Zero Grav Fly (A)", "NoGrav SlingshotFly (B)"
     };
     private static readonly HashSet<string> Practice = new(StringComparer.Ordinal) { "Echo Race", "Gate Runner", "Beat Targets" };

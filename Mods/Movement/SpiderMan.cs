@@ -36,6 +36,7 @@ public static class SpiderMan
     public static void Enable()
     {
         ButtonManager.SetEnabled("Grappling Hooks", false);
+        ButtonManager.SetEnabled("Spider Monke", false);
         PortTools.Register(Stop);
     }
 

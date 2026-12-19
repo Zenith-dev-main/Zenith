@@ -88,6 +88,16 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Added the Polish characters Ą Ć Ę Ł Ń Ó Ś Ź Ż to the on-screen keyboard.
 - Existing language ordering is preserved, along with saved language choices, English fallback and version placeholders.
 
+## Grappling and Spider Monke
+
+- Grappling Hooks now use the same hand transforms, 16-unit anchor, initial push and continued grip pull as ChudOS.
+- Removed the extra controller/head-readiness and menu-open restrictions that differed from ChudOS. Invalid tracking still cleans up the hook lines.
+- Added Spider Monke as a separate grip-based rope-swinging mod in Movement. Existing Spider Man remains available on the triggers.
+- Aim at a map surface and hold either grip to attach a rope. Each hand has its own rope; release either grip to detach without overwriting your momentum.
+- Rope anchors follow moving surfaces, ignore trigger volumes and reject player colliders.
+- Grappling Hooks, Spider Man and Spider Monke disable one another to prevent their movement forces from fighting.
+- Rope joints and visuals are cleaned up when disabled, when tracking is unavailable or when changing sessions. Spider Monke also releases while using the menu.
+
 ## Other changes
 
 - Renamed Mosa Speed Boost to Ultra Speed Boost. This is an existing mod renamed, not an additional movement mod.
@@ -98,9 +108,9 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 ## Menu totals
 
 - Previous supplied DLL: **696 registered entries**, including **193 Settings entries**.
-- Current build: **737 registered entries**, including **230 Settings entries**.
-- Entries outside Settings: **503 → 507**.
-- **41 net new entries**: four Main controls and 37 settings/tools. The speed-boost rename does not increase the count.
-- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 737 distinct gameplay mods.
+- Current build: **738 registered entries**, including **230 Settings entries**.
+- Entries outside Settings: **503 → 508**.
+- **42 net new entries**: Spider Monke, four Main controls and 37 settings/tools. The speed-boost rename does not increase the count.
+- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 738 distinct gameplay mods.
 
 Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.
