@@ -50,6 +50,7 @@ public static class SoundboardManager
     private static Coroutine? Loading;
     private static IEnumerator? Request;
     private static AudioClip? TrackClip;
+    private static bool PauseAfterLoad;
 
     public static string Clock(float seconds)
     {
@@ -133,8 +134,9 @@ public static class SoundboardManager
     public static void Previous() => Skip(-1);
     private static void Skip(int step)
     {
+        bool paused = SoundManager.IsPaused || IsLoading && PauseAfterLoad;
         if (Sounds.Count > 0) Select(CurrentIndex + step);
-        Play();
+        StartTrack(paused);
     }
 
     public static void SetRepeat(bool value)
@@ -162,7 +164,9 @@ public static class SoundboardManager
         Changed?.Invoke();
     }
 
-    public static void Play()
+    public static void Play() => StartTrack(SoundManager.IsPaused && Playing != Selected || IsLoading && PauseAfterLoad);
+
+    private static void StartTrack(bool paused)
     {
         if (!Mods.Safety.SessionSafety.AllowService("Soundboard playback")) return;
         Mods.Safety.SafetyJournal.Record("soundboard", "play");
@@ -176,6 +180,7 @@ public static class SoundboardManager
             return;
         }
         ResetPlayback();
+        PauseAfterLoad = paused;
         Playing = selected;
         selected.ReadMetadata();
         IsLoading = true;
@@ -212,13 +217,14 @@ public static class SoundboardManager
         Loading = null;
         IsLoading = false;
         if (!Mods.Safety.SessionSafety.GameplayAllowed()) { ResetPlayback(); yield break; }
-        if (TrackClip != null) SoundManager.Play(TrackClip);
+        if (TrackClip != null) SoundManager.Play(TrackClip, PauseAfterLoad);
         else
         {
             MenuFeedback.Warning();
             LastError = "Could not load " + track.Name;
             Playing = null;
         }
+        PauseAfterLoad = false;
         Changed?.Invoke();
     }
 
@@ -232,6 +238,7 @@ public static class SoundboardManager
         Playing = null;
         IsLoading = false;
         LastError = "";
+        PauseAfterLoad = false;
         SoundManager.Stop();
     }
 

@@ -1,0 +1,106 @@
+# Changes from 1.1.0 to 1.3.0
+
+Public version: **1.3.0**. Internal menu/plugin version: **0.0.3**, up from **0.0.2**. Public version **1.2.0** is skipped.
+
+This changelog compares the supplied previous `Zenith.dll` with the current source and its new build. The public version numbers above are the release labels; the DLL uses the internal version.
+
+## Jarvis
+
+- Added Jarvis with local voice commands and optional ChudGPT conversations.
+- Added Jarvis, Jarvis Controls, Ask Jarvis and Stop Jarvis Response to Main.
+- Added native Chat, Input, Voice and Info pages inside the menu.
+- Added typed requests through the PC keyboard or the menu keyboard. Enter sends a request.
+- Added wake-word activation, F8 listening and configurable controller push-to-talk.
+- Added provider and model selection, speech input modes, voice selection and voice volume.
+- Added spoken replies, notifications, notification reading and permission to control the menu.
+- Added listening duration, silence timeout and recognition settings, including a Headset Mic preset.
+- Added microphone/speech settings shortcuts, restart, conversation clearing and diagnostic information.
+- Jarvis starts disabled. Local commands use Windows speech; ChudGPT conversations require its service. Voice input still needs microphone access and Windows speech setup.
+
+## Array list
+
+- Added five styles: Flow, OG Array, Array 1, Array 2 and Glass. Flow is the default.
+- Added left/right placement and separate FPS and performance toggles.
+- Added automatic row fitting and fixed 5, 10, 15 or 20-row pages.
+- Added styled page buttons and a page counter. The buttons can be hidden; mouse-wheel paging remains available. Hold Left Alt to use the desktop cursor.
+- Added a dedicated Flow settings page with solid or gradient fills, gradient direction, start/end colors, color strength and opacity.
+- Added static or pulsing animation, cycling RGB colors and RGB speed.
+- Added a native RGB editor for custom start/end colors, with channel values from 0–255 and coarse/fine adjustment.
+- Array preferences and custom RGB values save automatically.
+- Cached array labels and reusable rendering resources reduce repeated sorting, text measurement and texture work.
+- FPS and timing text refresh at controlled intervals instead of being reformatted on every GUI event.
+- Added Array and Menu CPU timing side by side in a separate, high-contrast bubble below the list, including Array 2.
+- FPS and performance readouts start off. Menu timing covers the main menu callbacks and the registered work they run; it does not measure GPU time or every separate component.
+
+## Navigation and saved preferences
+
+- Added Recently Used for the last 20 mods, saved between sessions.
+- Successful user actions update the recent list; restoring saved settings does not fill it with startup actions.
+- Added dedicated Array List, Flow and Jarvis settings groups.
+- Extended preference saving for the new array, Jarvis and controller options.
+- Newer saved HTC Wand preferences take priority over an older saved menu state.
+
+## HTC Vive wands, Ghost and Invis
+
+- Added HTC Wand Mode under Settings → Input. It saves automatically and starts off on new installations.
+- Wand mode accepts either primary/secondary face input reported by a Vive wand when opening the menu on the selected hand.
+- With wand mode on, Ghost Monke and Invis Monke use the same right-hand face button. Enabling either mod disables the other.
+- With wand mode off, Ghost uses A and Invis uses B. Both menu toggles can remain enabled.
+- Ghost and Invis keep independent activation states. Invis takes priority while hidden; turning it off returns to the frozen Ghost position if Ghost is active.
+- Disabling one visibility mod keeps the other available. Disabling both restores the avatar.
+- Tracking loss and conflicting pose tools clean up both visibility modes together.
+- Face inputs must be released before a newly enabled binding or changed mode can activate, preventing held buttons from causing an immediate toggle.
+
+## Controller and PC inputs
+
+- Rig Tweaks and Rig Tweaks V2 now reset with B or R. Stick/arrow rotation remains available.
+- Sound Bindings now defaults to right-stick click or F9. Other controller inputs and the optional PC-only setting remain selectable.
+- Sound shortcuts do not activate over the menu, text input or GUI windows, and held buttons do not repeatedly toggle playback.
+- C4 supports right grip or G for placement, and A or Space for detonation.
+- Portal selection accepts A alongside the existing desktop Q input.
+- Walksim uses the left stick or WASD, with A or Space to jump. Missing controller input no longer causes its reads to throw.
+- Added controller-first combined labels such as RT / LMB and B / R.
+- Shared controller reads safely handle a missing input poller.
+- Shared PC alternatives respect menu/text/window input capture.
+- Holdable controller input in VR is no longer blocked by the parked desktop cursor.
+- Intentionally desktop controls such as WASD Fly remain available.
+
+## Projectiles and emitters
+
+- Projectile labels show controller and mouse alternatives together.
+- Snowball and water-balloon shortcuts display the selected controller input alongside LMB.
+- A desktop cursor parked over a GUI no longer blocks the projectile gun in VR.
+- Projectile mouse input respects application focus and GUI capture, and throwable input is blocked while using menu text fields.
+- Existing native projectile release behavior and availability requirements remain in place.
+
+## Soundboard
+
+- Switching to another track while paused keeps the new track paused.
+- Pause is preserved for Next, Previous, direct track selection and repeated skips while a track is loading.
+- A track loaded while paused does not briefly start audio or microphone playback.
+- Resume starts a newly loaded paused track normally.
+- Stop and failed loads clear pending playback state; switching tracks during normal playback still plays normally.
+
+## Languages
+
+- Added Polski to Menu Language and Polish to Keyboard Language.
+- Added translations for all 988 keys covered by the existing language dictionaries, plus newer Jarvis, array and controller controls.
+- Added the Polish characters Ą Ć Ę Ł Ń Ó Ś Ź Ż to the on-screen keyboard.
+- Existing language ordering is preserved, along with saved language choices, English fallback and version placeholders.
+
+## Other changes
+
+- Renamed Mosa Speed Boost to Ultra Speed Boost. This is an existing mod renamed, not an additional movement mod.
+- Plugin, assembly, file and informational versions now consistently report 0.0.3.
+- Position exports, diagnostics and companion version information use the new internal version.
+- Release builds map compiler source paths to a neutral project path.
+
+## Menu totals
+
+- Previous supplied DLL: **696 registered entries**, including **193 Settings entries**.
+- Current build: **737 registered entries**, including **230 Settings entries**.
+- Entries outside Settings: **503 → 507**.
+- **41 net new entries**: four Main controls and 37 settings/tools. The speed-boost rename does not increase the count.
+- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 737 distinct gameplay mods.
+
+Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.

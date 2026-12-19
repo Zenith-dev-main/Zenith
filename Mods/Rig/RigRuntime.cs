@@ -70,8 +70,15 @@ internal sealed class RigRuntime : MonoBehaviour
         {
             foreach (var button in ButtonManager.Buttons)
                 if (button.Category == "Rig" && button.Type == Zenith.Stuff.ButtonType.Toggle &&
-                    button.Name != name && button.Name != "Max Quest Score") ButtonManager.SetEnabled(button, false);
+                    button.Name != name && button.Name != "Max Quest Score" &&
+                    !(IsGhost(name) && IsGhost(button.Name) && !Mods.Settings.ControllerSettings.WandMode)) ButtonManager.SetEnabled(button, false);
             foreach (string other in ExternalPoses) ButtonManager.SetEnabled(other, false);
+            if (IsGhost(name) && manager.active is GhostMonke ghost)
+            {
+                manager.owner = name;
+                ghost.Refresh();
+                return;
+            }
             if (IsGun(name)) PortTools.ClaimPointer(name);
             manager.Stop();
             manager.owner = name;
@@ -89,7 +96,42 @@ internal sealed class RigRuntime : MonoBehaviour
 
     internal static void Disable(string name)
     {
+        if (instance?.active is GhostMonke ghost && IsGhost(name))
+        {
+            string other = name == "Ghost Monke" ? "Invis Monke" : "Ghost Monke";
+            if (ButtonManager.GetButton(other)?.Enabled == true)
+            {
+                instance.owner = other;
+                ghost.Refresh();
+                return;
+            }
+        }
         if (instance != null && instance.owner == name) instance.Stop();
+    }
+
+    private static bool IsGhost(string name) => name is "Ghost Monke" or "Invis Monke";
+
+    internal static void RefreshWandMode()
+    {
+        if (!Mods.Settings.ControllerSettings.WandMode || instance?.active is not GhostMonke) return;
+        if (ButtonManager.GetButton("Ghost Monke")?.Enabled == true && ButtonManager.GetButton("Invis Monke")?.Enabled == true)
+            ButtonManager.SetEnabled(instance.owner == "Invis Monke" ? "Ghost Monke" : "Invis Monke", false);
+    }
+
+    private void DisableCurrent()
+    {
+        bool wasChanging = changing;
+        changing = true;
+        try
+        {
+            if (IsGhost(owner))
+            {
+                ButtonManager.SetEnabled("Ghost Monke", false);
+                ButtonManager.SetEnabled("Invis Monke", false);
+            }
+            else ButtonManager.SetEnabled(owner, false);
+        }
+        finally { changing = wasChanging; }
     }
 
     private void Awake()
@@ -107,7 +149,7 @@ internal sealed class RigRuntime : MonoBehaviour
     {
         if (changing || active == null) return;
         foreach (string name in ExternalPoses)
-            if (ButtonManager.GetButton(name)?.Enabled == true) { ButtonManager.SetEnabled(owner, false); return; }
+            if (ButtonManager.GetButton(name)?.Enabled == true) { DisableCurrent(); return; }
         if (!IsGun(owner)) return;
         foreach (string name in PortTools.PointerButtons)
             if (name != owner && ButtonManager.GetButton(name)?.Enabled == true) { ButtonManager.SetEnabled(owner, false); return; }
@@ -133,7 +175,7 @@ internal sealed class RigRuntime : MonoBehaviour
             bool ready = Ready;
             if (snapshot != null && (!ready || snapshot.Rig != VRRig.LocalRig))
             {
-                ButtonManager.SetEnabled(owner, false);
+                DisableCurrent();
                 return;
             }
             if (!ready) return;
@@ -148,7 +190,7 @@ internal sealed class RigRuntime : MonoBehaviour
         catch (Exception ex)
         {
             Debug.LogException(ex);
-            ButtonManager.SetEnabled(owner, false);
+            DisableCurrent();
         }
     }
 

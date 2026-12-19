@@ -23,6 +23,8 @@ internal static class PortBindings
         });
         Set("Portal Gun", gun + " (A / Q)");
         Set("C4", "(RG / G) (A / Space)");
+        Set("Ghost Monke", Mods.Settings.ControllerSettings.WandMode ? "(Right Face)" : "(A)");
+        Set("Invis Monke", Mods.Settings.ControllerSettings.WandMode ? "(Right Face)" : "(B)");
         Set("PC Walking", "(WASD)(Space)(Shift)(Ctrl)(RMB)");
     }
     private static void Set(string name, string controls)

@@ -14,19 +14,6 @@
 // You should have received a copy of the GNU General Public License
 // along with Zenith. If not, see <https://www.gnu.org/licenses/>.
 
-using UnityEngine;
-
 namespace Zenith.Mods.Rig;
 
-internal sealed class InvisMonke : RigBehaviour
-{
-    protected override void Update()
-    {
-        if (!RigInput.Instance.RightSecondary.WasPressed)
-            return;
-
-        RigRuntime.ToggleRig(!RigRuntime.IsRigEnabled, new Vector3(999f, 999f, 999f));
-    }
-
-    protected override void OnDisable() => RigRuntime.ToggleRig(true);
-}
+internal sealed class InvisMonke : GhostMonke { }

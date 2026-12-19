@@ -48,13 +48,13 @@ public static class ImportedRigButtons
     [MenuDisable("Ghost Animations")]
     public static void DisableGhostAnimations() => RigRuntime.Disable("Ghost Animations");
 
-    [MenuButton("Ghost Monke", ButtonType.Toggle, Category = "Rig", Order = 3, runOption = RunOption.Once, Description = "Press A to freeze or release your avatar")]
+    [MenuButton("Ghost Monke", ButtonType.Toggle, Category = "Rig", Order = 3, runOption = RunOption.Once, Controls = "(A)", Description = "Press A to freeze or release your avatar. HTC Wand Mode uses the right face button.")]
     public static void EnableGhostMonke() => RigRuntime.Enable<GhostMonke>("Ghost Monke");
 
     [MenuDisable("Ghost Monke")]
     public static void DisableGhostMonke() => RigRuntime.Disable("Ghost Monke");
 
-    [MenuButton("Invis Monke", ButtonType.Toggle, Category = "Rig", Order = 5, runOption = RunOption.Once, Description = "Press B to move your avatar out of view or restore it")]
+    [MenuButton("Invis Monke", ButtonType.Toggle, Category = "Rig", Order = 5, runOption = RunOption.Once, Controls = "(B)", Description = "Press B to hide or restore your avatar. HTC Wand Mode uses the right face button.")]
     public static void EnableInvisMonke() => RigRuntime.Enable<InvisMonke>("Invis Monke");
 
     [MenuDisable("Invis Monke")]

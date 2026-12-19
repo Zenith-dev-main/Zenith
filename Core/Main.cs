@@ -148,6 +148,7 @@ public partial class Main : MonoBehaviour
         PortTools.Release();
         GUIManager.Shutdown();
         ShutdownDesktopInput();
+        WandButtons.Remove("Zenith");
         FileManager.ResetMenuState();
         MenuFeedback.Shutdown();
         SoundboardManager.Shutdown();

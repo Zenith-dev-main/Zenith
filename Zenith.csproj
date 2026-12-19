@@ -4,8 +4,8 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.0.1</Version>
-    <InformationalVersion>$(Version)-preview.1</InformationalVersion>
+    <Version>0.0.3</Version>
+    <InformationalVersion>$(Version)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyName>Zenith</AssemblyName>
     <RootNamespace>Zenith</RootNamespace>

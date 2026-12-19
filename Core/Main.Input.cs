@@ -18,7 +18,7 @@ public partial class Main
     private const int DesktopPriority = 25;
     private static readonly DesktopCursor WindowCursor = new();
     private static Camera? PCamera;
-    private static bool OpenHeld;
+    private static readonly FaceButtonGate MenuFace = new();
     private static GameObject? FingerPointer;
     private static Material? PointerMaterial;
     private static bool Touching;
@@ -39,8 +39,12 @@ public partial class Main
             FaceButton.Y => InputLib.LeftControllerYButton,
             _ => false
         };
-        bool vr = face && !OpenHeld;
-        OpenHeld = face;
+        if (ControllerSettings.WandMode)
+        {
+            if (OpenButton is FaceButton.A or FaceButton.B) face = InputLib.RightControllerAButton || InputLib.RightControllerBButton;
+            else if (OpenButton is FaceButton.X or FaceButton.Y) face = InputLib.LeftControllerXButton || InputLib.LeftControllerYButton;
+        }
+        bool vr = MenuFace.Tick(face, ControllerInputPoller.instance != null, (int)OpenButton + (ControllerSettings.WandMode ? 100 : 0));
         bool pc = !TextInputActive && Application.isFocused && keyboard != null && keyboard[OpenKey].wasPressedThisFrame;
         if (!pc && !vr) return;
         bool close = IsMenuOpen && OnPC == pc;

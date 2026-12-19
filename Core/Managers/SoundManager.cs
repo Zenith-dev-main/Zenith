@@ -20,6 +20,7 @@ public static class SoundManager
     private static bool OriginalLoop;
     private static bool OriginalRecording;
     private static bool Paused;
+    private static bool PausedBeforeStart;
     private static bool WasPlaying;
     private static bool ManualStop;
 
@@ -77,7 +78,9 @@ public static class SoundManager
         if (MicRecorder != null) MicRecorder.LoopAudioClip = repeat;
     }
 
-    public static void Play(AudioClip clip)
+    public static void Play(AudioClip clip) => Play(clip, false);
+
+    public static void Play(AudioClip clip, bool paused)
     {
         if (clip == null) return;
         Init();
@@ -87,9 +90,10 @@ public static class SoundManager
         Source.Stop();
         Source.clip = clip;
         Source.loop = Repeat;
-        Source.Play();
+        if (!paused) Source.Play();
 
-        Paused = false;
+        Paused = paused;
+        PausedBeforeStart = paused;
         WasPlaying = true;
         ManualStop = false;
 
@@ -108,7 +112,9 @@ public static class SoundManager
     {
         if (Source == null || !Paused) return;
         if (Source.clip == null) return;
-        Source.UnPause();
+        if (PausedBeforeStart) Source.Play();
+        else Source.UnPause();
+        PausedBeforeStart = false;
         Paused = false;
         WasPlaying = true;
         RestartMicIfPlaying();
@@ -124,6 +130,7 @@ public static class SoundManager
     public static void Stop()
     {
         ManualStop = true;
+        PausedBeforeStart = false;
         Paused = false;
         WasPlaying = false;
         StopMic();

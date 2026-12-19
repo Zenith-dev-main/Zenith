@@ -1096,5 +1096,6 @@
   "Say the wake word, wait for the tone, then speak.": "Powiedz hasło wywołania, poczekaj na sygnał i zacznij mówić.",
   "Enable Jarvis to use voice commands or ChudGPT. Your microphone stays off until you enable it.": "Włącz Jarvisa, aby korzystać z poleceń głosowych lub ChudGPT. Mikrofon pozostaje wyłączony do czasu włączenia.",
   "ChudGPT sends your request to the selected model.": "ChudGPT wysyła prośbę do wybranego modelu.",
-  "Voice Assistant handles menu commands locally.": "Asystent głosowy obsługuje polecenia menu lokalnie."
+  "Voice Assistant handles menu commands locally.": "Asystent głosowy obsługuje polecenia menu lokalnie.",
+  "HTC Wand Mode": "Tryb kontrolerów HTC Wand"
 }
