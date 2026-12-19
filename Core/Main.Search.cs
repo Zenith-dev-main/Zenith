@@ -3,6 +3,7 @@ using UnityEngine.InputSystem;
 using Zenith.Core.Managers;
 using Zenith.Mods.Settings;
 using static Zenith.Core.MenuWidgets;
+using static Zenith.Core.Main;
 
 namespace Zenith.Core;
 
@@ -20,20 +21,26 @@ public partial class Main
 
     private void SearchTextInput(char value)
     {
-        if (!IsMenuOpen || !SearchManager.Typing || !Application.isFocused || char.IsControl(value) || char.IsSurrogate(value)) return;
-        SearchManager.Key(value.ToString());
+        if (!IsMenuOpen || !TextInputActive || !Application.isFocused || char.IsControl(value) || char.IsSurrogate(value)) return;
+        InputKey(value.ToString());
     }
 
     private void UpdateSearchInput(Keyboard? keyboard)
     {
         BindSearchKeyboard(keyboard);
-        if (!SearchManager.Typing || keyboard == null || !Application.isFocused) return;
-        if (keyboard.escapeKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame) SearchManager.Blur();
-        else if (keyboard.backspaceKey.wasPressedThisFrame) SearchManager.Key("Del");
+        if (!TextInputActive || keyboard == null || !Application.isFocused) return;
+        if (keyboard.escapeKey.wasPressedThisFrame) BlurTextInput();
+        else if (keyboard.enterKey.wasPressedThisFrame)
+        {
+            if (JarvisTyping) SendJarvisInput();
+            else SearchManager.Blur();
+        }
+        else if (keyboard.backspaceKey.wasPressedThisFrame) InputKey("Del");
     }
 
     internal static void ToggleSearch()
     {
+        CloseJarvisControls();
         PositionOpen = false;
         SoundboardControlOpen = false;
         SearchManager.Toggle();
@@ -79,8 +86,8 @@ internal sealed partial class MenuView
         {
             Place(keyboardTitle.rectTransform, new Rect(left, top, width, 50 * size));
             Place(keyboardQuery.rectTransform, new Rect(left, top + 52 * size, width, 40 * size));
-            SetLabel(keyboardTitle, TranslationManager.T("Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
-            SetLabel(keyboardQuery, SearchManager.Query.Length == 0 ? TranslationManager.T("Search") + "..." : SearchManager.Query,
+            SetLabel(keyboardTitle, TranslationManager.T(JarvisTyping ? "Jarvis" : "Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
+            SetLabel(keyboardQuery, InputText.Length == 0 ? TranslationManager.T(JarvisTyping ? "Type a request" : "Search") + "..." : InputText,
                 Mathf.RoundToInt(28 * size), false, Main.MutedTextColor);
             top += header;
         }
@@ -99,5 +106,5 @@ internal sealed partial class MenuView
         Key("Done", new Rect(left + unit * 7.75f, bottom, unit * 2.25f - gap, step - gap));
     }
 
-    private void Key(string key, Rect bounds) => Button(bounds, key, () => SearchManager.Key(key), MenuButtonCollider.Style.Key);
+    private void Key(string key, Rect bounds) => Button(bounds, key, () => InputKey(key), MenuButtonCollider.Style.Key);
 }

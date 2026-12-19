@@ -22,7 +22,10 @@ internal static class MenuPreferences
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
         "Click Vibrations", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
         "Modded Tag Guard", "Tag Method", "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
-        "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers"
+        "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers",
+        "Jarvis Provider", "ChudGPT Model", "Jarvis Activation", "Jarvis Input", "Jarvis Wake Word", "Jarvis Voice", "Jarvis Volume",
+        "Jarvis Spoken Replies", "Jarvis Notifications", "Jarvis Menu Controls", "Jarvis Dictate Notifications",
+        "Jarvis Listening Time", "Jarvis Silence Time", "Jarvis Recognition", "Jarvis Speech Input"
     };
 
     private static string? LastSaved;

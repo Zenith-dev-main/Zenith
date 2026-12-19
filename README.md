@@ -3,6 +3,12 @@ A Gorilla Tag PCVR Menu.
 
 Press **Z** to open or close the menu on PC. You can change the key under `Input > Desktop` in the BepInEx config.
 
+Open **Main > Jarvis Controls** for the built-in Jarvis page. Its Chat, Input, Voice and Info tabs replace the floating Jarvis window. Enable Jarvis there, then use **Listen**, **F8**, or say the selected wake word and wait for the tone. Click **Type a request** to use your keyboard or Zenith's on-screen keyboard. **Enter** sends a typed request.
+
+**Voice Assistant** handles registered menu commands locally, including music controls and settings. **ChudGPT Jarvis** sends conversation requests to the selected ChudGPT model and requires its service to be available. Windows Default speech uses your installed Windows voice. Other voice choices use the existing online speech service with Windows speech as a fallback. Choose **Headset Mic** under Input for local recognition that accepts lower-confidence command phrases. Microphone access and Windows speech setup are required for voice input.
+
+Jarvis starts disabled. Its preferences save with Zenith's settings, and your draft stays available while you navigate. **Stop** cancels the current response. **Home** returns to the menu without disabling Jarvis.
+
 The **Safety** category offers optional room restrictions. **Private Modded Rooms Only**, **Offline Practice Only**, **Safe State Restore**, **Stop Gameplay On Room Change**, and **Disable Mods On Leave** default OFF. Enable **Private Modded Rooms Only** to restrict gameplay tools to offline practice or private rooms whose game mode contains `MODDED`. Enable **Offline Practice Only** for stricter restrictions. Private rooms do not guarantee that a mod is permitted or safe from a ban.
 
 **Safe State Restore** keeps saved gameplay toggles off on startup. **Stop Gameplay On Room Change** stops gameplay tools, tag movement, macros and soundboard playback during room transitions. **Block Mass Reports** disables Report All by default.

@@ -77,9 +77,9 @@ internal sealed partial class MenuView
         bool home = CategoryManager.IsHome;
         bool player = SoundboardControlOpen;
         bool warning = CategoryManager.ConfirmingDetected;
-        bool pages = !warning && !player && CategoryManager.TotalPages > 1;
+        bool pages = !warning && !player && (JarvisControlsOpen || CategoryManager.TotalPages > 1);
         bool search = SearchManager.Active;
-        KeyboardVisible = showKeyboard && SearchManager.Typing;
+        KeyboardVisible = showKeyboard && TextInputActive;
         Color edge = MenuOutlineColor;
         panel.Style(52, Color.Lerp(MenuColor, ButtonColor, 0.13f), MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
         keyboard.enabled = KeyboardVisible;
@@ -93,10 +93,10 @@ internal sealed partial class MenuView
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
         Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
         Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
-        Button(MenuLayout.Previous, "", PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
-        Button(MenuLayout.Next, "", PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
+        Button(MenuLayout.Previous, "", JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
+        Button(MenuLayout.Next, "", JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
-        if (!warning && !PositionOpen && !player && (settingsGroup || home && CategoryManager.PageNumber == 0))
+        if (!warning && !PositionOpen && !player && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0))
         {
             Button(MenuLayout.Settings, settingsGroup ? "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
             Button(MenuLayout.SmallHome, "Home", GoHome, Style.Home, "Home");
@@ -106,9 +106,11 @@ internal sealed partial class MenuView
         if (warning) DetectedWarning();
         else if (PositionOpen) PositionControls();
         else if (player) PlayerControls();
+        else if (JarvisControlsOpen) JarvisControls();
         else if (home || CategoryManager.IsSettingsRoot) Categories();
         else Entries();
         SetPlayerVisible(player);
+        SetJarvisVisible(JarvisControlsOpen);
         if (KeyboardVisible) KeyboardKeys();
         for (int i = used; i < buttons.Count; i++)
             if (buttons[i].gameObject.activeSelf) buttons[i].gameObject.SetActive(false);
@@ -116,7 +118,7 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : PositionOpen ? "Adjust Position" : player ? "SB Control" : JarvisControlsOpen ? "Jarvis / " + JarvisTabs[jarvisTab] : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
         if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
@@ -141,6 +143,11 @@ internal sealed partial class MenuView
 
     internal void Status(int fps)
     {
+        if (JarvisControlsOpen)
+        {
+            SetLabel(info, "Jarvis: " + JarvisManager.State, 29, false, MutedTextColor);
+            return;
+        }
         if (PositionOpen)
         {
             string hand = T(MenuSettings.RightPalm ? "Right hand" : "Left hand");

@@ -34,6 +34,7 @@ public partial class Main : MonoBehaviour
     {
         Instance = this;
         FileManager.Initialize(this);
+        JarvisManager.Initialize(gameObject);
         ButtonManager.Initialize();
         TranslationManager.Changed += RefreshLanguage;
         MenuThemes.Initialize();
@@ -75,7 +76,7 @@ public partial class Main : MonoBehaviour
         SoundboardManager.Tick();
         CanvasNotifyLib.CanvasUpdate();
         Keyboard? keyboard = Keyboard.current;
-        if (!SearchManager.Typing && Application.isFocused) GUIManager.Tick();
+        if (!TextInputActive && Application.isFocused) GUIManager.Tick();
         CheckOpen(keyboard);
         if (!IsMenuOpen) return;
         if (MenuMain == null || View == null || !MenuMain.activeInHierarchy) { RemoveMenu(); return; }
@@ -86,6 +87,7 @@ public partial class Main : MonoBehaviour
         if (NeedsRefresh) RefreshPage();
         View.UpdatePresses(Time.unscaledTime);
         View.UpdatePlayer();
+        View.UpdateJarvis();
         Frames++;
         float elapsed = Time.unscaledTime - LastFpsTime;
         if (elapsed < 0.25f) return;
@@ -116,6 +118,7 @@ public partial class Main : MonoBehaviour
         TranslationManager.Changed -= RefreshLanguage;
         RemoveMenu();
         ButtonManager.Shutdown();
+        JarvisManager.Shutdown();
         PortTools.Release();
         GUIManager.Shutdown();
         ShutdownDesktopInput();
@@ -194,6 +197,7 @@ public partial class Main : MonoBehaviour
     {
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = false;
+        CloseJarvisControls();
         ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, (int)MenuSettings.Alignment.Position);
         PositionOpen = true;
         MenuFeedback.OpenUI();
@@ -209,6 +213,7 @@ public partial class Main : MonoBehaviour
 
     public static void OpenSoundboardControl()
     {
+        CloseJarvisControls();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         PositionOpen = false;
         if (!SoundboardControlOpen) MenuFeedback.OpenUI();
@@ -225,6 +230,7 @@ public partial class Main : MonoBehaviour
 
     internal static void GoHome()
     {
+        CloseJarvisControls();
         if (!CategoryManager.IsHome || SoundboardControlOpen || PositionOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
         PositionOpen = false;
         SoundboardControlOpen = false;
@@ -233,6 +239,7 @@ public partial class Main : MonoBehaviour
 
     internal static void BackToSettings()
     {
+        CloseJarvisControls();
         PositionOpen = false;
         SoundboardControlOpen = false;
         MenuFeedback.Back();
@@ -251,6 +258,7 @@ public partial class Main : MonoBehaviour
     public static void RemoveMenu()
     {
         if (IsMenuOpen) MenuPreferences.Save();
+        CloseJarvisControls();
         IsMenuOpen = false;
         Instance?.BindSearchKeyboard(null);
         if (OnPC) RestoreCursor();

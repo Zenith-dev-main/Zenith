@@ -55,6 +55,7 @@ internal static class SettingsGroups
         {
             "GraphicsModes" or "ShaderSelector" => "Rig & Visuals",
             "MenuThemes" or "CustomThemeSettings" => "Themes & Fonts",
+            "JarvisSettings" => "Jarvis",
             "KeyboardSettings" => "Keyboard",
             "MenuFeedback" => "Sounds & Haptics",
             "MenuSettings" when button.Name is "Menu Hand" or "Menu Alignment" or "Save Palm Pos" or "Menu Size" or "Adjust Position" or "PC View" => "Menu Controls",

@@ -41,7 +41,7 @@ public partial class Main
         };
         bool vr = face && !OpenHeld;
         OpenHeld = face;
-        bool pc = !SearchManager.Typing && Application.isFocused && keyboard != null && keyboard[OpenKey].wasPressedThisFrame;
+        bool pc = !TextInputActive && Application.isFocused && keyboard != null && keyboard[OpenKey].wasPressedThisFrame;
         if (!pc && !vr) return;
         bool close = IsMenuOpen && OnPC == pc;
         if (IsMenuOpen) RemoveMenu();
@@ -148,7 +148,7 @@ public partial class Main
         if (mouse.leftButton.wasPressedThisFrame)
         {
             if (button != null) button.Press();
-            else if (SearchManager.Typing && (!View.KeyboardVisible || !MenuLayout.Keyboard.Contains(point))) SearchManager.Blur();
+            else if (TextInputActive && (!View.KeyboardVisible || !MenuLayout.Keyboard.Contains(point))) BlurTextInput();
         }
         else if (MenuLayout.Panel.Contains(point) && !SoundboardControlOpen && (PositionOpen || CategoryManager.TotalPages > 1))
         {
