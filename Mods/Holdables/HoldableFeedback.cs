@@ -15,7 +15,9 @@ internal static class HoldableFeedback
     {
         get
         {
-            if (Zenith.Core.Main.IsMenuOpen || SearchManager.Typing || !Application.isFocused) return false;
+            if (Zenith.Core.Main.IsMenuOpen || Zenith.Core.Main.TextInputActive) return false;
+            if (XRSettings.isDeviceActive) return true;
+            if (!Application.isFocused || GUIManager.HasVisibleWindows) return false;
             var mouse = Mouse.current;
             if (mouse == null) return true;
             Vector2 point = mouse.position.ReadValue();

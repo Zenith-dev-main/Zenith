@@ -54,12 +54,12 @@ public static class SoundboardButtons
     public static void Reload() => SoundboardManager.Reload();
 
     private static bool Held, Ready;
-    private static string Input = "None";
+    private static string Input = "RJ";
 
-    [MenuButton("Sound Bindings", ButtonType.Toggle, Category = "Soundboard", Order = 12, Controls = "(F9)", Description = "Play or stop the selected track with a shortcut")]
+    [MenuButton("Sound Bindings", ButtonType.Toggle, Category = "Soundboard", Order = 12, Controls = "(RJ / F9)", Description = "Play or stop the selected track with a shortcut")]
     public static void Bindings()
     {
-        if (SearchManager.Typing || !Application.isFocused) { Ready = false; return; }
+        if (Core.Main.TextInputActive || Core.Main.IsMenuOpen || GUIManager.HasVisibleWindows || !Application.isFocused) { Ready = false; return; }
         bool held = ControllerInputPoller.instance != null && ControllerHeld();
         if ((Ready && held && !Held) || Keyboard.current?.f9Key.wasPressedThisFrame == true)
             SoundboardManager.TogglePlay();
@@ -67,15 +67,16 @@ public static class SoundboardButtons
         Held = held;
     }
     [MenuDisable("Sound Bindings")]
-    public static void ResetBinding() => Ready = false;
+    public static void ResetBinding() { Ready = false; Held = false; }
 
-    [MenuButton("Soundboard Bind Input", ButtonType.Option, Category = "Soundboard", Order = 13, Options = new[] { "None", "RT", "LT", "RG", "LG", "A", "B", "X", "Y", "RJ", "LJ" }, Notify = false)]
+    [MenuButton("Soundboard Bind Input", ButtonType.Option, Category = "Soundboard", Order = 13, Options = new[] { "RJ", "RT", "LT", "RG", "LG", "A", "B", "X", "Y", "LJ", "None" }, Notify = false)]
     public static void SetBinding()
     {
         Ready = false;
-        Input = ButtonManager.GetButton("Soundboard Bind Input")?.Option ?? "None";
+        Held = false;
+        Input = ButtonManager.GetButton("Soundboard Bind Input")?.Option ?? "RJ";
         var button = ButtonManager.GetButton("Sound Bindings");
-        if (button != null) button.Attribute.Controls = Input == "None" ? "(F9)" : $"(F9)({Input})";
+        if (button != null) button.Attribute.Controls = Input == "None" ? "(F9)" : $"({Input} / F9)";
     }
 
     private static bool ControllerHeld() => Input switch

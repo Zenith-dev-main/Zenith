@@ -23,8 +23,8 @@ public static class C4Mod
         if (!CreativeTools.Ready) { Clear(); return; }
         if (PortBindings.DesktopBlocked) { detonateInput = false; return; }
         bool desktop = !XRSettings.isDeviceActive;
-        bool place = desktop ? Keyboard.current?.gKey.isPressed == true : InputLib.RightGrab;
-        bool detonate = desktop ? Keyboard.current?.spaceKey.isPressed == true : InputLib.RightControllerAButton;
+        bool place = InputLib.RightGrab || ModInput.DesktopAllowed && Keyboard.current?.gKey.isPressed == true;
+        bool detonate = InputLib.RightControllerAButton || ModInput.DesktopAllowed && Keyboard.current?.spaceKey.isPressed == true;
         bool pressed = CreativeTools.Pressed(detonate, ref detonateInput);
         if (place)
         {

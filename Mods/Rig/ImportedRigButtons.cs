@@ -72,13 +72,13 @@ public static class ImportedRigButtons
     [MenuDisable("PC Rig")]
     public static void DisablePCRig() => RigRuntime.Disable("PC Rig");
 
-    [MenuButton("Rig Tweaks", ButtonType.Toggle, Category = "Rig", Order = 10, runOption = RunOption.Once, Description = "Arrows or sticks rotate the avatar; R resets; remaps head and hands")]
+    [MenuButton("Rig Tweaks", ButtonType.Toggle, Category = "Rig", Order = 10, runOption = RunOption.Once, Controls = "(LS / Arrows) (RS) (B / R)", Description = "Sticks or arrow keys rotate the avatar; B or R resets; remaps head and hands")]
     public static void EnableRigTweaks() => RigRuntime.Enable<RigTweaks>("Rig Tweaks");
 
     [MenuDisable("Rig Tweaks")]
     public static void DisableRigTweaks() => RigRuntime.Disable("Rig Tweaks");
 
-    [MenuButton("Rig Tweaks V2", ButtonType.Toggle, Category = "Rig", Order = 11, runOption = RunOption.Once, Description = "Arrows or sticks rotate the avatar; R resets; preserves existing mapping")]
+    [MenuButton("Rig Tweaks V2", ButtonType.Toggle, Category = "Rig", Order = 11, runOption = RunOption.Once, Controls = "(LS / Arrows) (RS) (B / R)", Description = "Sticks or arrow keys rotate the avatar; B or R resets; preserves existing mapping")]
     public static void EnableRigTweaksV2() => RigRuntime.Enable<RigTweaksV2>("Rig Tweaks V2");
 
     [MenuDisable("Rig Tweaks V2")]

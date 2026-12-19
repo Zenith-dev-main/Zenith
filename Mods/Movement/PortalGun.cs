@@ -52,7 +52,7 @@ public static class PortalGun
         PortTools.Register(Clear);
         if (!PortBindings.DesktopBlocked)
         {
-            bool change = XRSettings.isDeviceActive ? InputLib.RightControllerAButton : Switching;
+            bool change = InputLib.RightControllerAButton || Switching;
             if (CreativeTools.Pressed(change, ref switchInput)) selectedPortal ^= 1;
             bool shooting = GunLib.SelectPressed;
             bool pressed = CreativeTools.Pressed(shooting, ref selectedInput);

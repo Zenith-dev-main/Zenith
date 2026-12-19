@@ -5,15 +5,15 @@ namespace Zenith.Libraries;
 
 internal class InputLib
 {
-    public static bool RightGrab => ControllerInputPoller.instance.rightControllerGripFloat > 0.5f;
-    public static bool LeftGrab => ControllerInputPoller.instance.leftControllerGripFloat > 0.5f;
-    public static bool RightTrigger => ControllerInputPoller.instance.rightControllerTriggerButton;
-    public static bool LeftTrigger => ControllerInputPoller.instance.leftControllerTriggerButton;
+    public static bool RightGrab => ControllerInputPoller.instance != null && ControllerInputPoller.instance.rightControllerGripFloat > 0.5f;
+    public static bool LeftGrab => ControllerInputPoller.instance != null && ControllerInputPoller.instance.leftControllerGripFloat > 0.5f;
+    public static bool RightTrigger => ControllerInputPoller.instance != null && ControllerInputPoller.instance.rightControllerTriggerButton;
+    public static bool LeftTrigger => ControllerInputPoller.instance != null && ControllerInputPoller.instance.leftControllerTriggerButton;
 
-    public static bool RightControllerAButton => ControllerInputPoller.instance.rightControllerPrimaryButton;
-    public static bool RightControllerBButton => ControllerInputPoller.instance.rightControllerSecondaryButton;
-    public static bool LeftControllerYButton => ControllerInputPoller.instance.leftControllerSecondaryButton;
-    public static bool LeftControllerXButton => ControllerInputPoller.instance.leftControllerPrimaryButton;
+    public static bool RightControllerAButton => ControllerInputPoller.instance != null && ControllerInputPoller.instance.rightControllerPrimaryButton;
+    public static bool RightControllerBButton => ControllerInputPoller.instance != null && ControllerInputPoller.instance.rightControllerSecondaryButton;
+    public static bool LeftControllerYButton => ControllerInputPoller.instance != null && ControllerInputPoller.instance.leftControllerSecondaryButton;
+    public static bool LeftControllerXButton => ControllerInputPoller.instance != null && ControllerInputPoller.instance.leftControllerPrimaryButton;
 
     public static bool RightJoystickClick => StickPressed(false);
     public static bool LeftJoystickClick => StickPressed(true);

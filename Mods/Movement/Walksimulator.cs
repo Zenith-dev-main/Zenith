@@ -16,7 +16,7 @@ public static class Walksimulator
     private static float speed = 4.5f;
     private const float JumpForce = 5.5f;
 
-    [MenuButton("Walksim", ButtonType.Toggle, Category = "Movement", Controls = "(WASD/LS) (Space/A)", Order = 167, runOption = RunOption.FixedUpdate, Description = "Walk with WASD or the left joystick, jump with Space or A")]
+    [MenuButton("Walksim", ButtonType.Toggle, Category = "Movement", Controls = "(LS / WASD) (A / Space)", Order = 167, runOption = RunOption.FixedUpdate, Description = "Walk with the left joystick or WASD; jump with A or Space")]
     public static void Tick()
     {
         if (!CreativeTools.Ready || Zenith.Core.Main.IsMenuOpen) return;
@@ -44,11 +44,11 @@ public static class Walksimulator
 
     private static Vector2 ReadMoveInput()
     {
-        Vector2 stick = ControllerInputPoller.instance.leftControllerPrimary2DAxis;
+        Vector2 stick = InputLib.LeftJoyStickAxis;
 
         Vector2 keys = Vector2.zero;
         var kb = Keyboard.current;
-        if (kb != null && Application.isFocused)
+        if (kb != null && ModInput.DesktopAllowed)
         {
             if (kb.wKey.isPressed) keys.y += 1f;
             if (kb.sKey.isPressed) keys.y -= 1f;
@@ -61,8 +61,7 @@ public static class Walksimulator
     private static bool ReadJump()
     {
         var kb = Keyboard.current;
-        return ControllerInputPoller.instance.rightControllerPrimaryButton
-            || (kb != null && Application.isFocused && kb.spaceKey.isPressed);
+        return InputLib.RightControllerAButton || ModInput.DesktopAllowed && kb?.spaceKey.isPressed == true;
     }
 
     private static bool IsGrounded(GTPlayer player, float scale)

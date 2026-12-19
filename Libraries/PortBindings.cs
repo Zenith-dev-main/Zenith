@@ -12,9 +12,8 @@ internal static class PortBindings
     internal static bool DesktopBlocked => !XRSettings.isDeviceActive && (!Application.isFocused || Zenith.Core.Main.IsMenuOpen);
     internal static void Refresh()
     {
-        bool desktop = !XRSettings.isDeviceActive;
         bool left = ButtonManager.GetButton("Gun Hand")?.OptionIndex == 1;
-        string gun = desktop ? "(RMB)(LMB)" : left ? "(LG)(LT)" : "(RG)(RT)";
+        string gun = left ? "(LG / RMB) (LT / LMB)" : "(RG / RMB) (RT / LMB)";
         Set("Pose Sequencer", Core.Main.OpenButton switch
         {
             Core.Main.FaceButton.X => "(RT)(A)(B)",
@@ -22,8 +21,8 @@ internal static class PortBindings
             Core.Main.FaceButton.B => "(X)(A)(RT)",
             _ => "(X)(A)(B)"
         });
-        Set("Portal Gun", gun + (desktop ? "(Q)" : "(A)"));
-        Set("C4", desktop ? "(G)(Space)" : "(RG)(A)");
+        Set("Portal Gun", gun + " (A / Q)");
+        Set("C4", "(RG / G) (A / Space)");
         Set("PC Walking", "(WASD)(Space)(Shift)(Ctrl)(RMB)");
     }
     private static void Set(string name, string controls)

@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
 
+using UnityEngine;
+using Zenith.Core.Managers;
+
 namespace Zenith.Libraries;
 
 internal static class ModInput
 {
+    internal static bool DesktopAllowed => Application.isFocused && !Core.Main.IsMenuOpen && !Core.Main.TextInputActive && !GUIManager.HasVisibleWindows;
+
     internal static bool Held(int input)
     {
         if (ControllerInputPoller.instance == null) return false;

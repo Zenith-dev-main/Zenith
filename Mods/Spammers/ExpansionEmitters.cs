@@ -34,7 +34,7 @@ internal sealed class ExpansionEmitters : BetaFeature
     {
         float now = Time.unscaledTime;
         var mouse = UnityEngine.InputSystem.Mouse.current;
-        bool blocked = mouse != null && GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y));
+        bool blocked = !UnityEngine.XR.XRSettings.isDeviceActive && (!ModInput.DesktopAllowed || mouse != null && GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y)));
         if (Mode is "Projectile Gun" or "Impact Painter")
         {
             bool firing = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out var point);
@@ -54,7 +54,7 @@ internal sealed class ExpansionEmitters : BetaFeature
                 }
             }
         }
-        else if ((InputLib.RightTrigger || !blocked && mouse?.leftButton.isPressed == true) && now >= nextAction && !Zenith.Core.Main.IsMenuOpen)
+        else if ((InputLib.RightTrigger || ModInput.DesktopAllowed && !blocked && mouse?.leftButton.isPressed == true) && now >= nextAction && !Zenith.Core.Main.IsMenuOpen && !Zenith.Core.Main.TextInputActive)
         {
             nextAction = now + ExpansionSettings.EmitterInterval;
             Vector3 p = Mode == "Projectile Pattern Emitter" && ThrowableSpam.LeftHand ? CreativeTools.Left.position : CreativeTools.Right.position;

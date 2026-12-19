@@ -122,11 +122,11 @@ internal abstract class BetaFeature : MonoBehaviour
         if (hit) normal = GunLib.LastHit.normal;
         return edge;
     }
-    protected static bool A => InputLib.RightControllerAButton || Keyboard.current?.spaceKey.isPressed == true;
-    protected static bool B => InputLib.RightControllerBButton || Keyboard.current?.rKey.isPressed == true;
-    protected static bool X => InputLib.LeftControllerXButton || Keyboard.current?.fKey.isPressed == true;
-    protected static bool LG => InputLib.LeftGrab || Keyboard.current?.leftShiftKey.isPressed == true;
-    protected static bool RG => InputLib.RightGrab || Mouse.current?.rightButton.isPressed == true;
+    protected static bool A => InputLib.RightControllerAButton || ModInput.DesktopAllowed && Keyboard.current?.spaceKey.isPressed == true;
+    protected static bool B => InputLib.RightControllerBButton || ModInput.DesktopAllowed && Keyboard.current?.rKey.isPressed == true;
+    protected static bool X => InputLib.LeftControllerXButton || ModInput.DesktopAllowed && Keyboard.current?.fKey.isPressed == true;
+    protected static bool LG => InputLib.LeftGrab || ModInput.DesktopAllowed && Keyboard.current?.leftShiftKey.isPressed == true;
+    protected static bool RG => InputLib.RightGrab || ModInput.DesktopAllowed && Mouse.current?.rightButton.isPressed == true;
     protected static Vector3 Forward
     {
         get { Vector3 v = CreativeTools.Head.forward; v.y = 0f; return v.sqrMagnitude > 0.001f ? v.normalized : Vector3.forward; }

@@ -17,6 +17,7 @@
 using System;
 using HarmonyLib;
 using UnityEngine;
+using Zenith.Libraries;
 
 namespace Zenith.Mods.Rig;
 
@@ -24,6 +25,7 @@ internal sealed class RigTweaks : RigBehaviour
 {
     public static bool IsEnabled;
     public static Quaternion RigRotation = Quaternion.identity;
+    private bool ResetHeld;
 
     protected override void Update()
     {
@@ -50,13 +52,13 @@ internal sealed class RigTweaks : RigBehaviour
         if (RigKeys.Held(KeyCode.RightShift) || RigInput.Instance.RightJoystick.Axis.x < -0.5f)
             RigRotation *= Quaternion.Euler(0, 0, -speed * Time.deltaTime);
 
-        if (RigKeys.Pressed(KeyCode.R))
+        if (CreativeTools.Pressed(InputLib.RightControllerBButton, ref ResetHeld) || RigKeys.Pressed(KeyCode.R))
             RigRotation = Quaternion.identity;
     }
 
-    protected override void OnEnable() { RigRotation = Quaternion.identity; IsEnabled = true; }
+    protected override void OnEnable() { RigRotation = Quaternion.identity; ResetHeld = false; IsEnabled = true; }
 
-    protected override void OnDisable() => IsEnabled = false;
+    protected override void OnDisable() { IsEnabled = false; ResetHeld = false; }
 }
 
 [HarmonyPatch(typeof(VRRig), nameof(VRRig.PostTick))]

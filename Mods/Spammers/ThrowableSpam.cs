@@ -16,13 +16,13 @@ public static class ThrowableSpam
     private static bool inputUnavailable;
     internal static bool LeftHand;
     public static string Status => ProjectileCatalog.Status;
-    [MenuButton("Snowball Spam", ButtonType.Toggle, Category = "Spammers", Order = 0, Controls = "(RT)/(LMB)", Description = "Native snowball releases using the selected hand and input; requires a loaded throwable.")]
+    [MenuButton("Snowball Spam", ButtonType.Toggle, Category = "Spammers", Order = 0, Controls = "(RT / LMB)", Description = "Native snowball releases using the selected hand and input; requires a loaded throwable.")]
     public static void Snowballs() => Tick("Snowball");
     [MenuEnable("Snowball Spam")]
     public static void StartSnowballs() { ButtonManager.SetEnabled("Water Balloon Spam", false); Reset(); }
     [MenuDisable("Snowball Spam")]
     public static void StopSnowballs() => Reset();
-    [MenuButton("Water Balloon Spam", ButtonType.Toggle, Category = "Spammers", Order = 1, Controls = "(RT)/(LMB)", Description = "Native water-balloon releases using normal hand velocity.")]
+    [MenuButton("Water Balloon Spam", ButtonType.Toggle, Category = "Spammers", Order = 1, Controls = "(RT / LMB)", Description = "Native water-balloon releases using normal hand velocity.")]
     public static void Balloons() => Tick("Water Balloon");
     [MenuEnable("Water Balloon Spam")]
     public static void StartBalloons() { ButtonManager.SetEnabled("Snowball Spam", false); Reset(); }
@@ -37,7 +37,7 @@ public static class ThrowableSpam
     {
         input = ButtonManager.GetButton("Throwable Input")!.OptionIndex;
         inputUnavailable = false;
-        string controls = "(" + new[] { "RT", "LT", "RG", "LG", "A", "B", "X", "Y", "RJ", "LJ" }[input] + ")/(LMB)";
+        string controls = "(" + new[] { "RT", "LT", "RG", "LG", "A", "B", "X", "Y", "RJ", "LJ" }[input] + " / LMB)";
         foreach (string name in new[] { "Snowball Spam", "Water Balloon Spam" })
             if (ButtonManager.GetButton(name) is { } button) button.Attribute.Controls = controls;
     }
@@ -45,9 +45,9 @@ public static class ThrowableSpam
     public static void ShowStatus() => NotifyLib.SendNotificationALL(Status, 4500);
     private static bool Held()
     {
-        if (Zenith.Core.Main.IsMenuOpen) return false;
+        if (Zenith.Core.Main.IsMenuOpen || Zenith.Core.Main.TextInputActive) return false;
         var mouse = Mouse.current;
-        if (mouse?.leftButton.isPressed == true && !GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y))) return true;
+        if (ModInput.DesktopAllowed && mouse?.leftButton.isPressed == true && !GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y))) return true;
         if (inputUnavailable || ControllerInputPoller.instance == null) return false;
         try { return ModInput.Held(input); }
         catch (Exception) { inputUnavailable = true; return false; }
