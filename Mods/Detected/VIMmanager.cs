@@ -15,11 +15,11 @@ public static class VIMmanager
     [HarmonyPatch(typeof(SubscriptionManager), "IsLocalSubscribed")]
     public class IsLocalSubscribed
     {
-        private static bool Prefix(ref bool result)
+        private static bool Prefix(ref bool __result)
         {
-            if (!enabled) return true;
-            result = true;
-            return false;
+            if (!enabled) return true;   
+            __result = true;             
+            return false;                
         }
     }
 
