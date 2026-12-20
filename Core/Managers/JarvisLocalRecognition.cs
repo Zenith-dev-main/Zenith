@@ -79,7 +79,7 @@ internal sealed class JarvisLocalRecognition : IJarvisCapture
             FinalText = item.Text; Confidence = item.Confidence; Revision++;
         }
     }
-    public bool Accepts(int threshold) => FinalText.Length > 0 && (Confidence == ConfidenceLevel.High || threshold != 1 && Confidence == ConfidenceLevel.Medium || threshold == 2 && Confidence == ConfidenceLevel.Low);
+    public bool Accepts(int threshold) => FinalText.Length > 0 && (Confidence == ConfidenceLevel.High || threshold != 1 && Confidence == ConfidenceLevel.Medium || threshold is 2 or 3 && Confidence == ConfidenceLevel.Low);
     public string Failure() => "No matching local command was recognized. Try enable platforms, open movement, or set menu theme to Zenith.";
     public void Dispose()
     {

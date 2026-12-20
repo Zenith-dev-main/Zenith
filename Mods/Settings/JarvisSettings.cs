@@ -12,6 +12,7 @@ public static class JarvisSettings
     internal static float Volume = 0.75f;
     internal static float ListenSeconds = 12f, SilenceSeconds = 3f;
     internal static int Confidence;
+    private static bool settingMicProfile;
     internal static bool Spoken = true, Notifications = true, Controls = true, Dictate;
     internal static readonly string[] WakeWords = { "jarvis", "assistant", "friday", "system" };
     internal static readonly string[] Voices = { "Windows Default", "Brian", "Amy", "Russell", "Nicole", "Matthew", "Joanna", "Raveena" };
@@ -66,12 +67,36 @@ public static class JarvisSettings
     [MenuButton("Jarvis Silence Time", ButtonType.Option, Category = "Settings", Order = 324, Options = new[] { "3 Seconds", "2 Seconds", "5 Seconds", "8 Seconds" }, Notify = false)]
     public static void SetSilenceTime() => SilenceSeconds = new[] { 3f, 2f, 5f, 8f }[Index("Jarvis Silence Time")];
     [MenuButton("Jarvis Recognition", ButtonType.Option, Category = "Settings", Order = 325, Options = new[] { "Balanced", "High Confidence Only", "Allow Low Confidence", "Headset Mic" }, Notify = false, Description = "Headset Mic uses local command recognition and accepts low-confidence registered phrases. Speak after Listening appears.")]
-    public static void SetConfidence() { Confidence = Index("Jarvis Recognition"); JarvisManager.Restart(); }
+    public static void SetConfidence() { Confidence = Index("Jarvis Recognition"); if (!settingMicProfile) JarvisManager.Restart(); }
     [MenuButton("Windows Microphone Settings", ButtonType.Press, Category = "Settings", Order = 326, Notify = false)]
     public static void OpenMicrophone() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:sound") { UseShellExecute = true });
     [MenuButton("Windows Speech Settings", ButtonType.Press, Category = "Settings", Order = 327, Notify = false)]
     public static void OpenSpeech() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:privacy-speech") { UseShellExecute = true });
     [MenuButton("Jarvis Speech Input", ButtonType.Option, Category = "Settings", Order = 330, Options = new[] { "Automatic", "Local Commands", "Windows Dictation" }, Notify = false, Description = "Automatic uses local command recognition for Voice Assistant and Windows dictation for AI conversation.")]
-    public static void SetSpeechInput() { SpeechInput = Index("Jarvis Speech Input"); JarvisManager.Restart(); }
+    public static void SetSpeechInput() { SpeechInput = Index("Jarvis Speech Input"); if (!settingMicProfile) JarvisManager.Restart(); }
+
+    [MenuButton("Headset Mic Setup", ButtonType.Press, Category = "Settings", Order = 331, Notify = false, Description = "Use local command recognition, low-confidence registered phrases, 20 seconds of listening and a 5-second silence timeout. Uses the Windows default microphone.")]
+    public static void HeadsetMic()
+    {
+        settingMicProfile = true;
+        try
+        {
+            SetMicOption("Jarvis Listening Time", "20 Seconds");
+            SetMicOption("Jarvis Silence Time", "5 Seconds");
+            SetMicOption("Jarvis Speech Input", "Local Commands");
+            SetMicOption("Jarvis Recognition", "Headset Mic");
+        }
+        finally { settingMicProfile = false; }
+        MenuPreferences.Save();
+        JarvisManager.Restart();
+    }
+
+    private static void SetMicOption(string name, string option)
+    {
+        var button = ButtonManager.GetButton(name);
+        if (button == null) return;
+        int index = Array.IndexOf(button.Attribute.Options, option);
+        if (index >= 0) ButtonManager.SetOption(button, index);
+    }
     private static int Index(string name) => ButtonManager.GetButton(name)?.OptionIndex ?? 0;
 }

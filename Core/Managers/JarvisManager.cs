@@ -244,7 +244,7 @@ internal sealed class JarvisManager : MonoBehaviour
                 Display("Listening — speak now.", true);
                 speech?.SignalListening();
                 deadline = Time.realtimeSinceStartup + JarvisSettings.ListenSeconds;
-                while (capture.FinalText.Length == 0 && capture.Error.Length == 0 && capture.Completion == null && Time.realtimeSinceStartup < deadline && (!pushToTalk || talkHeld))
+                while ((!local || capture.FinalText.Length == 0) && capture.Error.Length == 0 && capture.Completion == null && Time.realtimeSinceStartup < deadline && (!pushToTalk || talkHeld))
                 {
                     PollRecognition();
                     yield return null;
@@ -254,7 +254,7 @@ internal sealed class JarvisManager : MonoBehaviour
             bool windowExpired = started && Time.realtimeSinceStartup >= deadline && capture.Completion == null;
             capture.Stop();
             State = "Finishing transcription";
-            deadline = Time.realtimeSinceStartup + 2f;
+            deadline = Time.realtimeSinceStartup + (JarvisSettings.Confidence == 3 ? 3f : 2f);
             do
             {
                 PollRecognition();
@@ -265,7 +265,7 @@ internal sealed class JarvisManager : MonoBehaviour
             PollRecognition();
             silentTimeout = capture.SilenceTimeout || windowExpired && capture.FinalText.Length == 0 && capture.PartialText.Length == 0 && capture.Error.Length == 0 && capture.Completion is null or DictationCompletionCause.Canceled;
             if (capture.FinalText.Length > 1000) failure = "That request was too long. Please keep it short.";
-            else if (capture.Accepts(JarvisSettings.Confidence == 3 ? 2 : JarvisSettings.Confidence)) text = capture.FinalText;
+            else if (capture.Accepts(JarvisSettings.Confidence)) text = capture.FinalText;
             else if (capture.FinalText.Length > 0)
             {
                 failure = "Windows transcribed your words with " + capture.Confidence + " confidence. Check Heard on the Jarvis diagnostics page. Repeat more clearly or change Jarvis Recognition in Settings.";
@@ -303,7 +303,7 @@ internal sealed class JarvisManager : MonoBehaviour
                     try
                     {
                         var phrases = JarvisLocalRecognition.GetVocabulary().Select(command => word + " " + command).Prepend(word).ToArray();
-                        wake = new KeywordRecognizer(phrases, JarvisSettings.Confidence == 3 ? ConfidenceLevel.Low : ConfidenceLevel.Medium);
+                        wake = new KeywordRecognizer(phrases, WakeConfidence);
                         wake.Start();
                         if (!wake.IsRunning) { wake.Dispose(); wake = null; }
                     }
@@ -313,7 +313,7 @@ internal sealed class JarvisManager : MonoBehaviour
                         wake = null;
                     }
                 }
-                wake ??= new KeywordRecognizer(new[] { word });
+                wake ??= new KeywordRecognizer(new[] { word }, WakeConfidence);
                 wake.OnPhraseRecognized += OnWake;
             }
             if (!wake.IsRunning) wake.Start();
@@ -327,6 +327,13 @@ internal sealed class JarvisManager : MonoBehaviour
             wakeErrorShown = true;
         }
     }
+    internal static ConfidenceLevel WakeConfidence => JarvisSettings.Confidence switch
+    {
+        1 => ConfidenceLevel.High,
+        2 or 3 => ConfidenceLevel.Low,
+        _ => ConfidenceLevel.Medium
+    };
+
     private void StopWake() { if (wake?.IsRunning == true) wake.Stop(); }
     private void PollRecognition()
     {

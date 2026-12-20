@@ -44,17 +44,18 @@ internal sealed class JarvisRecognition : IJarvisCapture
         while (events.TryDequeue(out var item))
         {
             Revision++;
-            if (item.Kind == 0 && FinalText.Length == 0 && !string.IsNullOrWhiteSpace(item.Text))
+            if (item.Kind == 0 && !string.IsNullOrWhiteSpace(item.Text))
             {
-                FinalText = item.Text.Trim();
-                Confidence = (ConfidenceLevel)item.Value;
+                bool first = FinalText.Length == 0;
+                if (FinalText.Length <= 1000) FinalText += (first ? "" : " ") + item.Text.Trim();
+                Confidence = first ? (ConfidenceLevel)item.Value : (ConfidenceLevel)Math.Max((int)Confidence, item.Value);
             }
             else if (item.Kind == 1) PartialText = item.Text;
             else if (item.Kind == 2) Completion = (DictationCompletionCause)item.Value;
             else if (item.Kind == 3) Error = item.Text + " (0x" + unchecked((uint)item.Value).ToString("X8") + ")";
         }
     }
-    public bool Accepts(int threshold) => FinalText.Length > 0 && (Confidence == ConfidenceLevel.High || threshold != 1 && Confidence == ConfidenceLevel.Medium || threshold == 2 && Confidence == ConfidenceLevel.Low);
+    public bool Accepts(int threshold) => FinalText.Length > 0 && (Confidence == ConfidenceLevel.High || threshold != 1 && Confidence == ConfidenceLevel.Medium || threshold is 2 or 3 && Confidence == ConfidenceLevel.Low);
     public string Failure()
     {
         if (Error.Length > 0) return "Windows dictation reported an error. Check the Speech diagnostic in the Jarvis window and Windows speech settings.";

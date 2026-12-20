@@ -61,7 +61,10 @@ internal sealed partial class MenuView
                 JarvisOption(new Rect(122, 434 + row++ * 62, 580, 54), name);
             }
             if (jarvisTab == 1)
-                Button(new Rect(122, 886, 580, 54), "Microphone Settings", JarvisSettings.OpenMicrophone);
+            {
+                Button(new Rect(122, 886, 280, 54), "Microphone Settings", JarvisSettings.OpenMicrophone);
+                Button(new Rect(422, 886, 280, 54), "Headset Mic Setup", JarvisSettings.HeadsetMic);
+            }
         }
         else JarvisDiagnostics();
         SetJarvisVisible(true);

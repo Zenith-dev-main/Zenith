@@ -106,7 +106,7 @@ public static class CategoryManager
             shaders.InsertRange(1, controls);
         }
         foreach (string name in DefaultOrder)
-            if (name == EnabledMods || name == Favorites || name == RecentlyUsed || Groups.ContainsKey(name)) Categories.Add(name);
+            if (name == EnabledMods || name == Favorites || name == RecentlyUsed || name == "Detected" || Groups.ContainsKey(name)) Categories.Add(name);
         foreach (string name in ButtonManager.GetCategories())
             if (!Categories.Contains(name, StringComparer.OrdinalIgnoreCase))
                 Categories.Add(name);

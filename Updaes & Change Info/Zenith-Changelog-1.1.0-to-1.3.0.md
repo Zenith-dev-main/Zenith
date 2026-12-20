@@ -15,6 +15,10 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Added spoken replies, notifications, notification reading and permission to control the menu.
 - Added listening duration, silence timeout and recognition settings, including a Headset Mic preset.
 - Added microphone/speech settings shortcuts, restart, conversation clearing and diagnostic information.
+- Added Headset Mic Setup under Jarvis → Input and Jarvis settings. It selects local commands, the low-confidence Headset Mic profile, a 20-second listening window and a 5-second silence timeout, then saves and restarts recognition once.
+- The headset setup keeps using the Windows default input device and does not enable Jarvis or change the system microphone volume.
+- Wake-word recognition now follows the selected confidence level, including low-confidence wake words in headset mode.
+- Dictation keeps successive final text fragments and waits for the phrase to finish instead of stopping at the first fragment. A mixed-confidence phrase retains its weakest confidence level.
 - Jarvis starts disabled. Local commands use Windows speech; ChudGPT conversations require its service. Voice input still needs microphone access and Windows speech setup.
 
 ## Array list
@@ -98,6 +102,13 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Grappling Hooks, Spider Man and Spider Monke disable one another to prevent their movement forces from fighting.
 - Rope joints and visuals are cleaned up when disabled, when tracking is unavailable or when changing sessions. Spider Monke also releases while using the menu.
 
+## Buggy / Detected category
+
+- Detected stays visible even when no mods have been assigned to it.
+- Opening it asks for confirmation with Yes and No buttons.
+- The warning explains that buggy or detected mods may stop working or cause an account ban, without claiming a ban is guaranteed.
+- No extra mods are bundled in this category yet.
+
 ## Other changes
 
 - Renamed Mosa Speed Boost to Ultra Speed Boost. This is an existing mod renamed, not an additional movement mod.
@@ -108,9 +119,9 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 ## Menu totals
 
 - Previous supplied DLL: **696 registered entries**, including **193 Settings entries**.
-- Current build: **738 registered entries**, including **230 Settings entries**.
+- Current build: **739 registered entries**, including **231 Settings entries**.
 - Entries outside Settings: **503 → 508**.
-- **42 net new entries**: Spider Monke, four Main controls and 37 settings/tools. The speed-boost rename does not increase the count.
-- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 738 distinct gameplay mods.
+- **43 net new entries**: Spider Monke, four Main controls and 38 settings/tools. The speed-boost rename does not increase the count.
+- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 739 distinct gameplay mods.
 
 Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.

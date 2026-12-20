@@ -187,7 +187,7 @@ internal sealed partial class MenuView
     {
         empty.enabled = true;
         Place(empty.rectTransform, new Rect(130, 382, 564, 288));
-        SetLabel(empty, T("Are you sure you would like to enter Detected?") + "\n\n" + T("All mods here are broken or detected and WILL ban you"), 34, true, new Color(1f, 0.48f, 0.5f));
+        SetLabel(empty, T("Open the Detected category?") + "\n\n" + T("These are buggy or detected mods. They may stop working or cause an account ban. Continue?"), 34, true, new Color(1f, 0.48f, 0.5f));
         Button(new Rect(122, 732, 278, 100), "Yes", () => CategoryManager.ConfirmDetected(true));
         Button(new Rect(424, 732, 278, 100), "No", () => CategoryManager.ConfirmDetected(false));
     }
