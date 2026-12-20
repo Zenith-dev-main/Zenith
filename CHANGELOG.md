@@ -125,3 +125,4 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 739 distinct gameplay mods.
 
 Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.
+READ THE ONE IN THE Updates & Change Info folder.

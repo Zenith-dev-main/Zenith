@@ -4,6 +4,11 @@ Public version: **1.3.0**. Internal menu/plugin version: **0.0.3**, up from **0.
 
 This changelog compares the supplied previous `Zenith.dll` with the current source and its new build. The public version numbers above are the release labels; the DLL uses the internal version.
 
+
+# Detected / Buggy
+
+- Added Unlock VIM.
+
 ## Jarvis
 
 - Added Jarvis with local voice commands and optional ChudGPT conversations.
@@ -120,8 +125,9 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 
 - Previous supplied DLL: **696 registered entries**, including **193 Settings entries**.
 - Current build: **739 registered entries**, including **231 Settings entries**.
-- Entries outside Settings: **503 → 508**.
+- Entries outside Settings: **503 → 509**.
 - **43 net new entries**: Spider Monke, four Main controls and 38 settings/tools. The speed-boost rename does not increase the count.
 - The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 739 distinct gameplay mods.
 
 Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.
+Unlock VIM was added, will not be doing that math, and changing a lot in this release.

@@ -74,9 +74,9 @@ Anti Report Disconnect · Anti-Report Method · Audio Peak Limiter · Block Mass
 
 Anti AFK · First Person Camera · Fullbright · PC Button Hold
 
-## Detected (0)
+## Detected (1)
 
-No mods assigned. Opening this category shows a Yes/No warning about buggy or detected mods and possible account bans.
+Unlock VIM
 
 ## Settings (231)
 
