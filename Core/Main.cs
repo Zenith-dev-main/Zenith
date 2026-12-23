@@ -38,6 +38,7 @@ public partial class Main : MonoBehaviour
         ButtonManager.Initialize();
         TranslationManager.Changed += RefreshLanguage;
         MenuThemes.Initialize();
+        MenuDesignSettings.Initialize();
         MenuSettings.Initialize();
         CategoryManager.Initialize();
         ArrayListGUI.Initialize();

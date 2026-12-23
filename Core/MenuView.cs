@@ -16,6 +16,7 @@ namespace Zenith.Core;
 internal sealed partial class MenuView
 {
     private readonly Transform root;
+    private readonly MenuBody body;
     private readonly MenuSurface panel, divider, rightDivider, keyboard;
     private readonly Text title, info, categoryLabel, empty, keyboardTitle, keyboardQuery;
     private readonly List<MenuButtonCollider> buttons = new();
@@ -29,6 +30,8 @@ internal sealed partial class MenuView
     internal MenuView(Transform parent)
     {
         root = parent;
+        body = parent.gameObject.AddComponent<MenuBody>();
+        body.Initialize(parent.GetComponent<Canvas>());
         panel = Surface("Panel", MenuLayout.Panel);
         divider = Surface("Divider", new Rect(122, 310, 580, 6));
         rightDivider = Surface("Right Divider", Rect.zero);
@@ -81,7 +84,8 @@ internal sealed partial class MenuView
         bool search = SearchManager.Active;
         KeyboardVisible = showKeyboard && TextInputActive;
         Color edge = MenuOutlineColor;
-        panel.Style(52, Color.Lerp(MenuColor, ButtonColor, 0.13f), MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
+        Place(panel.rectTransform, MenuLayout.Panel);
+        panel.Style(MenuDesigns.Current.PanelRadius, Color.Lerp(MenuColor, ButtonColor, 0.13f), MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
         keyboard.enabled = KeyboardVisible;
         keyboardTitle.enabled = keyboardQuery.enabled = KeyboardVisible && KeyboardSettings.Panel;
 
@@ -96,10 +100,17 @@ internal sealed partial class MenuView
         Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
-        if (!warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0))
+        bool splitFooter = !MenuDesigns.Current.Docked && !warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0);
+        if (splitFooter)
         {
             Button(MenuLayout.Settings, settingsGroup ? CategoryManager.CurrentCategory == SettingsGroups.Flow ? "Back to Array List" : "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
             Button(MenuLayout.SmallHome, "Home", GoHome, Style.Home, "Home");
+        }
+        else if (MenuDesigns.Current.Docked)
+        {
+            Button(MenuLayout.Home, "", GoHome, Style.Frame, "Home");
+            if (!warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (home || settingsGroup))
+                Button(new Rect(526, 296, 176, 38), settingsGroup ? "Back" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
         }
         else Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
@@ -116,6 +127,7 @@ internal sealed partial class MenuView
         if (KeyboardVisible) KeyboardKeys();
         for (int i = used; i < buttons.Count; i++)
             if (buttons[i].gameObject.activeSelf) buttons[i].gameObject.SetActive(false);
+        body.Refresh(KeyboardVisible, splitFooter);
     }
 
     private void CategoryHeader(bool player, bool search, bool home)
@@ -128,6 +140,16 @@ internal sealed partial class MenuView
         }
 
         Color edge = MenuOutlineColor;
+        if (MenuDesigns.Current.Docked)
+        {
+            divider.enabled = rightDivider.enabled = false;
+            categoryLabel.enabled = name.Length > 0;
+            Place(categoryLabel.rectTransform, new Rect(122, 291, 380, 44));
+            SetLabel(categoryLabel, name, 27, true, TextColor);
+            return;
+        }
+        divider.enabled = true;
+        Place(categoryLabel.rectTransform, new Rect(192, 291, 440, 44));
         divider.Style(3, edge, edge, edge, 0);
         categoryLabel.enabled = rightDivider.enabled = name.Length > 0;
         if (!categoryLabel.enabled)

@@ -3,6 +3,8 @@ A Gorilla Tag PCVR Menu.
 
 Press **Z** to open or close the menu on PC. You can change the key under `Input > Desktop` in the BepInEx config.
 
+Open **Settings > Themes & Fonts > Menu Design** for **OG** or **Frame**. The design changes shape/navigation separately from the existing color themes, and saves in `Zenith/menu-design.json`. Both designs have a solid backing with rear Z branding and the internal version. [Design profiles and adding the next four](Tools/MenuDesigns/README.md).
+
 Open **Settings > Array List** to choose **Flow**, **OG Array**, **Array 1**, **Array 2**, or **Glass**, and place the list on the left or right. **Flow** is the default. Set **Array List Rows** to Auto or 5–20 rows. Long lists use pages, with styled previous/next buttons and a page counter. **Array List Page Buttons** can hide the buttons. Scroll over the list to change pages either way. Hold **Left Alt** to use the cursor without opening the menu.
 
 Open **Flow Settings** inside Array List settings for gradient or solid fills, start/end colors, gradient direction, strength, opacity and pulse animation. **Flow RGB** cycles rainbow colors at the selected speed. **Flow RGB Editor** adjusts either custom color's red, green and blue channels from 0–255. Fine Adjust changes the step from 17 to 1. Custom colors and display preferences save automatically.

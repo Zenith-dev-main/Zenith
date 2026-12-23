@@ -56,7 +56,7 @@ internal static class SettingsGroups
         return button.Run.Method.DeclaringType?.Name switch
         {
             "GraphicsModes" or "ShaderSelector" => "Rig & Visuals",
-            "MenuThemes" or "CustomThemeSettings" => "Themes & Fonts",
+            "MenuThemes" or "CustomThemeSettings" or "MenuDesignSettings" => "Themes & Fonts",
             "JarvisSettings" => "Jarvis",
             "ArraySettings" when button.Name.StartsWith("Flow ", StringComparison.Ordinal) && button.Name != "Flow Settings" => "Array List/Flow",
             "ArraySettings" => "Array List",

@@ -5,13 +5,13 @@ namespace Zenith.Core;
 internal static class MenuLayout
 {
     internal const float Width = 824, Height = 1120;
-    internal static readonly Rect Panel = new(86, 116, 652, 874);
-    internal static readonly Rect Discord = new(86, 0, 94, 86);
-    internal static readonly Rect Leave = new(214, 0, 396, 86);
-    internal static readonly Rect Search = new(644, 0, 94, 86);
-    internal static readonly Rect Previous = new(0, 366, 72, 374);
-    internal static readonly Rect Next = new(752, 366, 72, 374);
-    internal static readonly Rect Home = new(202, 1028, 420, 92);
+    internal static Rect Panel => MenuDesigns.Current.Panel;
+    internal static Rect Discord => MenuDesigns.Current.Discord;
+    internal static Rect Leave => MenuDesigns.Current.Leave;
+    internal static Rect Search => MenuDesigns.Current.Search;
+    internal static Rect Previous => MenuDesigns.Current.Previous;
+    internal static Rect Next => MenuDesigns.Current.Next;
+    internal static Rect Home => MenuDesigns.Current.Home;
     internal static readonly Rect Settings = new(122, 1028, 280, 92);
     internal static readonly Rect SmallHome = new(422, 1028, 280, 92);
     internal static Rect Keyboard { get; private set; }
@@ -32,16 +32,11 @@ internal static class MenuLayout
             Mathf.Max(Width, Keyboard.xMax), Mathf.Max(Height, Keyboard.yMax));
     }
 
-    internal static int PageSize(int layout) => layout switch { 1 => 7, 2 => 3, 3 => 8, _ => 5 };
+    internal static int PageSize(int layout) => MenuDesigns.Current.PageSize(layout);
 
     internal static Rect GetSlot(int index, int layout)
     {
-        int columns = layout == 3 ? 2 : 1;
-        int rows = PageSize(layout) / columns;
-        float gap = layout == 1 ? 14 : 20;
-        float width = (580 - gap * (columns - 1)) / columns;
-        float height = (590 - gap * (rows - 1)) / rows;
-        return new Rect(122 + index % columns * (width + gap), 350 + index / columns * (height + gap), width, height);
+        return MenuDesigns.Current.Slot(index, layout);
     }
 
     internal static Rect Option(Rect slot, int direction)

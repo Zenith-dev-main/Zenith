@@ -26,6 +26,18 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Dictation keeps successive final text fragments and waits for the phrase to finish instead of stopping at the first fragment. A mixed-confidence phrase retains its weakest confidence level.
 - Jarvis starts disabled. Local commands use Windows speech; ChudGPT conversations require its service. Voice input still needs microphone access and Windows speech setup.
 
+## Menu designs and solid backing
+
+- Added Menu Design under Settings → Themes & Fonts, separate from the existing color-theme system.
+- OG keeps the original layout. Frame adds detached corner pieces, a wide Leave button, tall side arrows, eight standard rows and Discord/Home/Search icons along the bottom.
+- Existing Standard, Compact, Large and Grid layouts remain usable. Frame keeps Settings/Back navigation inside the header.
+- Design selection saves separately in Zenith/menu-design.json. Existing color themes and appearance.json are unchanged.
+- Both designs now have a closed, opaque 3D backing, including external controls and the keyboard while open. No game colliders are added.
+- Added the supplied Z artwork to the rear, with v0.0.3 in the bottom-left when viewed from behind.
+- Rear branding uses an independent canvas, follows the menu pose and scale, and updates before each camera render. Front and rear UI use opposite facing checks.
+- Reuses mesh/material resources while the menu is open; design changes rebuild the shell only when geometry changes. Closing the menu cleans up its rear object and owned resources.
+- Added a profile registry ready for the next four designs. Only OG and Frame are selectable now; no unfinished placeholders are added.
+
 ## Array list
 
 - Added five styles: Flow, OG Array, Array 1, Array 2 and Glass. Flow is the default.
@@ -112,7 +124,7 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Detected stays visible even when no mods have been assigned to it.
 - Opening it asks for confirmation with Yes and No buttons.
 - The warning explains that buggy or detected mods may stop working or cause an account ban, without claiming a ban is guaranteed.
-- No extra mods are bundled in this category yet.
+- Assigned entries are listed under Detected in the mod list.
 
 ## Other changes
 
@@ -124,10 +136,10 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 ## Menu totals
 
 - Previous supplied DLL: **696 registered entries**, including **193 Settings entries**.
-- Current build: **739 registered entries**, including **231 Settings entries**.
+- Current build: **741 registered entries**, including **232 Settings entries**.
 - Entries outside Settings: **503 → 509**.
-- **43 net new entries**: Spider Monke, four Main controls and 38 settings/tools. The speed-boost rename does not increase the count.
-- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 739 distinct gameplay mods.
+- **45 net new registered entries** across mods, controls and settings. The speed-boost rename does not increase the count.
+- The older pasted list said 688 entries; the DLL itself contains 696. These totals count registered controls and options, not 741 distinct gameplay mods.
 
 Live VR placement, headset input and audio output still need in-game testing. This changelog does not claim an FPS improvement measured in a live session.
 Unlock VIM was added, will not be doing that math, and changing a lot in this release.

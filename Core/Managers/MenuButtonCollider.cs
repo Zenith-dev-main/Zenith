@@ -47,7 +47,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
         focused = false;
         gameObject.name = name;
         MenuWidgets.Place(face.rectTransform, bounds);
-        radius = Mathf.Min(style == Style.Key ? 13 : style == Style.Row ? 23 : 30, bounds.height * 0.30f, bounds.width * 0.4f);
+        radius = Mathf.Min(style == Style.Key ? 13 : style == Style.Row ? MenuDesigns.Current.RowRadius : 30, bounds.height * 0.30f, bounds.width * 0.4f);
 
         bool small = bounds.width < 300;
         bool showHint = !string.IsNullOrWhiteSpace(controls);
