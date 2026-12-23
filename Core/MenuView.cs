@@ -95,8 +95,11 @@ internal sealed partial class MenuView
         CategoryHeader(player, search, home);
         empty.enabled = false;
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
-        Button(MenuLayout.Leave, "Leave", LeaveRoom, Style.Frame);
-        Button(MenuLayout.Search, "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
+        Button(MenuLayout.Leave, MenuDesigns.Current.LeaveText, LeaveRoom, Style.Frame);
+        bool searchBar = MenuDesigns.Current.SearchBar;
+        bool customPage = PositionOpen || player || FlowColorsOpen || JarvisControlsOpen || warning;
+        if (!searchBar || !customPage)
+            Button(MenuLayout.Search, searchBar ? "Search..." : "", warning ? null : ToggleSearch, Style.Frame, searchBar ? "" : "Search", search);
         Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
@@ -108,9 +111,7 @@ internal sealed partial class MenuView
         }
         else if (MenuDesigns.Current.Docked)
         {
-            Button(MenuLayout.Home, "", GoHome, Style.Frame, "Home");
-            if (!warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (home || settingsGroup))
-                Button(new Rect(526, 296, 176, 38), settingsGroup ? "Back" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
+            Button(MenuLayout.Home, searchBar ? "Home" : "", GoHome, searchBar ? Style.Home : Style.Frame, "Home");
         }
         else Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
 
@@ -140,14 +141,6 @@ internal sealed partial class MenuView
         }
 
         Color edge = MenuOutlineColor;
-        if (MenuDesigns.Current.Docked)
-        {
-            divider.enabled = rightDivider.enabled = false;
-            categoryLabel.enabled = name.Length > 0;
-            Place(categoryLabel.rectTransform, new Rect(122, 291, 380, 44));
-            SetLabel(categoryLabel, name, 27, true, TextColor);
-            return;
-        }
         divider.enabled = true;
         Place(categoryLabel.rectTransform, new Rect(192, 291, 440, 44));
         divider.Style(3, edge, edge, edge, 0);
@@ -216,6 +209,13 @@ internal sealed partial class MenuView
 
     private void Entries()
     {
+        int start = MenuDesigns.BackSlots(CategoryManager.IsSettingsGroup, MenuThemes.Layout);
+        if (start > 0)
+        {
+            Rect back = MenuLayout.GetSlot(0, MenuThemes.Layout);
+            back.width = MenuDesigns.Current.Content.width;
+            Button(back, CategoryManager.CurrentCategory == SettingsGroups.Flow ? "Back to Array List" : "Back to Settings", BackToSettings);
+        }
         var entries = CategoryManager.GetVisibleButtons();
         if (entries.Count == 0)
         {
@@ -234,7 +234,7 @@ internal sealed partial class MenuView
         for (int i = 0; i < entries.Count; i++)
         {
             Data data = entries[i];
-            Rect slot = MenuLayout.GetSlot(i, MenuThemes.Layout);
+            Rect slot = MenuLayout.GetSlot(i + start, MenuThemes.Layout);
             if (data.Type == ButtonType.Option)
             {
                 Button(MenuLayout.Option(slot, -1), "−", () => ButtonManager.PressOption(data, -1), data: data);

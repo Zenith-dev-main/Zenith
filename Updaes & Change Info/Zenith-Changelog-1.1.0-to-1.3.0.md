@@ -30,13 +30,16 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 
 - Added Menu Design under Settings → Themes & Fonts, separate from the existing color-theme system.
 - OG keeps the original layout. Frame adds detached corner pieces, a wide Leave button, tall side arrows, eight standard rows and Discord/Home/Search icons along the bottom.
-- Existing Standard, Compact, Large and Grid layouts remain usable. Frame keeps Settings/Back navigation inside the header.
+- Existing Standard, Compact, Large and Grid layouts remain usable. Frame centers the category on the divider and uses a full-width Back row inside settings groups. The header Settings shortcut is exclusive to OG.
+- Added ChudOS as a separate design with a broad search bar, Disconnect control and bottom navigation.
+- Refined Frame proportions, detached corners and footer icons. Restored the centered category divider.
+- Fixed Menu Font so the selected font applies to actual menu labels and persists across sessions.
 - Design selection saves separately in Zenith/menu-design.json. Existing color themes and appearance.json are unchanged.
-- Both designs now have a closed, opaque 3D backing, including external controls and the keyboard while open. No game colliders are added.
+- All three designs now have a closed, opaque 3D backing, including external controls and the keyboard while open. No game colliders are added.
 - Added the supplied Z artwork to the rear, with v0.0.3 in the bottom-left when viewed from behind.
 - Rear branding uses an independent canvas, follows the menu pose and scale, and updates before each camera render. Front and rear UI use opposite facing checks.
 - Reuses mesh/material resources while the menu is open; design changes rebuild the shell only when geometry changes. Closing the menu cleans up its rear object and owned resources.
-- Added a profile registry ready for the next four designs. Only OG and Frame are selectable now; no unfinished placeholders are added.
+- Added a profile registry ready for the next three designs. Only OG, Frame and ChudOS are selectable now; no unfinished placeholders are added.
 
 ## Array list
 

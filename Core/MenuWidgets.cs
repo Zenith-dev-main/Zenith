@@ -13,6 +13,8 @@ internal static class MenuWidgets
 
     internal static Font Typeface(bool heavy)
     {
+        int selected = Zenith.Mods.Settings.ExpansionPreferences.MenuFont;
+        if (selected > 0) return Managers.ExpansionFonts.GetFont(selected);
         if (heavy && BoldFont != null) return BoldFont;
         if (!heavy && RegularFont != null) return RegularFont;
         string[] names = heavy ? new[] { "Segoe UI Semibold", "Segoe UI", "Arial" } : new[] { "Segoe UI", "Arial" };

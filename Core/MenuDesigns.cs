@@ -5,7 +5,8 @@ namespace Zenith.Core;
 internal sealed class MenuDesignProfile
 {
     internal readonly string Name;
-    internal bool Docked;
+    internal bool Docked, SearchBar;
+    internal string LeaveText = "Leave";
     internal float PanelRadius = 52, RowRadius = 23, Gap = 20;
     internal Rect Panel = new(86, 116, 652, 874), Content = new(122, 350, 580, 590);
     internal Rect Discord = new(86, 0, 94, 86), Leave = new(214, 0, 396, 86), Search = new(644, 0, 94, 86);
@@ -35,19 +36,31 @@ internal static class MenuDesigns
         new("Frame")
         {
             Docked = true, PanelRadius = 28, RowRadius = 18, Gap = 12,
-            Content = new Rect(114, 340, 596, 610), Leave = new Rect(122, 0, 580, 86),
-            Discord = new Rect(86, 1040, 204, 80), Home = new Rect(310, 1040, 204, 80), Search = new Rect(534, 1040, 204, 80),
-            Previous = new Rect(0, 220, 72, 680), Next = new Rect(752, 220, 72, 680), Pages = new[] { 8, 10, 4, 8 },
+            Panel = new Rect(110, 116, 604, 874), Content = new Rect(136, 340, 552, 610), Leave = new Rect(132, 0, 560, 86),
+            Discord = new Rect(110, 1024, 168, 96), Home = new Rect(328, 1024, 168, 96), Search = new Rect(546, 1024, 168, 96),
+            Previous = new Rect(0, 220, 96, 680), Next = new Rect(728, 220, 96, 680), Pages = new[] { 8, 10, 4, 8 },
             Decorations = new[]
             {
-                new Rect(60, 96, 80, 18), new Rect(60, 96, 18, 80),
-                new Rect(684, 96, 80, 18), new Rect(746, 96, 18, 80),
-                new Rect(60, 1004, 80, 18), new Rect(60, 950, 18, 72),
-                new Rect(684, 1004, 80, 18), new Rect(746, 950, 18, 72),
-                new Rect(184, 1004, 456, 18)
+                new Rect(86, 94, 88, 16), new Rect(86, 94, 16, 80),
+                new Rect(650, 94, 88, 16), new Rect(722, 94, 16, 80),
+                new Rect(86, 994, 88, 16), new Rect(86, 930, 16, 80),
+                new Rect(650, 994, 88, 16), new Rect(722, 930, 16, 80),
+                new Rect(206, 994, 412, 16)
             }
+        },
+        new("ChudOS")
+        {
+            Docked = true, SearchBar = true, LeaveText = "Disconnect",
+            PanelRadius = 8, RowRadius = 5, Gap = 20,
+            Panel = new Rect(86, 0, 652, 1120), Content = new Rect(122, 434, 580, 536),
+            Leave = new Rect(122, 24, 474, 88), Discord = new Rect(616, 24, 86, 88),
+            Search = new Rect(122, 340, 580, 74),
+            Previous = new Rect(122, 1028, 100, 72), Home = new Rect(242, 1028, 340, 72), Next = new Rect(602, 1028, 100, 72),
+            Pages = new[] { 4, 6, 3, 8 }
         }
     };
+
+    internal static int BackSlots(bool settingsGroup, int layout) => Current.Docked && settingsGroup ? layout == 3 ? 2 : 1 : 0;
 
     internal static int Selected { get; private set; }
     internal static MenuDesignProfile Current => Profiles[Selected];

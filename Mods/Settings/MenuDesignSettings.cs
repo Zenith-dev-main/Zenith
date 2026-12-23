@@ -34,7 +34,7 @@ public static class MenuDesignSettings
         Apply(selected);
     }
 
-    [MenuButton("Menu Design", ButtonType.Option, Category = "Settings", Order = 10, Options = new[] { "OG", "Frame" }, RememberState = false, Notify = false, Description = "Switch the menu's shape and navigation. Color themes stay separate. Saves automatically.")]
+    [MenuButton("Menu Design", ButtonType.Option, Category = "Settings", Order = 10, Options = new[] { "OG", "Frame", "ChudOS" }, RememberState = false, Notify = false, Description = "Switch the menu's shape and navigation. Color themes stay separate. Saves automatically.")]
     public static void Select()
     {
         Apply(ButtonManager.GetButton("Menu Design")?.OptionIndex ?? 0);

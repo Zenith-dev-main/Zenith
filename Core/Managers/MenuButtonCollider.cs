@@ -54,6 +54,8 @@ public sealed class MenuButtonCollider : MonoBehaviour
         if (icon.Length > 0)
         {
             float imageSize = icon switch { "Search" => 54, "Home" => 46, "discord" => 44, _ => 64 };
+            if (MenuDesigns.Current.Docked && !MenuDesigns.Current.SearchBar && bounds.y >= 1000)
+                imageSize = Mathf.Min(bounds.width * 0.42f, bounds.height * 0.60f);
             float imageX = style == Style.Home ? -96 : 0;
             if (image == null)
             {

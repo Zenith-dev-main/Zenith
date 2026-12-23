@@ -22,7 +22,7 @@ public static class CategoryManager
     public static int PageNumber { get; private set; }
     public static int PageLimit = 5;
     private static int GroupLimit => Mathf.Max(1, PageLimit - (SettingsGroups.Position != null ? 1 : 0));
-    private static int Limit => IsSettingsRoot ? GroupLimit : Mathf.Max(1, PageLimit);
+    private static int Limit => IsSettingsRoot ? GroupLimit : Mathf.Max(1, PageLimit - MenuDesigns.BackSlots(IsSettingsGroup, Zenith.Mods.Settings.MenuThemes.Layout));
     public static bool IsHome => !SearchManager.Active && CurrentCategory == Home;
     internal static bool IsSettingsRoot => !SearchManager.Active && CurrentCategory == SettingsGroups.Root;
     internal static bool IsSettingsGroup => !SearchManager.Active && SettingsGroups.IsGroup(CurrentCategory);
