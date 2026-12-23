@@ -8,6 +8,8 @@ ChudOS adds a squared panel, Disconnect control, broad search bar and bottom pre
 
 Menu Font now applies to menu text and is saved with local settings.
 
+Set **Menu Backing** to **Thin** to remove the solid shell and rear Z/version. Switch back to **Solid** to restore them. This choice is saved alongside the design and works with all three designs.
+
 The selection saves automatically in the game's **Zenith/menu-design.json**. It is independent of color palettes, button styles and **appearance.json**. Reset Appearance keeps the selected design. Choose OG to return to the original design.
 
 All three designs have a closed, opaque backing mesh and backed external controls. The shell is approximately 1 cm thick at the default VR scale. The rear has the supplied Z and the internal version at its bottom-left, as viewed from behind. The rear canvas is independent of the front canvas and follows its position, rotation and scale.

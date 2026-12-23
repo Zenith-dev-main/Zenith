@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 using Zenith.Stuff;
+using Zenith.Mods.Settings;
 using Object = UnityEngine.Object;
 
 namespace Zenith.Core;
@@ -15,7 +16,7 @@ internal sealed class MenuBody : MonoBehaviour
     private Mesh? mesh;
     private Material? material;
     private Canvas front = null!, rear = null!;
-    private GameObject? back;
+    private GameObject? back, shell;
     private RawImage logo = null!;
     private Text version = null!;
     private int design = -1;
@@ -46,7 +47,7 @@ internal sealed class MenuBody : MonoBehaviour
         if (material.HasProperty("_ZWrite")) material.SetFloat("_ZWrite", 1);
         if (material.HasProperty("_Cull")) material.SetInt("_Cull", (int)CullMode.Back);
         material.SetOverrideTag("RenderType", "Opaque");
-        var shell = new GameObject("Menu Body", typeof(MeshFilter), typeof(MeshRenderer));
+        shell = new GameObject("Menu Body", typeof(MeshFilter), typeof(MeshRenderer));
         shell.layer = gameObject.layer;
         shell.transform.SetParent(transform, false);
         mesh = new Mesh { name = "Zenith Solid Menu" };
@@ -75,6 +76,10 @@ internal sealed class MenuBody : MonoBehaviour
     internal void Refresh(bool showKeyboard, bool splitFooter)
     {
         if (mesh == null || back == null) return;
+        bool solid = MenuDesignSettings.SolidBacking;
+        if (shell != null && shell.activeSelf != solid) shell.SetActive(solid);
+        if (back.activeSelf != solid) back.SetActive(solid);
+        if (!solid) return;
         var profile = MenuDesigns.Current;
         Color shade = Color.Lerp(Main.MenuColor, Main.ButtonColor, 0.2f);
         shade.a = 1;
@@ -182,7 +187,7 @@ internal sealed class MenuBody : MonoBehaviour
 
     private void Sync()
     {
-        if (back == null) return;
+        if (back == null || !MenuDesignSettings.SolidBacking) return;
         Vector3 position = transform.TransformPoint(new Vector3(0, 0, BackDepth + 2));
         Quaternion rotation = transform.rotation * Quaternion.Euler(0, 180, 0);
         if (back.transform.position != position || back.transform.rotation != rotation) back.transform.SetPositionAndRotation(position, rotation);
@@ -191,7 +196,7 @@ internal sealed class MenuBody : MonoBehaviour
         rear.worldCamera = front.worldCamera;
     }
 
-    private void OnEnable() { if (back != null) { Subscribe(); back.SetActive(true); } }
+    private void OnEnable() { if (back != null) { Subscribe(); back.SetActive(MenuDesignSettings.SolidBacking); } }
     private void OnDisable() { Unsubscribe(); if (back != null) back.SetActive(false); }
 
     private void OnDestroy()

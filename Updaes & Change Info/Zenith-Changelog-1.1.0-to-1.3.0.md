@@ -28,6 +28,8 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 
 ## Menu designs and solid backing
 
+- Added Menu Backing: Solid / Thin under Themes & Fonts. Thin removes the shell and rear branding; the choice saves across sessions.
+
 - Added Menu Design under Settings → Themes & Fonts, separate from the existing color-theme system.
 - OG keeps the original layout. Frame adds detached corner pieces, a wide Leave button, tall side arrows, eight standard rows and Discord/Home/Search icons along the bottom.
 - Existing Standard, Compact, Large and Grid layouts remain usable. Frame centers the category on the divider and uses a full-width Back row inside settings groups. The header Settings shortcut is exclusive to OG.
