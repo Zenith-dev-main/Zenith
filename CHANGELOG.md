@@ -23,6 +23,11 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 
 ## Menu designs and solid backing
 
+- ChudOS design hides the category/divider strip and shows the search icon beside its search text.
+- Frame corner brackets have more space around the panel, with room above the footer.
+- Solid backing uses matching control rounding and curve detail, more separation behind the UI, and no duplicate shell surfaces for controls inside the ChudOS panel.
+- Lucy mods and their bounce setting are update-locked. Entries remain visible and dimmed; clicking shows a notification. Saved state and direct menu commands cannot enable them.
+
 - Added Menu Backing: Solid / Thin under Themes & Fonts. Thin removes the shell and rear branding; the choice saves across sessions.
 
 - Added Menu Design under Settings → Themes & Fonts, separate from the existing color-theme system.
@@ -36,7 +41,7 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Added the supplied Z artwork to the rear, with v0.0.3 in the bottom-left when viewed from behind.
 - Rear branding uses an independent canvas, follows the menu pose and scale, and updates before each camera render. Front and rear UI use opposite facing checks.
 - Reuses mesh/material resources while the menu is open; design changes rebuild the shell only when geometry changes. Closing the menu cleans up its rear object and owned resources.
-- Added a profile registry ready for the next three designs. Only OG, Frame and ChudOS are selectable now; no unfinished placeholders are added.
+- Added a profile registry ready for the next five designs. Only OG, Frame and ChudOS are selectable now; no unfinished placeholders are added.
 
 ## Array list
 

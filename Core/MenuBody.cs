@@ -9,8 +9,8 @@ namespace Zenith.Core;
 
 internal sealed class MenuBody : MonoBehaviour
 {
-    internal const float FrontDepth = 2, BackDepth = 25;
-    private const int Steps = 8, Ring = 4 * (Steps + 1);
+    internal const float FrontDepth = 8, BackDepth = 31;
+    private const int Steps = 10, Ring = 4 * (Steps + 1);
     private readonly List<Vector3> vertices = new(2048);
     private readonly List<int> triangles = new(4096);
     private Mesh? mesh;
@@ -81,7 +81,7 @@ internal sealed class MenuBody : MonoBehaviour
         if (back.activeSelf != solid) back.SetActive(solid);
         if (!solid) return;
         var profile = MenuDesigns.Current;
-        Color shade = Color.Lerp(Main.MenuColor, Main.ButtonColor, 0.2f);
+        Color shade = Main.MenuColor;
         shade.a = 1;
         if (material != null && shade != color)
         {
@@ -98,17 +98,17 @@ internal sealed class MenuBody : MonoBehaviour
             vertices.Clear();
             triangles.Clear();
             Add(profile.Panel, profile.PanelRadius);
-            Add(profile.Leave, 30);
-            Add(profile.Discord, 30);
-            Add(profile.Search, 30);
-            Add(profile.Previous, 30);
-            Add(profile.Next, 30);
+            AddControl(profile.Leave);
+            AddControl(profile.Discord);
+            AddControl(profile.Search);
+            AddControl(profile.Previous);
+            AddControl(profile.Next);
             if (splitFooter)
             {
-                Add(MenuLayout.Settings, 30);
-                Add(MenuLayout.SmallHome, 30);
+                AddControl(MenuLayout.Settings);
+                AddControl(MenuLayout.SmallHome);
             }
-            else Add(profile.Home, 30);
+            else AddControl(profile.Home);
             foreach (Rect rect in profile.Decorations) Add(rect, 4);
             if (showKeyboard) Add(keyboardBounds, 36);
             mesh!.Clear();
@@ -123,6 +123,13 @@ internal sealed class MenuBody : MonoBehaviour
         logo.color = Main.TextColor;
         MenuWidgets.SetLabel(version, "v" + Constantss.Version, 25, false, Main.MutedTextColor);
         Sync();
+    }
+
+    private void AddControl(Rect rect)
+    {
+        Rect panel = MenuDesigns.Current.Panel;
+        if (rect.xMin >= panel.xMin && rect.xMax <= panel.xMax && rect.yMin >= panel.yMin && rect.yMax <= panel.yMax) return;
+        Add(rect, MenuLayout.ButtonRadius(rect, 30));
     }
 
     private void Add(Rect rect, float radius)

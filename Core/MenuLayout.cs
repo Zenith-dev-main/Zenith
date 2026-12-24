@@ -32,6 +32,8 @@ internal static class MenuLayout
             Mathf.Max(Width, Keyboard.xMax), Mathf.Max(Height, Keyboard.yMax));
     }
 
+    internal static float ButtonRadius(Rect bounds, float radius) => Mathf.Min(radius, bounds.height * 0.30f, bounds.width * 0.4f);
+
     internal static int PageSize(int layout) => MenuDesigns.Current.PageSize(layout);
 
     internal static Rect GetSlot(int index, int layout)

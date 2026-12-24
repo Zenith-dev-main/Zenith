@@ -47,8 +47,9 @@ public sealed class MenuButtonCollider : MonoBehaviour
         focused = false;
         gameObject.name = name;
         MenuWidgets.Place(face.rectTransform, bounds);
-        radius = Mathf.Min(style == Style.Key ? 13 : style == Style.Row ? MenuDesigns.Current.RowRadius : 30, bounds.height * 0.30f, bounds.width * 0.4f);
+        radius = MenuLayout.ButtonRadius(bounds, style == Style.Key ? 13 : style == Style.Row ? MenuDesigns.Current.RowRadius : 30);
 
+        bool searchLabel = icon == "Search" && title.Length > 0;
         bool small = bounds.width < 300;
         bool showHint = !string.IsNullOrWhiteSpace(controls);
         if (icon.Length > 0)
@@ -56,7 +57,8 @@ public sealed class MenuButtonCollider : MonoBehaviour
             float imageSize = icon switch { "Search" => 54, "Home" => 46, "discord" => 44, _ => 64 };
             if (MenuDesigns.Current.Docked && !MenuDesigns.Current.SearchBar && bounds.y >= 1000)
                 imageSize = Mathf.Min(bounds.width * 0.42f, bounds.height * 0.60f);
-            float imageX = style == Style.Home ? -96 : 0;
+            if (searchLabel) imageSize = 38;
+            float imageX = searchLabel ? bounds.width / 2 - 42 : style == Style.Home ? -96 : 0;
             if (image == null)
             {
                 image = MenuWidgets.Child(transform, "Icon").gameObject.AddComponent<RawImage>();
@@ -74,9 +76,11 @@ public sealed class MenuButtonCollider : MonoBehaviour
         if (showHint && bounds.height < 88) font = 27;
         if (showHint && bounds.height >= 88) font = small ? 26 : 34;
         if (style == Style.Home) padding = 130;
+        if (searchLabel) padding = 104;
         float hintHeight = showHint ? Mathf.Min(36, bounds.height * 0.4f) : 0;
         Label.rectTransform.sizeDelta = new Vector2(bounds.width - padding, bounds.height - hintHeight - (showHint ? 10 : 20));
-        Label.rectTransform.anchoredPosition = new Vector2(style == Style.Home ? 30 : 0, hintHeight / 2);
+        Label.rectTransform.anchoredPosition = new Vector2(searchLabel ? -24 : style == Style.Home ? 30 : 0, hintHeight / 2);
+        Label.alignment = searchLabel ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
         MenuWidgets.SetLabel(Label, title, font, true, TextColor);
         Label.enabled = title.Length > 0;
         if (showHint)
@@ -102,8 +106,9 @@ public sealed class MenuButtonCollider : MonoBehaviour
 
     public void RefreshAppearance()
     {
+        bool available = Interactive && !ButtonManager.UpdateLocked(RelatedButton);
         bool enabledToggle = RelatedButton?.Type == ButtonType.Toggle && RelatedButton.Enabled;
-        bool lit = Interactive && (active || enabledToggle || PressedUntil > 0);
+        bool lit = available && (active || enabledToggle || PressedUntil > 0);
         bool frame = style == Style.Home || style == Style.Frame || style == Style.Side;
         bool key = style == Style.Key;
         bool textOnly = key ? KeyboardSettings.Appearance == 2 : style == Style.Row && MenuThemes.ButtonStyle == 2;
@@ -121,7 +126,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
             ink = textOnly ? Color.Lerp(MenuOutlineColor, TextColor, 0.38f) : ActiveTextColor;
             line = frame ? 6 : 3;
         }
-        else if (!Interactive)
+        else if (!available)
         {
             ink = Color.Lerp(MenuColor, TextColor, 0.58f);
             edge = Color.Lerp(MenuColor, MenuOutlineColor, 0.58f);
@@ -158,6 +163,11 @@ public sealed class MenuButtonCollider : MonoBehaviour
     public void Press(bool? rightHand = null)
     {
         if (action == null || !IsMenuOpen || !isActiveAndEnabled) return;
+        if (ButtonManager.UpdateLocked(RelatedButton))
+        {
+            ButtonManager.Press(RelatedButton!);
+            return;
+        }
         PressedUntil = Time.unscaledTime + 0.25f;
         view.TrackPress(this);
         RefreshAppearance();

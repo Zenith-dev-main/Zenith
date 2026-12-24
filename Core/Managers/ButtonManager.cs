@@ -142,10 +142,20 @@ public static class ButtonManager
     }
     public static IEnumerable<string> GetCategories() => All.Select(b => CategoryManager.GroupName(b.Category)).Distinct(StringComparer.OrdinalIgnoreCase);
     public static IEnumerable<string> GetEnabledNames() => EnabledMods.Select(b => b.Name);
+    internal static bool UpdateLocked(ButtonData? button) => button?.Name is
+        "Summon Lucy" or "Despawn Lucy" or "Grab Lucy" or "Move Lucy Gun" or "Freeze Lucy" or "Pet Lucy" or "Lucy Physics" or "Lucy Physics Bounce";
+
+    private static bool CheckUpdateLock(ButtonData button)
+    {
+        if (!UpdateLocked(button)) return false;
+        if (!Restoring) OnNotification?.Invoke("Lucy mods are locked until a future update.");
+        return true;
+    }
+
     public static void Press(string name) { ButtonData? button = GetButton(name); if (button != null) Press(button); }
     public static void Press(ButtonData button)
     {
-        if (!All.Contains(button)) return;
+        if (!All.Contains(button) || CheckUpdateLock(button)) return;
         if (button.Type == ButtonType.Press && !Mods.Safety.SessionSafety.Allow(button)) return;
         if (button.Type == ButtonType.Press) Mods.Safety.SafetyJournal.Record("press", button.Name);
         if (button.Type == ButtonType.Toggle)
@@ -166,7 +176,7 @@ public static class ButtonManager
     public static void SetEnabled(ButtonData button, bool state)
     {
         if (!Initialized || !All.Contains(button) || button.Type != ButtonType.Toggle || button.Enabled == state) return;
-        if (state && !Mods.Safety.SessionSafety.Allow(button)) return;
+        if (state && (CheckUpdateLock(button) || !Mods.Safety.SessionSafety.Allow(button))) return;
         button.Enabled = state;
         Mods.Safety.SafetyJournal.Record(state ? "enable" : "disable", button.Name);
         if (state)
@@ -210,6 +220,7 @@ public static class ButtonManager
     public static bool SetOption(ButtonData button, int next)
     {
         if (!All.Contains(button) || button.Type != ButtonType.Option || next < 0 || next >= button.Attribute.Options.Length) return false;
+        if (CheckUpdateLock(button)) return false;
         if (next == button.OptionIndex) return true;
         button.OptionIndex = next;
         bool success = Execute(button.Run, button.Name);

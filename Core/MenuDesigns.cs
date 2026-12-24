@@ -37,15 +37,15 @@ internal static class MenuDesigns
         {
             Docked = true, PanelRadius = 28, RowRadius = 18, Gap = 12,
             Panel = new Rect(110, 116, 604, 874), Content = new Rect(136, 340, 552, 610), Leave = new Rect(132, 0, 560, 86),
-            Discord = new Rect(110, 1024, 168, 96), Home = new Rect(328, 1024, 168, 96), Search = new Rect(546, 1024, 168, 96),
+            Discord = new Rect(110, 1040, 168, 80), Home = new Rect(328, 1040, 168, 80), Search = new Rect(546, 1040, 168, 80),
             Previous = new Rect(0, 220, 96, 680), Next = new Rect(728, 220, 96, 680), Pages = new[] { 8, 10, 4, 8 },
             Decorations = new[]
             {
-                new Rect(86, 94, 88, 16), new Rect(86, 94, 16, 80),
-                new Rect(650, 94, 88, 16), new Rect(722, 94, 16, 80),
-                new Rect(86, 994, 88, 16), new Rect(86, 930, 16, 80),
-                new Rect(650, 994, 88, 16), new Rect(722, 930, 16, 80),
-                new Rect(206, 994, 412, 16)
+                new Rect(70, 78, 88, 16), new Rect(70, 78, 16, 80),
+                new Rect(666, 78, 88, 16), new Rect(738, 78, 16, 80),
+                new Rect(70, 1006, 88, 16), new Rect(70, 942, 16, 80),
+                new Rect(666, 1006, 88, 16), new Rect(738, 942, 16, 80),
+                new Rect(206, 1006, 412, 16)
             }
         },
         new("ChudOS")

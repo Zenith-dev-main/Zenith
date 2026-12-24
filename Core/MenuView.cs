@@ -99,7 +99,7 @@ internal sealed partial class MenuView
         bool searchBar = MenuDesigns.Current.SearchBar;
         bool customPage = PositionOpen || player || FlowColorsOpen || JarvisControlsOpen || warning;
         if (!searchBar || !customPage)
-            Button(MenuLayout.Search, searchBar ? "Search..." : "", warning ? null : ToggleSearch, Style.Frame, searchBar ? "" : "Search", search);
+            Button(MenuLayout.Search, searchBar ? "Search..." : "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
         Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
@@ -141,6 +141,11 @@ internal sealed partial class MenuView
         }
 
         Color edge = MenuOutlineColor;
+        if (MenuDesigns.Current.SearchBar)
+        {
+            divider.enabled = rightDivider.enabled = categoryLabel.enabled = false;
+            return;
+        }
         divider.enabled = true;
         Place(categoryLabel.rectTransform, new Rect(192, 291, 440, 44));
         divider.Style(3, edge, edge, edge, 0);
@@ -249,7 +254,7 @@ internal sealed partial class MenuView
                 _ => data.Name
             };
             name = T(name);
-            string controls = MenuSettings.ShowControls ? data.Attribute.Controls : "";
+            string controls = ButtonManager.UpdateLocked(data) ? "Update Locked" : MenuSettings.ShowControls ? data.Attribute.Controls : "";
             if (data.Type == ButtonType.Option)
             {
                 string option = data.Name == "Menu Language" ? data.Option : T(data.Option);
