@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
-// Native gadget member names verified against the installed game; reference: Malachi's Menu Reborn.
+
 using System.Reflection;
 using Zenith.Core.AGUI.GUIHelpers;
 using Zenith.Libraries;

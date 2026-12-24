@@ -1,0 +1,674 @@
+[
+  {
+    "name": "OG",
+    "docked": false,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 52,
+    "rowRadius": 23,
+    "gap": 20,
+    "panel": [
+      86,
+      116,
+      652,
+      874
+    ],
+    "content": [
+      122,
+      350,
+      580,
+      590
+    ],
+    "discord": [
+      86,
+      0,
+      94,
+      86
+    ],
+    "leave": [
+      214,
+      0,
+      396,
+      86
+    ],
+    "search": [
+      644,
+      0,
+      94,
+      86
+    ],
+    "previous": [
+      0,
+      366,
+      72,
+      374
+    ],
+    "next": [
+      752,
+      366,
+      72,
+      374
+    ],
+    "home": [
+      202,
+      1028,
+      420,
+      92
+    ],
+    "pages": [
+      5,
+      7,
+      3,
+      8
+    ],
+    "decorations": []
+  },
+  {
+    "name": "Frame",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 28,
+    "rowRadius": 18,
+    "gap": 12,
+    "panel": [
+      110,
+      116,
+      604,
+      874
+    ],
+    "content": [
+      136,
+      340,
+      552,
+      610
+    ],
+    "discord": [
+      110,
+      1040,
+      168,
+      80
+    ],
+    "leave": [
+      132,
+      0,
+      560,
+      86
+    ],
+    "search": [
+      546,
+      1040,
+      168,
+      80
+    ],
+    "previous": [
+      0,
+      220,
+      96,
+      680
+    ],
+    "next": [
+      728,
+      220,
+      96,
+      680
+    ],
+    "home": [
+      328,
+      1040,
+      168,
+      80
+    ],
+    "pages": [
+      8,
+      10,
+      4,
+      8
+    ],
+    "decorations": [
+      [
+        70,
+        78,
+        88,
+        16
+      ],
+      [
+        70,
+        78,
+        16,
+        80
+      ],
+      [
+        666,
+        78,
+        88,
+        16
+      ],
+      [
+        738,
+        78,
+        16,
+        80
+      ],
+      [
+        70,
+        1006,
+        88,
+        16
+      ],
+      [
+        70,
+        942,
+        16,
+        80
+      ],
+      [
+        666,
+        1006,
+        88,
+        16
+      ],
+      [
+        738,
+        942,
+        16,
+        80
+      ],
+      [
+        206,
+        1006,
+        412,
+        16
+      ]
+    ]
+  },
+  {
+    "name": "ChudOS",
+    "docked": true,
+    "searchBar": true,
+    "leaveText": "Disconnect",
+    "panelRadius": 8,
+    "rowRadius": 5,
+    "gap": 20,
+    "panel": [
+      86,
+      0,
+      652,
+      1120
+    ],
+    "content": [
+      122,
+      434,
+      580,
+      536
+    ],
+    "discord": [
+      616,
+      24,
+      86,
+      88
+    ],
+    "leave": [
+      122,
+      24,
+      474,
+      88
+    ],
+    "search": [
+      122,
+      340,
+      580,
+      74
+    ],
+    "previous": [
+      122,
+      1028,
+      100,
+      72
+    ],
+    "next": [
+      602,
+      1028,
+      100,
+      72
+    ],
+    "home": [
+      242,
+      1028,
+      340,
+      72
+    ],
+    "pages": [
+      4,
+      6,
+      3,
+      8
+    ],
+    "decorations": []
+  },
+  {
+    "name": "Classic",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 8,
+    "rowRadius": 5,
+    "gap": 12,
+    "panel": [
+      86,
+      100,
+      652,
+      920
+    ],
+    "content": [
+      122,
+      434,
+      580,
+      546
+    ],
+    "discord": [
+      86,
+      1040,
+      120,
+      80
+    ],
+    "leave": [
+      132,
+      0,
+      560,
+      86
+    ],
+    "search": [
+      618,
+      1040,
+      120,
+      80
+    ],
+    "previous": [
+      122,
+      316,
+      580,
+      46
+    ],
+    "next": [
+      122,
+      370,
+      580,
+      46
+    ],
+    "home": [
+      222,
+      1040,
+      380,
+      80
+    ],
+    "pages": [
+      6,
+      8,
+      4,
+      8
+    ],
+    "decorations": [],
+    "concept": true,
+    "description": "A traditional rectangular menu with full-width page buttons above the list.",
+    "homeLabel": true,
+    "title": [
+      122,
+      118,
+      580,
+      98
+    ],
+    "status": [
+      122,
+      214,
+      580,
+      46
+    ],
+    "categoryLine": [
+      122,
+      268,
+      580,
+      36
+    ]
+  },
+  {
+    "name": "Compact",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 8,
+    "rowRadius": 5,
+    "gap": 10,
+    "panel": [
+      86,
+      100,
+      652,
+      920
+    ],
+    "content": [
+      122,
+      380,
+      580,
+      600
+    ],
+    "discord": [
+      86,
+      1040,
+      120,
+      80
+    ],
+    "leave": [
+      132,
+      0,
+      560,
+      86
+    ],
+    "search": [
+      618,
+      1040,
+      120,
+      80
+    ],
+    "previous": [
+      122,
+      316,
+      282,
+      46
+    ],
+    "next": [
+      420,
+      316,
+      282,
+      46
+    ],
+    "home": [
+      222,
+      1040,
+      380,
+      80
+    ],
+    "pages": [
+      8,
+      10,
+      5,
+      8
+    ],
+    "decorations": [],
+    "concept": true,
+    "description": "Classic with ten tighter rows and the page buttons together above the list.",
+    "homeLabel": true,
+    "title": [
+      122,
+      118,
+      580,
+      98
+    ],
+    "status": [
+      122,
+      214,
+      580,
+      46
+    ],
+    "categoryLine": [
+      122,
+      268,
+      580,
+      36
+    ]
+  },
+  {
+    "name": "Dock",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 8,
+    "rowRadius": 5,
+    "gap": 12,
+    "panel": [
+      86,
+      0,
+      652,
+      1120
+    ],
+    "content": [
+      122,
+      354,
+      580,
+      620
+    ],
+    "discord": [
+      122,
+      32,
+      94,
+      72
+    ],
+    "leave": [
+      226,
+      35,
+      372,
+      66
+    ],
+    "search": [
+      608,
+      32,
+      94,
+      72
+    ],
+    "previous": [
+      122,
+      1010,
+      100,
+      74
+    ],
+    "next": [
+      602,
+      1010,
+      100,
+      74
+    ],
+    "home": [
+      242,
+      1010,
+      340,
+      74
+    ],
+    "pages": [
+      6,
+      8,
+      4,
+      8
+    ],
+    "decorations": [],
+    "concept": true,
+    "description": "Classic with its utility buttons inside the top of the panel and paging along the bottom.",
+    "homeLabel": true,
+    "title": [
+      122,
+      124,
+      580,
+      110
+    ],
+    "status": [
+      122,
+      238,
+      580,
+      48
+    ],
+    "categoryLine": [
+      122,
+      300,
+      580,
+      36
+    ]
+  },
+  {
+    "name": "Rounded",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 24,
+    "rowRadius": 16,
+    "gap": 14,
+    "panel": [
+      86,
+      100,
+      652,
+      920
+    ],
+    "content": [
+      122,
+      332,
+      580,
+      580
+    ],
+    "discord": [
+      86,
+      1040,
+      120,
+      80
+    ],
+    "leave": [
+      132,
+      0,
+      560,
+      86
+    ],
+    "search": [
+      618,
+      1040,
+      120,
+      80
+    ],
+    "previous": [
+      122,
+      932,
+      282,
+      48
+    ],
+    "next": [
+      420,
+      932,
+      282,
+      48
+    ],
+    "home": [
+      222,
+      1040,
+      380,
+      80
+    ],
+    "pages": [
+      5,
+      7,
+      3,
+      8
+    ],
+    "decorations": [],
+    "concept": true,
+    "description": "Classic with slightly softer corners and page buttons directly below the list.",
+    "homeLabel": true,
+    "title": [
+      122,
+      118,
+      580,
+      98
+    ],
+    "status": [
+      122,
+      214,
+      580,
+      46
+    ],
+    "categoryLine": [
+      122,
+      268,
+      580,
+      36
+    ]
+  },
+  {
+    "name": "Flat",
+    "docked": true,
+    "searchBar": false,
+    "leaveText": "Leave",
+    "panelRadius": 8,
+    "rowRadius": 5,
+    "gap": 12,
+    "panel": [
+      86,
+      0,
+      652,
+      1120
+    ],
+    "content": [
+      122,
+      332,
+      580,
+      646
+    ],
+    "discord": [
+      214,
+      1028,
+      80,
+      72
+    ],
+    "leave": [
+      132,
+      17,
+      560,
+      86
+    ],
+    "search": [
+      530,
+      1028,
+      80,
+      72
+    ],
+    "previous": [
+      122,
+      1028,
+      80,
+      72
+    ],
+    "next": [
+      622,
+      1028,
+      80,
+      72
+    ],
+    "home": [
+      306,
+      1028,
+      212,
+      72
+    ],
+    "pages": [
+      6,
+      8,
+      4,
+      8
+    ],
+    "decorations": [],
+    "concept": true,
+    "description": "Classic as one plain panel, with all five navigation buttons in a single footer.",
+    "homeLabel": false,
+    "title": [
+      122,
+      118,
+      580,
+      98
+    ],
+    "status": [
+      122,
+      214,
+      580,
+      46
+    ],
+    "categoryLine": [
+      122,
+      268,
+      580,
+      36
+    ]
+  }
+]

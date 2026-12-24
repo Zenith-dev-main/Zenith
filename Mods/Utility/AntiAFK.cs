@@ -1,4 +1,4 @@
-﻿using Zenith.Core.Managers;
+using Zenith.Core.Managers;
 using Zenith.Stuff;
 using GorillaNetworking;
 
@@ -28,5 +28,3 @@ public static class AntiAFK
         afkController = null;
     }
 }
-
-// hello i love mercyxz

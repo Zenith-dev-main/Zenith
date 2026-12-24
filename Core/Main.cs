@@ -53,6 +53,8 @@ public partial class Main : MonoBehaviour
         ButtonManager.OnButtonsChanged += RequestRefresh;
         SoundboardManager.Changed += RequestRefresh;
         if (ButtonManager.GetButton("Head Pats") != null) gameObject.AddComponent<HeadPatRuntime>();
+        gameObject.AddComponent<Mods.Fun.FogRuntime>();
+        if (ButtonManager.GetButton("Vape") != null) gameObject.AddComponent<Mods.Fun.VapeRuntime>();
         if (ButtonManager.GetButton("Networked Holdables") != null) gameObject.AddComponent<Mods.Holdables.SharedHoldables>();
         InitializeDesktopInput();
         PortBindings.Refresh();
@@ -293,6 +295,7 @@ public partial class Main : MonoBehaviour
     public static void RemoveMenu()
     {
         if (IsMenuOpen) MenuPreferences.Save();
+        DesignStore.Blur();
         CloseJarvisControls();
         CloseFlowColors();
         IsMenuOpen = false;

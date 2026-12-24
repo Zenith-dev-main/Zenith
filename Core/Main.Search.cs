@@ -32,7 +32,8 @@ public partial class Main
         if (keyboard.escapeKey.wasPressedThisFrame) BlurTextInput();
         else if (keyboard.enterKey.wasPressedThisFrame)
         {
-            if (JarvisTyping) SendJarvisInput();
+            if (DesignStore.Typing) DesignStore.Key("Done");
+            else if (JarvisTyping) SendJarvisInput();
             else SearchManager.Blur();
         }
         else if (keyboard.backspaceKey.wasPressedThisFrame) InputKey("Del");
@@ -79,7 +80,7 @@ internal sealed partial class MenuView
 
         float width = columns * pitch - gap;
         float height = (count + 1) * step - gap;
-        Rect box = MenuLayout.PlaceKeyboard(width + 2 * padding, height + 2 * padding + header, KeyboardSettings.Placement);
+        Rect box = MenuLayout.PlaceKeyboard(width + 2 * padding, height + 2 * padding + header, DesignStore.Typing ? 2 : KeyboardSettings.Placement);
         Place(keyboard.rectTransform, box);
         keyboard.Style(36 * size, Main.MenuColor, Main.MenuColor, Main.MenuOutlineColor, 5);
         float left = box.x + padding;
@@ -88,7 +89,7 @@ internal sealed partial class MenuView
         {
             Place(keyboardTitle.rectTransform, new Rect(left, top, width, 50 * size));
             Place(keyboardQuery.rectTransform, new Rect(left, top + 52 * size, width, 40 * size));
-            SetLabel(keyboardTitle, TranslationManager.T(JarvisTyping ? "Jarvis" : "Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
+            SetLabel(keyboardTitle, TranslationManager.T(DesignStore.Typing ? DesignStore.InputLabel : JarvisTyping ? "Jarvis" : "Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
             SetLabel(keyboardQuery, InputText.Length == 0 ? TranslationManager.T(JarvisTyping ? "Type a request" : "Search") + "..." : InputText,
                 Mathf.RoundToInt(28 * size), false, Main.MutedTextColor);
             top += header;

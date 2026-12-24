@@ -10,7 +10,7 @@ namespace Zenith.Core.Managers;
 
 public sealed class MenuButtonCollider : MonoBehaviour
 {
-    internal enum Style { Row, Frame, Key, Home, Side }
+    internal enum Style { Row, Frame, Key, Home, Side, Editor }
     internal Rect Bounds { get; private set; }
     internal bool Interactive => action != null;
     public ButtonManager.ButtonData? RelatedButton;
@@ -55,7 +55,13 @@ public sealed class MenuButtonCollider : MonoBehaviour
         if (icon.Length > 0)
         {
             float imageSize = icon switch { "Search" => 54, "Home" => 46, "discord" => 44, _ => 64 };
-            if (MenuDesigns.Current.Docked && !MenuDesigns.Current.SearchBar && bounds.y >= 1000)
+            if (MenuDesigns.Current.Concept)
+            {
+                if (icon == "Home") imageSize = MenuDesigns.Current.HomeLabel ? 46 : 48;
+                else if (icon is "Arrow_Left" or "Arrow_Right")
+                    imageSize = Mathf.Min(64, bounds.width * 0.65f, bounds.height * 0.65f);
+            }
+            else if (MenuDesigns.Current.Docked && !MenuDesigns.Current.SearchBar && bounds.y >= 1000)
                 imageSize = Mathf.Min(bounds.width * 0.42f, bounds.height * 0.60f);
             if (searchLabel) imageSize = 38;
             float imageX = searchLabel ? bounds.width / 2 - 42 : style == Style.Home ? -96 : 0;
@@ -106,6 +112,15 @@ public sealed class MenuButtonCollider : MonoBehaviour
 
     public void RefreshAppearance()
     {
+        if (style == Style.Editor || style == Style.Key && DesignStore.Typing)
+        {
+            Color fill = new(.14f,.12f,.2f);
+            if (focused || PressedUntil > 0) fill = new Color(.35f,.22f,.55f);
+            face.enabled = true; face.Style(14,fill,fill,Color.white,0);
+            Label.color = Interactive ? Color.white : Color.gray;
+            if (hint != null) hint.color = Label.color;
+            return;
+        }
         bool available = Interactive && !ButtonManager.UpdateLocked(RelatedButton);
         bool enabledToggle = RelatedButton?.Type == ButtonType.Toggle && RelatedButton.Enabled;
         bool lit = available && (active || enabledToggle || PressedUntil > 0);
@@ -118,7 +133,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
         Color edge = frame || outline ? MenuOutlineColor : Color.Lerp(ButtonColor, TextColor, 0.055f);
         Color ink = accent ? MenuThemes.Current.OnAccent : TextColor;
         if (accent) shade = MenuOutlineColor;
-        float line = frame ? 6 : outline ? 3 : 2;
+        float line = DesignStore.Active is {} customLine ? customLine.Number("rows.outlineWidth") : frame ? 6 : outline ? 3 : 2;
         if (lit)
         {
             edge = Color.Lerp(MenuOutlineColor, TextColor, 0.13f);

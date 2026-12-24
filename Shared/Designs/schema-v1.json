@@ -1,0 +1,613 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.zenith-menu.org/schemas/design-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "baseDesign",
+    "canvas",
+    "physicalSize",
+    "panel",
+    "rows",
+    "navigation",
+    "header",
+    "placement",
+    "backing",
+    "appearance",
+    "back",
+    "decorations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [
+        1
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^custom:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "baseDesign": {
+      "type": "string",
+      "enum": [
+        "OG",
+        "Frame",
+        "ChudOS",
+        "Classic",
+        "Compact",
+        "Dock",
+        "Rounded",
+        "Flat"
+      ]
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "enum": [
+            824
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "enum": [
+            1120
+          ]
+        }
+      }
+    },
+    "physicalSize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "widthMetres",
+        "heightMetres"
+      ],
+      "properties": {
+        "widthMetres": {
+          "type": "number",
+          "minimum": 0.12,
+          "maximum": 0.6
+        },
+        "heightMetres": {
+          "type": "number",
+          "minimum": 0.16,
+          "maximum": 0.8
+        }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rect",
+        "radius"
+      ],
+      "properties": {
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 140
+        }
+      }
+    },
+    "rows": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rect",
+        "shape",
+        "radius",
+        "gap",
+        "pages",
+        "outlines",
+        "outlineWidth"
+      ],
+      "properties": {
+        "rect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "shape": {
+          "type": "string",
+          "enum": [
+            "rounded",
+            "rectangle",
+            "capsule"
+          ]
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 140
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 12
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "outlines": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "on",
+            "off"
+          ]
+        },
+        "outlineWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        }
+      }
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discord",
+        "leave",
+        "search",
+        "previous",
+        "next",
+        "home",
+        "homeLabel",
+        "searchBar",
+        "leaveText"
+      ],
+      "properties": {
+        "discord": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "leave": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "search": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "previous": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "home": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "homeLabel": {
+          "type": "boolean"
+        },
+        "searchBar": {
+          "type": "boolean"
+        },
+        "leaveText": {
+          "type": "string",
+          "enum": [
+            "Leave",
+            "Disconnect"
+          ]
+        }
+      }
+    },
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "status",
+        "categoryRect",
+        "showCategory",
+        "showFps",
+        "showPage"
+      ],
+      "properties": {
+        "title": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rect",
+            "size",
+            "visible"
+          ],
+          "properties": {
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1120
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "size": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 100
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          }
+        },
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rect",
+            "size"
+          ],
+          "properties": {
+            "rect": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1120
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "size": {
+              "type": "number",
+              "minimum": 16,
+              "maximum": 48
+            }
+          }
+        },
+        "categoryRect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "showCategory": {
+          "type": "boolean"
+        },
+        "showFps": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "on",
+            "off"
+          ]
+        },
+        "showPage": {
+          "type": "boolean"
+        }
+      }
+    },
+    "placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "useSavedAlignment",
+        "offsetMetres",
+        "rotationDegrees"
+      ],
+      "properties": {
+        "useSavedAlignment": {
+          "type": "boolean"
+        },
+        "offsetMetres": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -0.5,
+            "maximum": 0.5
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rotationDegrees": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "backing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "thicknessMetres"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "thin"
+          ]
+        },
+        "thicknessMetres": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 0.03
+        }
+      }
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "theme",
+        "font",
+        "buttonStyle",
+        "colors",
+        "shader"
+      ],
+      "properties": {
+        "theme": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "Zenith",
+            "Studio",
+            "Coast",
+            "Ember",
+            "Sakura",
+            "Glacier",
+            "Terminal",
+            "Paper",
+            "Original"
+          ]
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "Original",
+            "Segoe UI",
+            "Verdana",
+            "Consolas"
+          ]
+        },
+        "buttonStyle": {
+          "type": "string",
+          "enum": [
+            "inherit",
+            "Filled",
+            "Outline",
+            "Text Only"
+          ]
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "panel",
+            "button",
+            "accent",
+            "pressed",
+            "text",
+            "muted"
+          ],
+          "properties": {
+            "panel": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            },
+            "button": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            },
+            "accent": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            },
+            "pressed": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            },
+            "muted": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^#[0-9a-fA-F]{8}$",
+              "maxLength": 9
+            }
+          }
+        },
+        "shader": {
+          "type": "string",
+          "enum": [
+            "inherit"
+          ]
+        }
+      }
+    },
+    "back": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "logo",
+        "logoRect",
+        "text",
+        "textRect",
+        "showVersion",
+        "versionRect"
+      ],
+      "properties": {
+        "logo": {
+          "type": "string",
+          "enum": [
+            "ZenithBack",
+            "none"
+          ]
+        },
+        "logoRect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "textRect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "showVersion": {
+          "type": "boolean"
+        },
+        "versionRect": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1120
+          },
+          "minItems": 4,
+          "maxItems": 4
+        }
+      }
+    },
+    "decorations": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1120
+        },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "minItems": 0,
+      "maxItems": 16
+    }
+  }
+}

@@ -84,13 +84,18 @@ internal sealed partial class MenuView
         bool search = SearchManager.Active;
         KeyboardVisible = showKeyboard && TextInputActive;
         Color edge = MenuOutlineColor;
-        Place(panel.rectTransform, MenuLayout.Panel);
-        panel.Style(MenuDesigns.Current.PanelRadius, Color.Lerp(MenuColor, ButtonColor, 0.13f), MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
+        MenuDesignProfile profile = MenuDesigns.Current;
+        Place(panel.rectTransform, profile.Panel);
+        Color panelTop = profile.Concept ? MenuColor : Color.Lerp(MenuColor, ButtonColor, 0.13f);
+        panel.Style(profile.PanelRadius, panelTop, MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
+        Place(title.rectTransform, profile.Title);
+        Place(info.rectTransform, profile.Status);
         keyboard.enabled = KeyboardVisible;
         keyboardTitle.enabled = keyboardQuery.enabled = KeyboardVisible && KeyboardSettings.Panel;
 
-        SetLabel(title, Constantss.MenuName, 82, true, TextColor);
-        SetLabel(info, "", 29, false, MutedTextColor, false);
+        SetLabel(title, Constantss.MenuName, DesignStore.Active is {} activeTitle ? (int)activeTitle.Number("header.title.size") : 82, true, TextColor);
+        title.enabled = DesignStore.Active?.Flag("header.title.visible") ?? true;
+        SetLabel(info, "", DesignStore.Active is {} activeStatus ? (int)activeStatus.Number("header.status.size") : 29, false, MutedTextColor, false);
         Status(fps);
         CategoryHeader(player, search, home);
         empty.enabled = false;
@@ -103,13 +108,18 @@ internal sealed partial class MenuView
         Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
-        bool splitFooter = !MenuDesigns.Current.Docked && !warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0);
+        bool splitFooter = !profile.Docked && !warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0);
         if (splitFooter)
         {
             Button(MenuLayout.Settings, settingsGroup ? CategoryManager.CurrentCategory == SettingsGroups.Flow ? "Back to Array List" : "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
             Button(MenuLayout.SmallHome, "Home", GoHome, Style.Home, "Home");
         }
-        else if (MenuDesigns.Current.Docked)
+        else if (profile.Concept)
+        {
+            if (profile.HomeLabel) Button(MenuLayout.Home, "Home", GoHome, Style.Home, "Home");
+            else Button(MenuLayout.Home, "", GoHome, Style.Frame, "Home");
+        }
+        else if (profile.Docked)
         {
             Button(MenuLayout.Home, searchBar ? "Home" : "", GoHome, searchBar ? Style.Home : Style.Frame, "Home");
         }
@@ -125,6 +135,7 @@ internal sealed partial class MenuView
         SetPlayerVisible(player);
         if (colorPreview != null) colorPreview.enabled = FlowColorsOpen;
         SetJarvisVisible(JarvisControlsOpen);
+        StudioControls();
         if (KeyboardVisible) KeyboardKeys();
         for (int i = used; i < buttons.Count; i++)
             if (buttons[i].gameObject.activeSelf) buttons[i].gameObject.SetActive(false);
@@ -141,26 +152,31 @@ internal sealed partial class MenuView
         }
 
         Color edge = MenuOutlineColor;
-        if (MenuDesigns.Current.SearchBar)
+        Rect line = MenuDesigns.Current.CategoryLine;
+        if (MenuDesigns.Current.SearchBar || DesignStore.Active?.Flag("header.showCategory") == false)
         {
             divider.enabled = rightDivider.enabled = categoryLabel.enabled = false;
             return;
         }
+        float centerX = line.x + line.width * 0.5f;
+        float lineY = line.y + line.height * 0.5f - 3f;
+        float labelWidth = Mathf.Min(440f, line.width);
+        Place(categoryLabel.rectTransform, new Rect(centerX - labelWidth * 0.5f, line.y, labelWidth, line.height));
         divider.enabled = true;
-        Place(categoryLabel.rectTransform, new Rect(192, 291, 440, 44));
         divider.Style(3, edge, edge, edge, 0);
+        rightDivider.Style(3, edge, edge, edge, 0);
         categoryLabel.enabled = rightDivider.enabled = name.Length > 0;
         if (!categoryLabel.enabled)
         {
-            Place(divider.rectTransform, new Rect(122, 310, 580, 6));
+            float y = MenuDesigns.Current.Concept ? line.y + 19 : lineY;
+            Place(divider.rectTransform, new Rect(line.x, y, line.width, 6));
             return;
         }
 
         SetLabel(categoryLabel, name, 28, true, TextColor);
-        float width = 270 - Mathf.Min(440, categoryLabel.preferredWidth) * 0.5f;
-        Place(divider.rectTransform, new Rect(122, 310, width, 6));
-        Place(rightDivider.rectTransform, new Rect(702 - width, 310, width, 6));
-        rightDivider.Style(3, edge, edge, edge, 0);
+        float width = Mathf.Max(0, line.width * 0.5f - 20f - Mathf.Min(labelWidth, categoryLabel.preferredWidth) * 0.5f);
+        Place(divider.rectTransform, new Rect(line.x, lineY, width, 6));
+        Place(rightDivider.rectTransform, new Rect(line.xMax - width, lineY, width, 6));
     }
 
     internal void Status(int fps)
@@ -183,7 +199,9 @@ internal sealed partial class MenuView
         }
         string page = SoundboardControlOpen ? T("Soundboard") : $"{T("Page")}: {CategoryManager.PageNumber + 1} / {CategoryManager.TotalPages}";
         string left = SearchManager.Active ? $"{SearchManager.Results.Count} {T("results")}" : fps <= 0 ? "FPS: --" : $"FPS: {fps}";
-        info.text = !MenuSettings.ShowFps && !SearchManager.Active ? page : left + "    |    " + page;
+        bool showFps = DesignStore.Active?.Text("header.showFps") switch { "on" => true, "off" => false, _ => MenuSettings.ShowFps };
+        bool showPage = DesignStore.Active?.Flag("header.showPage") ?? true;
+        info.text = (showFps || SearchManager.Active ? left : "") + (showPage ? (showFps || SearchManager.Active ? "    |    " : "") + page : "");
     }
 
     private void Categories()
@@ -206,10 +224,10 @@ internal sealed partial class MenuView
     private void DetectedWarning()
     {
         empty.enabled = true;
-        Place(empty.rectTransform, new Rect(130, 382, 564, 288));
+        Place(empty.rectTransform, MenuDesigns.MapContent(new Rect(130, 382, 564, 288)));
         SetLabel(empty, T("Open the Detected category?") + "\n\n" + T("These are buggy or detected mods. They may stop working or cause an account ban. Continue?"), 34, true, new Color(1f, 0.48f, 0.5f));
-        Button(new Rect(122, 732, 278, 100), "Yes", () => CategoryManager.ConfirmDetected(true));
-        Button(new Rect(424, 732, 278, 100), "No", () => CategoryManager.ConfirmDetected(false));
+        Button(MenuDesigns.MapContent(new Rect(122, 732, 278, 100)), "Yes", () => CategoryManager.ConfirmDetected(true));
+        Button(MenuDesigns.MapContent(new Rect(424, 732, 278, 100)), "No", () => CategoryManager.ConfirmDetected(false));
     }
 
     private void Entries()
@@ -233,7 +251,7 @@ internal sealed partial class MenuView
                 _ => "No buttons yet"
             };
             empty.enabled = true;
-            Place(empty.rectTransform, new Rect(152, 486, 520, 240));
+            Place(empty.rectTransform, MenuDesigns.MapContent(new Rect(152, 486, 520, 240)));
             SetLabel(empty, T(message), 31, false, MutedTextColor);
         }
         for (int i = 0; i < entries.Count; i++)
@@ -242,7 +260,7 @@ internal sealed partial class MenuView
             Rect slot = MenuLayout.GetSlot(i + start, MenuThemes.Layout);
             if (data.Type == ButtonType.Option)
             {
-                Button(MenuLayout.Option(slot, -1), "−", () => ButtonManager.PressOption(data, -1), data: data);
+                Button(MenuLayout.Option(slot, -1), "âˆ’", () => ButtonManager.PressOption(data, -1), data: data);
                 Button(MenuLayout.Option(slot, 1), "+", () => ButtonManager.PressOption(data, 1), data: data);
                 slot = MenuLayout.Option(slot, 0);
             }

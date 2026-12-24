@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
-// Inspired by the visual-only idea in PurpleMoonieee-Real/GorillaLegs.
+
 
 using Zenith.Core.Managers;
 using Zenith.Libraries.Notifications;

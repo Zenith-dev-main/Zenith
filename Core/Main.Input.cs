@@ -91,7 +91,7 @@ public partial class Main
         if (!DesktopOpen() || View == null) return false;
         var camera = DesktopCamera();
         if (camera == null || !DesktopPoint(camera, new Vector2(gui.x, Screen.height - gui.y), out var point)) return false;
-        return MenuLayout.Panel.Contains(point) || View.KeyboardVisible && MenuLayout.Keyboard.Contains(point)
+        return DesignStore.Open && new Rect(880,0,650,1120).Contains(point) || MenuLayout.Panel.Contains(point) || View.KeyboardVisible && MenuLayout.Keyboard.Contains(point)
             || MenuLayout.Discord.Contains(point) || MenuLayout.Leave.Contains(point) || MenuLayout.Search.Contains(point)
             || MenuLayout.Previous.Contains(point) || MenuLayout.Next.Contains(point) || point.y >= MenuLayout.Home.y && View.Hit(point) != null;
     }
@@ -115,7 +115,7 @@ public partial class Main
         if (scale <= 0 || float.IsInfinity(scale) || float.IsNaN(scale)) return;
         Vector3 pos = DesktopPosition;
         pos.z = depth;
-        if (View.KeyboardVisible)
+        if (View.KeyboardVisible || DesignStore.Open)
         {
             pos.x = (MenuLayout.Width / 2 - bounds.center.x) * scale;
             pos.y = (bounds.center.y - MenuLayout.Height / 2) * scale;
@@ -237,6 +237,8 @@ public partial class Main
             menu.localPosition = new Vector3(pose.X, pose.Y, pose.Z);
             menu.localRotation = Rotation(pose.Rotation);
             menu.localScale = Vector3.one * (pose.Scale * (MenuSettings.Size / pose.SizeFactor));
+            StudioBaseScale = menu.localScale;
+            ApplyStudioPlacement();
             return;
         }
 
@@ -245,6 +247,7 @@ public partial class Main
         PalmOffset = useOffsets ? new Vector3(-pos.Side, pos.Height, -0.068f - pos.Distance) : Vector3.back * 0.068f;
         PalmTurn = useOffsets ? Quaternion.Euler(PalmSettings.Angle(pos.Pitch), PalmSettings.Angle(pos.Yaw), PalmSettings.Angle(pos.Roll)) : Quaternion.identity;
         menu.localScale = Vector3.one * (0.00044f * MenuSettings.Size * (useOffsets ? pos.Size : 1f));
+        StudioBaseScale = menu.localScale;
         bool useBase = preset || (mode == MenuSettings.Alignment.Position && !recenter);
         if (useBase && pos.BaseRotation != null)
         {
@@ -261,6 +264,23 @@ public partial class Main
         Transform menu = MenuMain!.transform;
         menu.localRotation = PalmBase * PalmTurn;
         menu.localPosition = VRMenuPosition + PalmBase * PalmOffset;
+        ApplyStudioPlacement();
+    }
+
+    private static Vector3 StudioBaseScale = Vector3.one * .00044f;
+
+    private static void ApplyStudioPlacement()
+    {
+        if (MenuMain == null || OnPC || DesignStore.Active is not {} doc) return;
+        var menu = MenuMain.transform;
+        if (!doc.UseSavedAlignment)
+        {
+            menu.localPosition = VRMenuPosition + Vector3.back * .068f;
+            menu.localRotation = PalmBase;
+        }
+        menu.localPosition += doc.Offset;
+        menu.localRotation *= Quaternion.Euler(doc.Angles);
+        menu.localScale = StudioBaseScale * (doc.PhysicalScale);
     }
 
     private static void HandInput()

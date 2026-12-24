@@ -1,0 +1,13 @@
+{
+  "builtins.json": "72e0c8cd938e75d4b6b3748ec663a05d4ad2fc3a0759cc2d86ec408795ecb84a",
+  "fixtures/ChudOS.json": "0bf8ad930e7d6515ed60134c86199bd5603f80668da07042749a613a23917149",
+  "fixtures/Classic.json": "8c72b17df4af309b8624b0399cc0188a2c9256176a1d5504012daf928070379a",
+  "fixtures/Compact.json": "5a97693b0093437c0950f19d33abed1d0392492ee24f55a688ff45abcd3724c0",
+  "fixtures/Dock.json": "44b884dfe0b5a59f228517b66509aa7c127121fff57757eb5f34e5258568a1c4",
+  "fixtures/Flat.json": "5dd6f9c7a7b282b9612fa5e134c059c3e13715001b88ed990c9e0650d496dff3",
+  "fixtures/Frame.json": "1bc77b5f4c2a2b220511ba64cfbc38e8ac5d9c55df62007dc8e8ff3d44478d5e",
+  "fixtures/OG.json": "858a3b31367487b33c35b4c0d3cd562411c37c5cf057acca2d24b5a99169ad0a",
+  "fixtures/Rounded.json": "341dc894b95a6d60289bfd5daadec53daff39103f9ab065f326f0d6a4a6377f5",
+  "manifest.json": "cb59cbbdff9542c412cea076326c7bde4e26fa83e73ab7e96c3b2e9b26242a79",
+  "schema-v1.json": "b8e6a84d2216007632ae8c4833b52d1cfa3b7df574bea0c359c5e9827a475f37"
+}

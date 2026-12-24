@@ -48,8 +48,10 @@ public static class MenuThemes
     private static int SelectedTheme;
     private static ButtonManager.ButtonData? OutlineButton;
     public static Palette Current => Palettes[SelectedTheme];
-    public static bool ShowOutlines => OutlineButton?.Enabled == true;
-    public static int ButtonStyle { get; private set; }
+    public static bool ShowOutlines => DesignStore.Outlines(OutlineButton?.Enabled == true);
+    private static int StoredButtonStyle;
+    public static int ButtonStyle { get => DesignStore.Option("appearance.buttonStyle", ButtonStyles, StoredButtonStyle); private set => StoredButtonStyle = value; }
+    internal static Palette? Find(string name) => Palettes.FirstOrDefault(p => p.Name == name);
     public static int Layout { get; private set; }
     private static string PreferencesPath => Path.Combine(FileManager.RootFolder, "appearance.json");
 
@@ -148,9 +150,9 @@ public static class MenuThemes
             var appearance = new Appearance
             {
                 Theme = Current.Name,
-                Buttons = ButtonStyles[ButtonStyle],
+                Buttons = ButtonStyles[StoredButtonStyle],
                 Layout = Layouts[Layout],
-                ShowOutlines = ShowOutlines
+                ShowOutlines = OutlineButton?.Enabled == true
             };
             File.WriteAllText(temporary, JsonUtility.ToJson(appearance, true), new System.Text.UTF8Encoding(false));
             if (File.Exists(PreferencesPath)) File.Replace(temporary, PreferencesPath, null);

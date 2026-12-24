@@ -48,7 +48,7 @@ internal sealed partial class MenuView
         for (int i = 0; i < JarvisTabs.Length; i++)
         {
             int tab = i;
-            Button(new Rect(122 + i * 148, 350, 136, 64), JarvisTabs[i], () => ChangeJarvisTab(tab), active: jarvisTab == i);
+            Button(MenuDesigns.MapContent(new Rect(122 + i * 148, 350, 136, 64)), JarvisTabs[i], () => ChangeJarvisTab(tab), active: jarvisTab == i);
         }
         if (jarvisTab == 0) JarvisChat();
         else if (jarvisTab is 1 or 2)
@@ -58,12 +58,12 @@ internal sealed partial class MenuView
             foreach (string name in options)
             {
                 if (name == "ChudGPT Model" && JarvisSettings.Provider != 1) continue;
-                JarvisOption(new Rect(122, 434 + row++ * 62, 580, 54), name);
+                JarvisOption(MenuDesigns.MapContent(new Rect(122, 434 + row++ * 62, 580, 54)), name);
             }
             if (jarvisTab == 1)
             {
-                Button(new Rect(122, 886, 280, 54), "Microphone Settings", JarvisSettings.OpenMicrophone);
-                Button(new Rect(422, 886, 280, 54), "Headset Mic Setup", JarvisSettings.HeadsetMic);
+                Button(MenuDesigns.MapContent(new Rect(122, 886, 280, 54)), "Microphone Settings", JarvisSettings.OpenMicrophone);
+                Button(MenuDesigns.MapContent(new Rect(422, 886, 280, 54)), "Headset Mic Setup", JarvisSettings.HeadsetMic);
             }
         }
         else JarvisDiagnostics();
@@ -73,23 +73,24 @@ internal sealed partial class MenuView
 
     private void JarvisChat()
     {
-        Button(new Rect(122, 434, 184, 66), JarvisManager.Active ? "Disable" : "Enable", () => ButtonManager.Press("Jarvis"), active: JarvisManager.Active);
-        Button(new Rect(320, 434, 184, 66), "Listen", JarvisManager.Active && !JarvisManager.Busy ? () => JarvisManager.Listen() : null, controls: "F8");
-        Button(new Rect(518, 434, 184, 66), "Stop", JarvisManager.Busy ? JarvisManager.Cancel : null);
+        bool concept = MenuDesigns.Current.Concept;
+        Button(MenuDesigns.MapContent(new Rect(122, 434, 184, 66)), JarvisManager.Active ? "Disable" : "Enable", () => ButtonManager.Press("Jarvis"), active: JarvisManager.Active);
+        Button(MenuDesigns.MapContent(new Rect(320, 434, 184, 66)), "Listen", JarvisManager.Active && !JarvisManager.Busy ? () => JarvisManager.Listen() : null, controls: "F8");
+        Button(MenuDesigns.MapContent(new Rect(518, 434, 184, 66)), "Stop", JarvisManager.Busy ? JarvisManager.Cancel : null);
         string draft = JarvisInput.Text;
         string preview = draft.Length == 0 ? "Type a request" : draft.Length > 68 ? "..." + draft.Substring(draft.Length - 68) : draft;
-        Button(new Rect(122, 516, 580, 72), preview, EditJarvisInput, active: JarvisTyping);
+        Button(MenuDesigns.MapContent(new Rect(122, 516, 580, 72)), preview, EditJarvisInput, active: JarvisTyping);
         string input = JarvisManager.LastInput;
-        JarvisLabel(new Rect(122, 604, 580, 64), "You: " + (input.Length == 0 ? "Say the wake word, wait for the tone, then speak." : input.Length > 110 ? input.Substring(0, 107) + "..." : input), 26);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, 604, 580, 64)), "You: " + (input.Length == 0 ? "Say the wake word, wait for the tone, then speak." : input.Length > 110 ? input.Substring(0, 107) + "..." : input), 26);
         string reply = JarvisManager.LastReply;
         jarvisReplyPage = Math.Min(jarvisReplyPage, ReplyPages - 1);
         int start = jarvisReplyPage * ReplyPageSize;
         if (reply.Length > 0) reply = reply.Substring(start, Math.Min(ReplyPageSize, reply.Length - start));
         else reply = "Enable Jarvis to use voice commands or ChudGPT. Your microphone stays off until you enable it.";
-        JarvisLabel(new Rect(122, 686, 580, 168), "Jarvis: " + reply, 29, true);
-        JarvisLabel(new Rect(122, 860, 580, 30), "Source: " + JarvisManager.ReplySource + "   |   " + (jarvisReplyPage + 1) + " / " + ReplyPages, 23);
-        Button(new Rect(122, 900, 280, 54), "Send", JarvisManager.Active && !JarvisManager.Busy && draft.Trim().Length > 0 ? SendJarvisInput : null);
-        Button(new Rect(422, 900, 280, 54), "Clear Conversation", JarvisManager.Active && !JarvisManager.Busy ? JarvisManager.ClearConversation : null);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 678 : 686, 580, concept ? 164 : 168)), "Jarvis: " + reply, 29, true);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 848 : 860, 580, concept ? 28 : 30)), "Source: " + JarvisManager.ReplySource + "   |   " + (jarvisReplyPage + 1) + " / " + ReplyPages, 23);
+        Button(MenuDesigns.MapContent(new Rect(122, concept ? 882 : 900, 280, 54)), "Send", JarvisManager.Active && !JarvisManager.Busy && draft.Trim().Length > 0 ? SendJarvisInput : null);
+        Button(MenuDesigns.MapContent(new Rect(422, concept ? 882 : 900, 280, 54)), "Clear Conversation", JarvisManager.Active && !JarvisManager.Busy ? JarvisManager.ClearConversation : null);
     }
 
     private void JarvisOption(Rect bounds, string name)
@@ -116,14 +117,15 @@ internal sealed partial class MenuView
 
     private void JarvisDiagnostics()
     {
-        JarvisLabel(new Rect(122, 434, 580, 48), "Wake word: " + JarvisSettings.WakeWords[JarvisSettings.WakeWord], 29, true);
-        JarvisLabel(new Rect(122, 500, 580, 138), "Speech: " + JarvisManager.SpeechDiagnostic, 28);
-        JarvisLabel(new Rect(122, 650, 580, 112), "Heard: " + (JarvisManager.LastHeard.Length == 0 ? "Nothing yet" : JarvisManager.LastHeard), 28);
-        JarvisLabel(new Rect(122, 778, 580, 58), JarvisSettings.Provider == 1 ? "ChudGPT sends your request to the selected model." : "Voice Assistant handles menu commands locally.", 26);
-        Button(new Rect(122, 852, 280, 54), "Microphone", JarvisSettings.OpenMicrophone);
-        Button(new Rect(422, 852, 280, 54), "Windows Speech", JarvisSettings.OpenSpeech);
-        Button(new Rect(122, 916, 280, 54), "Restart Jarvis", JarvisManager.Restart);
-        Button(new Rect(422, 916, 280, 54), "All Jarvis Settings", OpenJarvisSettings);
+        bool concept = MenuDesigns.Current.Concept;
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 430 : 434, 580, concept ? 44 : 48)), "Wake word: " + JarvisSettings.WakeWords[JarvisSettings.WakeWord], 29, true);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 486 : 500, 580, concept ? 118 : 138)), "Speech: " + JarvisManager.SpeechDiagnostic, 28);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 614 : 650, 580, concept ? 96 : 112)), "Heard: " + (JarvisManager.LastHeard.Length == 0 ? "Nothing yet" : JarvisManager.LastHeard), 28);
+        JarvisLabel(MenuDesigns.MapContent(new Rect(122, concept ? 722 : 778, 580, concept ? 48 : 58)), JarvisSettings.Provider == 1 ? "ChudGPT sends your request to the selected model." : "Voice Assistant handles menu commands locally.", 26);
+        Button(MenuDesigns.MapContent(new Rect(122, concept ? 786 : 852, 280, 54)), "Microphone", JarvisSettings.OpenMicrophone);
+        Button(MenuDesigns.MapContent(new Rect(422, concept ? 786 : 852, 280, 54)), "Windows Speech", JarvisSettings.OpenSpeech);
+        Button(MenuDesigns.MapContent(new Rect(122, concept ? 854 : 916, 280, 54)), "Restart Jarvis", JarvisManager.Restart);
+        Button(MenuDesigns.MapContent(new Rect(422, concept ? 854 : 916, 280, 54)), "All Jarvis Settings", OpenJarvisSettings);
     }
 
     private void ChangeJarvisTab(int tab)

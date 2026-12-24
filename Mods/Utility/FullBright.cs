@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
 
 using GorillaLocomotion;
@@ -13,7 +13,7 @@ namespace Zenith.Mods.Utility;
 public static class Fullbright
 {
     private static readonly float[] Levels = { 0.5f, 1f, 1.5f, 2f };
-    private static float level = 0.5f; // matches option index 0 so the default lines up on first load
+    private static float level = 0.5f;
 
     private static bool saved;
     private static AmbientMode oldMode;
@@ -29,7 +29,7 @@ public static class Fullbright
         oldIntensity = RenderSettings.ambientIntensity;
         saved = true;
 
-        // Sync with the brightness option in case it was changed before enabling
+
         var option = ButtonManager.GetButton("Fullbright Brightness");
         if (option != null) level = Levels[option.OptionIndex];
 
@@ -44,7 +44,7 @@ public static class Fullbright
         var player = GTPlayer.Instance;
         if (player == null) return;
 
-        // Re-applied every frame so scene lighting can't override it
+
         RenderSettings.ambientMode = AmbientMode.Flat;
         RenderSettings.ambientLight = Color.white;
         RenderSettings.ambientIntensity = level;

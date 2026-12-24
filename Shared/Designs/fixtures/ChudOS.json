@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "id": "custom:00000000-0000-4000-8000-000000000002",
+  "name": "ChudOS Copy",
+  "baseDesign": "ChudOS",
+  "canvas": {
+    "width": 824,
+    "height": 1120
+  },
+  "physicalSize": {
+    "widthMetres": 0.36256,
+    "heightMetres": 0.4928
+  },
+  "panel": {
+    "rect": [
+      86,
+      0,
+      652,
+      1120
+    ],
+    "radius": 8
+  },
+  "rows": {
+    "rect": [
+      122,
+      434,
+      580,
+      536
+    ],
+    "shape": "rounded",
+    "radius": 5,
+    "gap": 20,
+    "pages": [
+      4,
+      6,
+      3,
+      8
+    ],
+    "outlines": "inherit",
+    "outlineWidth": 3
+  },
+  "navigation": {
+    "discord": [
+      616,
+      24,
+      86,
+      88
+    ],
+    "leave": [
+      122,
+      24,
+      474,
+      88
+    ],
+    "search": [
+      122,
+      340,
+      580,
+      74
+    ],
+    "previous": [
+      122,
+      1028,
+      100,
+      72
+    ],
+    "next": [
+      602,
+      1028,
+      100,
+      72
+    ],
+    "home": [
+      242,
+      1028,
+      340,
+      72
+    ],
+    "homeLabel": true,
+    "searchBar": true,
+    "leaveText": "Disconnect"
+  },
+  "header": {
+    "title": {
+      "rect": [
+        116,
+        140,
+        592,
+        106
+      ],
+      "size": 82,
+      "visible": true
+    },
+    "status": {
+      "rect": [
+        116,
+        236,
+        592,
+        57
+      ],
+      "size": 29
+    },
+    "categoryRect": [
+      122,
+      291,
+      580,
+      44
+    ],
+    "showCategory": false,
+    "showFps": "inherit",
+    "showPage": true
+  },
+  "placement": {
+    "useSavedAlignment": true,
+    "offsetMetres": [
+      0,
+      0,
+      0
+    ],
+    "rotationDegrees": [
+      0,
+      0,
+      0
+    ]
+  },
+  "backing": {
+    "mode": "solid",
+    "thicknessMetres": 0.008
+  },
+  "appearance": {
+    "theme": "inherit",
+    "font": "inherit",
+    "buttonStyle": "inherit",
+    "colors": {
+      "panel": null,
+      "button": null,
+      "accent": null,
+      "pressed": null,
+      "text": null,
+      "muted": null
+    },
+    "shader": "inherit"
+  },
+  "back": {
+    "logo": "ZenithBack",
+    "logoRect": [
+      216.4,
+      336.0,
+      391.2,
+      448.0
+    ],
+    "text": "Zenith",
+    "textRect": [
+      110,
+      1010,
+      604,
+      32
+    ],
+    "showVersion": true,
+    "versionRect": [
+      110,
+      1058,
+      604,
+      34
+    ]
+  },
+  "decorations": []
+}

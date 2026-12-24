@@ -212,7 +212,7 @@ public static class CategoryManager
         SearchManager.Close();
         ConfirmingDetected = false;
         CurrentCategory = found;
-        // Keep buttons under the same hand position until the tab is reopened.
+
         if (found == RecentlyUsed) recentView = Recent.ToArray();
         PageNumber = Mathf.Clamp(page, 0, TotalPages - 1);
         OnPageChanged?.Invoke();

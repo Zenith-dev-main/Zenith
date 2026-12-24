@@ -6,12 +6,12 @@ public partial class Main
 {
     internal static bool JarvisControlsOpen { get; private set; }
     internal static bool JarvisTyping => JarvisControlsOpen && JarvisInput.Editing;
-    internal static bool TextInputActive => JarvisTyping || SearchManager.Typing;
+    internal static bool TextInputActive => DesignStore.Typing || JarvisTyping || SearchManager.Typing;
     internal static string InputText
     {
         get
         {
-            string text = JarvisTyping ? JarvisInput.Text : SearchManager.Query;
+            string text = DesignStore.Typing ? DesignStore.Input : JarvisTyping ? JarvisInput.Text : SearchManager.Query;
             return text.Length > 90 ? "..." + text.Substring(text.Length - 90) : text;
         }
     }
@@ -54,14 +54,16 @@ public partial class Main
 
     internal static void BlurTextInput()
     {
-        if (JarvisTyping) JarvisInput.Blur();
+        if (DesignStore.Typing) DesignStore.Blur();
+        else if (JarvisTyping) JarvisInput.Blur();
         else SearchManager.Blur();
         RequestRefresh();
     }
 
     internal static void InputKey(string key)
     {
-        if (JarvisTyping) JarvisInput.Key(key);
+        if (DesignStore.Typing) DesignStore.Key(key);
+        else if (JarvisTyping) JarvisInput.Key(key);
         else SearchManager.Key(key);
         RequestRefresh();
     }

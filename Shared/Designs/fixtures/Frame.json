@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "id": "custom:00000000-0000-4000-8000-000000000001",
+  "name": "Frame Copy",
+  "baseDesign": "Frame",
+  "canvas": {
+    "width": 824,
+    "height": 1120
+  },
+  "physicalSize": {
+    "widthMetres": 0.36256,
+    "heightMetres": 0.4928
+  },
+  "panel": {
+    "rect": [
+      110,
+      116,
+      604,
+      874
+    ],
+    "radius": 28
+  },
+  "rows": {
+    "rect": [
+      136,
+      340,
+      552,
+      610
+    ],
+    "shape": "rounded",
+    "radius": 18,
+    "gap": 12,
+    "pages": [
+      8,
+      10,
+      4,
+      8
+    ],
+    "outlines": "inherit",
+    "outlineWidth": 3
+  },
+  "navigation": {
+    "discord": [
+      110,
+      1040,
+      168,
+      80
+    ],
+    "leave": [
+      132,
+      0,
+      560,
+      86
+    ],
+    "search": [
+      546,
+      1040,
+      168,
+      80
+    ],
+    "previous": [
+      0,
+      220,
+      96,
+      680
+    ],
+    "next": [
+      728,
+      220,
+      96,
+      680
+    ],
+    "home": [
+      328,
+      1040,
+      168,
+      80
+    ],
+    "homeLabel": false,
+    "searchBar": false,
+    "leaveText": "Leave"
+  },
+  "header": {
+    "title": {
+      "rect": [
+        116,
+        140,
+        592,
+        106
+      ],
+      "size": 82,
+      "visible": true
+    },
+    "status": {
+      "rect": [
+        116,
+        236,
+        592,
+        57
+      ],
+      "size": 29
+    },
+    "categoryRect": [
+      122,
+      291,
+      580,
+      44
+    ],
+    "showCategory": true,
+    "showFps": "inherit",
+    "showPage": true
+  },
+  "placement": {
+    "useSavedAlignment": true,
+    "offsetMetres": [
+      0,
+      0,
+      0
+    ],
+    "rotationDegrees": [
+      0,
+      0,
+      0
+    ]
+  },
+  "backing": {
+    "mode": "solid",
+    "thicknessMetres": 0.008
+  },
+  "appearance": {
+    "theme": "inherit",
+    "font": "inherit",
+    "buttonStyle": "inherit",
+    "colors": {
+      "panel": null,
+      "button": null,
+      "accent": null,
+      "pressed": null,
+      "text": null,
+      "muted": null
+    },
+    "shader": "inherit"
+  },
+  "back": {
+    "logo": "ZenithBack",
+    "logoRect": [
+      230.8,
+      378.2,
+      362.4,
+      349.6
+    ],
+    "text": "Zenith",
+    "textRect": [
+      134,
+      880,
+      556,
+      32
+    ],
+    "showVersion": true,
+    "versionRect": [
+      134,
+      928,
+      556,
+      34
+    ]
+  },
+  "decorations": [
+    [
+      70,
+      78,
+      88,
+      16
+    ],
+    [
+      70,
+      78,
+      16,
+      80
+    ],
+    [
+      666,
+      78,
+      88,
+      16
+    ],
+    [
+      738,
+      78,
+      16,
+      80
+    ],
+    [
+      70,
+      1006,
+      88,
+      16
+    ],
+    [
+      70,
+      942,
+      16,
+      80
+    ],
+    [
+      666,
+      1006,
+      88,
+      16
+    ],
+    [
+      738,
+      942,
+      16,
+      80
+    ],
+    [
+      206,
+      1006,
+      412,
+      16
+    ]
+  ]
+}

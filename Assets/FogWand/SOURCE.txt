@@ -1,0 +1,4 @@
+Cloud Fog icon by Lucide Icons and Contributors (ISC).
+Source: https://github.com/lucide-icons/lucide/blob/main/icons/cloud-fog.svg
+License: LICENSE-lucide.txt
+Reference artwork only; the in-game Fog Wand model is built from code.

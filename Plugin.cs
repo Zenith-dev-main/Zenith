@@ -36,4 +36,3 @@ public class Plugin : BaseUnityPlugin
         if (Runtime != null) Destroy(Runtime);
     }
 }
-// Maybe

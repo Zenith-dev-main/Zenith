@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "builtins": [
+    "OG",
+    "Frame",
+    "ChudOS",
+    "Classic",
+    "Compact",
+    "Dock",
+    "Rounded",
+    "Flat"
+  ],
+  "maxBytes": 32768,
+  "maxDepth": 12,
+  "maxDesigns": 32
+}

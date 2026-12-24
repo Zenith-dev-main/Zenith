@@ -29,8 +29,8 @@ public static class FirstPersonCamera
         var root = tagger.thirdPersonCamera.transform;
         cam = root.childCount > 0 ? root.GetChild(0) : root;
 
-        // Only look for the brain if the Cinemachine type actually exists.
-        // Otherwise brain stays null and nothing gets disabled by accident.
+
+
         var brainType = System.Type.GetType("Unity.Cinemachine.CinemachineBrain, Unity.Cinemachine");
         brain = brainType != null ? cam.GetComponentInChildren(brainType) as Behaviour : null;
         return cam;

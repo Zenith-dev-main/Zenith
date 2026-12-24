@@ -4,7 +4,7 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.0.3</Version>
+    <Version>1.4.0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyName>Zenith</AssemblyName>
@@ -12,6 +12,7 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);OpenWorkspace\**</DefaultItemExcludes>
     <BaseOutputPath>$(GorillaTagPath)\BepInEx\plugins\MO</BaseOutputPath>
     <OutputPath>$(GorillaTagPath)\BepInEx\plugins\MO</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
@@ -19,9 +20,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="OpenWorkspace\**" />
+    <EmbeddedResource Remove="OpenWorkspace\**" />
+    <Content Remove="OpenWorkspace\**" />
+    <None Remove="OpenWorkspace\**" />
     <Compile Remove="Resources\**" />
     <Compile Remove="Tools\GraphicsBuild\**" />
     <EmbeddedResource Include="Assets\Graphics\zenith-atmosphere" LogicalName="Zenith.Graphics.Atmosphere" />
+    <EmbeddedResource Include="Shared\Designs\schema-v1.json" LogicalName="Zenith.Designs.Schema" />
+    <EmbeddedResource Include="Shared\Designs\fixtures\*.json" LogicalName="Zenith.Designs.%(Filename).json" />
     <EmbeddedResource Include="Assets\Icons\*.png" LogicalName="Zenith.Icons.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\Icons\NOTICE.md" LogicalName="Zenith.Icons.NOTICE.md" />
     <EmbeddedResource Include="Assets\Languages\*.json" LogicalName="Zenith.Languages.%(Filename)%(Extension)" />

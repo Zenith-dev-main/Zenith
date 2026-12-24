@@ -20,6 +20,7 @@ public static class MenuDesignSettings
 
     internal static void Initialize()
     {
+        DesignStore.Initialize();
         var button = ButtonManager.GetButton("Menu Design");
         if (button == null) return;
         button.Attribute.Options = MenuDesigns.Names;
@@ -30,7 +31,7 @@ public static class MenuDesignSettings
             if (File.Exists(SavePath) && new FileInfo(SavePath).Length <= 4096)
             {
                 var saved = JsonUtility.FromJson<Preference>(File.ReadAllText(SavePath));
-                selected = Mathf.Max(0, Array.IndexOf(button.Attribute.Options, saved?.Design));
+                selected = DesignStore.Index(saved?.Design);
                 SolidBacking = saved?.Backing != "Thin";
             }
         }
@@ -41,9 +42,10 @@ public static class MenuDesignSettings
         Apply(selected);
     }
 
-    [MenuButton("Menu Design", ButtonType.Option, Category = "Settings", Order = 10, Options = new[] { "OG", "Frame", "ChudOS" }, RememberState = false, Notify = false, Description = "Switch the menu's shape and navigation. Color themes stay separate. Saves automatically.")]
+    [MenuButton("Menu Design", ButtonType.Option, Category = "Settings", Order = 10, Options = new[] { "OG", "Frame", "ChudOS", "Classic", "Compact", "Dock", "Rounded", "Flat" }, RememberState = false, Notify = false, Description = "Switch the menu's shape and navigation. Color themes stay separate. Saves automatically.")]
     public static void Select()
     {
+        if (DesignStore.Draft != null) { var current = ButtonManager.GetButton("Menu Design"); if (current != null) current.OptionIndex = MenuDesigns.Selected; Core.Main.RequestRefresh(); return; }
         Apply(ButtonManager.GetButton("Menu Design")?.OptionIndex ?? 0);
         Save();
     }
@@ -63,18 +65,22 @@ public static class MenuDesignSettings
         {
             Directory.CreateDirectory(FileManager.RootFolder);
             string temp = SavePath + ".tmp";
-            File.WriteAllText(temp, JsonUtility.ToJson(new Preference { Design = MenuDesigns.Current.Name, Backing = SolidBacking ? "Solid" : "Thin" }, true));
+            File.WriteAllText(temp, JsonUtility.ToJson(new Preference { Design = DesignStore.Selection, Backing = SolidBacking ? "Solid" : "Thin" }, true));
             if (File.Exists(SavePath)) File.Replace(temp, SavePath, null);
             else File.Move(temp, SavePath);
         }
         catch (Exception ex) { Debug.LogWarning("[Zenith] Could not save menu design: " + ex.GetType().Name); }
     }
 
-    private static void Apply(int index)
+    internal static void Persist() => Save();
+
+    internal static void Apply(int index)
     {
         MenuDesigns.Select(index);
         Core.Main.ButtonPageLimit = MenuLayout.PageSize(MenuThemes.Layout);
         CategoryManager.SetPageLimit(Core.Main.ButtonPageLimit);
+        Core.Main.ApplyTheme(MenuThemes.Current);
+        Core.Main.ApplyMenuPosition();
         Core.Main.RequestRefresh();
     }
 }

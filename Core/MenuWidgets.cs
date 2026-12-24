@@ -10,10 +10,11 @@ internal static class MenuWidgets
 {
     private static readonly Dictionary<string, Texture2D> Icons = new();
     private static Font? RegularFont, BoldFont;
+    private static readonly string[] StudioFonts = { "Original", "Segoe UI", "Verdana", "Consolas" };
 
     internal static Font Typeface(bool heavy)
     {
-        int selected = Zenith.Mods.Settings.ExpansionPreferences.MenuFont;
+        int selected = DesignStore.Option("appearance.font",StudioFonts,Zenith.Mods.Settings.ExpansionPreferences.MenuFont);
         if (selected > 0) return Managers.ExpansionFonts.GetFont(selected);
         if (heavy && BoldFont != null) return BoldFont;
         if (!heavy && RegularFont != null) return RegularFont;

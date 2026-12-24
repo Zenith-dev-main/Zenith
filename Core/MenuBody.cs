@@ -9,7 +9,8 @@ namespace Zenith.Core;
 
 internal sealed class MenuBody : MonoBehaviour
 {
-    internal const float FrontDepth = 8, BackDepth = 31;
+    internal const float FrontDepth = 8;
+    internal static float BackDepth => DesignStore.Active is {} doc ? doc.BackingDepth : 31;
     private const int Steps = 10, Ring = 4 * (Steps + 1);
     private readonly List<Vector3> vertices = new(2048);
     private readonly List<int> triangles = new(4096);
@@ -18,7 +19,8 @@ internal sealed class MenuBody : MonoBehaviour
     private Canvas front = null!, rear = null!;
     private GameObject? back, shell;
     private RawImage logo = null!;
-    private Text version = null!;
+    private Text version = null!, branding = null!;
+    private int studioRevision = -1;
     private int design = -1;
     private bool keyboard, split;
     private Rect keyboardBounds;
@@ -70,13 +72,14 @@ internal sealed class MenuBody : MonoBehaviour
         logo.raycastTarget = false;
         version = MenuWidgets.Label(back.transform, "Version");
         version.alignment = TextAnchor.MiddleLeft;
+        branding = MenuWidgets.Label(back.transform, "Custom Branding");
         Sync();
     }
 
     internal void Refresh(bool showKeyboard, bool splitFooter)
     {
         if (mesh == null || back == null) return;
-        bool solid = MenuDesignSettings.SolidBacking;
+        bool solid = DesignStore.Active is {} backingDoc ? backingDoc.Text("backing.mode") == "solid" : MenuDesignSettings.SolidBacking;
         if (shell != null && shell.activeSelf != solid) shell.SetActive(solid);
         if (back.activeSelf != solid) back.SetActive(solid);
         if (!solid) return;
@@ -89,9 +92,10 @@ internal sealed class MenuBody : MonoBehaviour
             if (material.HasProperty("_Color")) material.SetColor("_Color", shade);
             color = shade;
         }
-        if (design != MenuDesigns.Selected || keyboard != showKeyboard || split != splitFooter || showKeyboard && keyboardBounds != MenuLayout.Keyboard)
+        if (studioRevision != DesignStore.Revision || design != MenuDesigns.Selected || keyboard != showKeyboard || split != splitFooter || showKeyboard && keyboardBounds != MenuLayout.Keyboard)
         {
             design = MenuDesigns.Selected;
+            studioRevision = DesignStore.Revision;
             keyboard = showKeyboard;
             split = splitFooter;
             keyboardBounds = MenuLayout.Keyboard;
@@ -120,6 +124,17 @@ internal sealed class MenuBody : MonoBehaviour
             MenuWidgets.Place(logo.rectTransform, new Rect(panel.center.x - 260, panel.center.y - 260, 520, 520));
             MenuWidgets.Place(version.rectTransform, new Rect(panel.x + 32, panel.yMax - 62, panel.width - 64, 34));
         }
+        var custom = DesignStore.Active;
+        if (custom != null)
+        {
+            MenuWidgets.Place(logo.rectTransform,custom.Rect("back.logoRect"));
+            MenuWidgets.Place(version.rectTransform,custom.Rect("back.versionRect"));
+            MenuWidgets.Place(branding.rectTransform,custom.Rect("back.textRect"));
+        }
+        logo.enabled = custom?.Text("back.logo") != "none";
+        version.enabled = custom?.Flag("back.showVersion") ?? true;
+        branding.enabled = custom != null;
+        if (custom != null) MenuWidgets.SetLabel(branding,custom.Text("back.text"),28,true,Main.TextColor);
         logo.color = Main.TextColor;
         MenuWidgets.SetLabel(version, "v" + Constantss.Version, 25, false, Main.MutedTextColor);
         Sync();

@@ -27,12 +27,13 @@ internal static class MenuLayout
 
     internal static Rect DesktopBounds(bool keyboard)
     {
+        if (DesignStore.Open) return keyboard ? Rect.MinMaxRect(Mathf.Min(0,Keyboard.xMin),Mathf.Min(0,Keyboard.yMin),Mathf.Max(1530,Keyboard.xMax),Mathf.Max(Height,Keyboard.yMax)) : new Rect(0,0,1530,Height);
         if (!keyboard) return new Rect(0, 0, Width, Height);
         return Rect.MinMaxRect(Mathf.Min(0, Keyboard.xMin), Mathf.Min(0, Keyboard.yMin),
             Mathf.Max(Width, Keyboard.xMax), Mathf.Max(Height, Keyboard.yMax));
     }
 
-    internal static float ButtonRadius(Rect bounds, float radius) => Mathf.Min(radius, bounds.height * 0.30f, bounds.width * 0.4f);
+    internal static float ButtonRadius(Rect bounds, float radius) => radius >= 999 ? Mathf.Min(bounds.height,bounds.width) * .5f : Mathf.Min(radius, bounds.height * 0.30f, bounds.width * 0.4f);
 
     internal static int PageSize(int layout) => MenuDesigns.Current.PageSize(layout);
 

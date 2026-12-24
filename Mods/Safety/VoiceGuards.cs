@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Adapted from ii's Stupid Menu VoiceFrameHeader and VoiceOpusDecodeGuard.
 // Copyright (C) 2026 Goldentrophy Software; Zenith adaptations (C) 2026 Astra.
-// https://tianjo.cc/goldentrophy/iis.Stupid.Menu/src/commit/2d21f8bbe922735e9b439e8df11bc05eabc34dbe/Patches/Safety/AntiCrash
+
 
 using ExitGames.Client.Photon;
 using HarmonyLib;

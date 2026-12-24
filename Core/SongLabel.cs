@@ -27,6 +27,13 @@ internal sealed class SongLabel
         if (viewport.gameObject.activeSelf != visible) viewport.gameObject.SetActive(visible);
     }
 
+    internal void Place(Rect bounds)
+    {
+        MenuWidgets.Place(viewport, bounds);
+        label.rectTransform.sizeDelta = viewport.sizeDelta;
+        if (travel <= 0) label.rectTransform.anchoredPosition = Vector2.zero;
+    }
+
     internal void Set(string value, Color ink)
     {
         Show(true);

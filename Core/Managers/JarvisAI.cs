@@ -11,7 +11,7 @@ using Zenith.Mods.Settings;
 namespace Zenith.Core.Managers;
 
 
-// Note before push & to other devs: The ChudGPT services are a part of my company ChudAI, as a public note the services are down until 2027.
+
 internal sealed class JarvisAI : IDisposable
 {
     internal static readonly string[] ModelIds = { "public", "music", "buggy", "700", "1300", "1500", "1600", "ultimate", "plus", "pro", "code", "mega", "plato", "plato-mini" };

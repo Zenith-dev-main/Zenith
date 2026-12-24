@@ -19,6 +19,7 @@ public partial class Main
 
     public static void ApplyTheme(MenuThemes.Palette theme)
     {
+        theme = DesignStore.Palette(theme);
         MenuColor = theme.Panel;
         MenuOutlineColor = theme.Accent;
         PressedColor = theme.Pressed;
