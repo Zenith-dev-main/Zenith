@@ -260,7 +260,7 @@ internal sealed partial class MenuView
             Rect slot = MenuLayout.GetSlot(i + start, MenuThemes.Layout);
             if (data.Type == ButtonType.Option)
             {
-                Button(MenuLayout.Option(slot, -1), "âˆ’", () => ButtonManager.PressOption(data, -1), data: data);
+                Button(MenuLayout.Option(slot, -1), "-", () => ButtonManager.PressOption(data, -1), data: data);
                 Button(MenuLayout.Option(slot, 1), "+", () => ButtonManager.PressOption(data, 1), data: data);
                 slot = MenuLayout.Option(slot, 0);
             }
