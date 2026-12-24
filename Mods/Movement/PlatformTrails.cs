@@ -11,7 +11,7 @@ internal static class PlatformTrails
     private static readonly Trail Spam = new(72, false);
     private static float nextIce, nextSpam;
 
-    [MenuButton("Forzone", ButtonType.Toggle, Category = "Movement", Order = 17, Controls = "(LG / RG)", runOption = RunOption.FixedUpdate, Description = "Leave short-lived ice platforms under your hands.")]
+    [MenuButton("Frozone", ButtonType.Toggle, Category = "Movement", Order = 17, Controls = "(LG / RG)", runOption = RunOption.FixedUpdate, Description = "Leave short-lived ice platforms under your hands.")]
     public static void Frozone()
     {
         Ice.Expire();
@@ -22,7 +22,7 @@ internal static class PlatformTrails
         if (InputLib.RightGrab) Ice.Place(CreativeTools.Right, -0.05f);
     }
 
-    [MenuDisable("Forzone")]
+    [MenuDisable("Frozone")]
     public static void StopIce() { nextIce = 0f; Ice.Clear(); }
 
     [MenuButton("Platform Spam", ButtonType.Toggle, Category = "Movement", Order = 19, Controls = "(RG)", Description = "Leave a visual trail behind your right hand.")]

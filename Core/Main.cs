@@ -34,6 +34,7 @@ public partial class Main : MonoBehaviour
     {
         Instance = this;
         FileManager.Initialize(this);
+        gameObject.AddComponent<UsageTelemetry>();
         JarvisManager.Initialize(gameObject);
         ButtonManager.Initialize();
         Mods.Movement.PullMod.Initialize();
@@ -209,6 +210,7 @@ public partial class Main : MonoBehaviour
         FPS = View.Stats;
         LastFpsTime = Time.unscaledTime;
         Frames = 0;
+        UsageTelemetry.ShowNotice();
         Instance?.BindSearchKeyboard(Keyboard.current);
         if (OnPC) ShowCursor();
         else PositionHand();
@@ -264,6 +266,7 @@ public partial class Main : MonoBehaviour
 
     internal static void GoHome()
     {
+        UsageTelemetry.Close();
         CloseFlowColors();
         CloseJarvisControls();
         if (!CategoryManager.IsHome || SoundboardControlOpen || PositionOpen || CategoryManager.PageNumber != 0) MenuFeedback.Back();
@@ -294,6 +297,7 @@ public partial class Main : MonoBehaviour
 
     public static void RemoveMenu()
     {
+        UsageTelemetry.Close();
         if (IsMenuOpen) MenuPreferences.Save();
         DesignStore.Blur();
         CloseJarvisControls();

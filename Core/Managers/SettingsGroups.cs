@@ -47,7 +47,7 @@ internal static class SettingsGroups
         if (button.Name == "Receive Head Pats") return "Head Pats";
         if (button.Name == "Menu Font") return "Themes & Fonts";
         if (button.Name.StartsWith("Holdable", StringComparison.Ordinal) || button.Name.StartsWith("Flashlight", StringComparison.Ordinal) || button.Name == "Reset Holdable Placement") return "Holdables";
-        if (button.Name is "GUI Input" or "Close GUI Input" or "Gun Hand" or "PC Look Sensitivity" or "PC Walking Speed" or "PC Sprint Multiplier") return "Input";
+        if (button.Name is "Favorite Input" or "GUI Input" or "Close GUI Input" or "Gun Hand" or "PC Look Sensitivity" or "PC Walking Speed" or "PC Sprint Multiplier") return "Input";
         if (button.Name is "Soundboard Text Scrolling" or "Soundboard Scroll Speed" or "Sound Normalization Target" or "Practice Audio Volume") return "Soundboard";
         if (button.Name is "Click Sounds" or "Click Vibrations") return "Sounds & Haptics";
         if (button.Name == "Desktop Keyboard") return "Keyboard";
@@ -87,7 +87,7 @@ internal static class SettingsGroups
             "SharedHoldables" or "HoldableCatalogSettings" => "Holdables",
             "ProjectileCatalog" or "ThrowableSpam" or "SharedProjectiles" => "Projectiles",
             "GhostHands" or "PlayerHighlightSettings" or "FunMods" => "Rig & Visuals",
-            "NetworkSafety" or "SafetyMods" or "RoomSession" => "Network & Privacy",
+            "NetworkSafety" or "SafetyMods" or "RoomSession" or "UsageStatistics" => "Network & Privacy",
             "SoundboardTextSettings" or "SoundboardBindings" or "SoundboardButtons" or "SoundStudio" or "VoiceMods" => "Soundboard",
             _ => "Other Mod Settings"
         };

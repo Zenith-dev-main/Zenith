@@ -13,7 +13,7 @@ public static class CategoryManager
     private static readonly List<ButtonData> Recent = new();
     private static ButtonData[] recentView = Array.Empty<ButtonData>();
     public const string Main = "Main";
-    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, RecentlyUsed, "Safety", "Movement", "Player", "Rig", "Visual", "Shaders", "Weather", "Fun", "Spammers", "Overpowerd", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
+    private static readonly string[] DefaultOrder = { Main, EnabledMods, Favorites, RecentlyUsed, "Safety", "Movement", "Player", "Rig", "Visual", "Shaders", "Weather", "Fun", "Spammers", "Overpowered", "Holdables", "Room", "Soundboard", "Macros", "Detected", "Settings" };
     private static readonly List<string> Categories = new();
     private static int SettingsPage, SettingsLimit;
     private static readonly Dictionary<string, List<ButtonData>> Groups = new(StringComparer.OrdinalIgnoreCase);
@@ -79,7 +79,9 @@ public static class CategoryManager
     {
         if (string.Equals(category, "Visuals", StringComparison.OrdinalIgnoreCase)) return "Visual";
         if (string.Equals(category, "OP", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(category, "Overpowered", StringComparison.OrdinalIgnoreCase)) return "Overpowerd";
+            string.Equals(category, "Overpowered", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(category, "Overpowerd", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(category, "Overpoewrd", StringComparison.OrdinalIgnoreCase)) return "Overpowered";
         return category;
     }
 

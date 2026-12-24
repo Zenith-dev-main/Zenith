@@ -77,6 +77,7 @@ internal sealed partial class MenuView
     {
         used = 0;
         hover = null;
+        if (UsageTelemetry.ConsentOpen) { UsageConsent(); return; }
         bool home = CategoryManager.IsHome;
         bool player = SoundboardControlOpen;
         bool warning = CategoryManager.ConfirmingDetected;
@@ -181,6 +182,7 @@ internal sealed partial class MenuView
 
     internal void Status(int fps)
     {
+        if (UsageTelemetry.ConsentOpen) return;
         if (FlowColorsOpen)
         {
             SetLabel(info, FlowColorEnd ? "End Color" : "Start Color", 29, false, MutedTextColor);
@@ -245,7 +247,7 @@ internal sealed partial class MenuView
             string message = CategoryManager.CurrentCategory switch
             {
                 _ when SearchManager.Active => SearchManager.Query.Length == 0 ? "Type a name or control" : "No matching buttons",
-                CategoryManager.Favorites => "Shift-click a button or hold grip\nwhile tapping it to add a favorite.",
+                CategoryManager.Favorites => MenuSettings.FavoriteHint,
                 CategoryManager.EnabledMods => "No enabled mods",
                 CategoryManager.RecentlyUsed => "Use a mod to see it here.\nYour last 20 are saved.",
                 _ => "No buttons yet"

@@ -134,7 +134,7 @@ public static class ButtonManager
         OnEnabledModsChanged?.Invoke();
     }
 
-    public static ButtonData? GetButton(string name) => ByName.TryGetValue(name, out var value) ? value : null;
+    public static ButtonData? GetButton(string name) => ByName.TryGetValue(MenuPreferences.CurrentName(name), out var value) ? value : null;
     public static List<ButtonData> GetCategory(string name)
     {
         string category = CategoryManager.GroupName(name);

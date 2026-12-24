@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Astra
 
+using System;
 using Zenith.Libraries;
 using Zenith.Mods.Settings;
 using Zenith.Stuff;
@@ -13,18 +14,16 @@ public static class PunchMods
     private static readonly VRRig?[] players = new VRRig?[20];
     private static readonly Vector3[] lastRight = new Vector3[20], lastLeft = new Vector3[20];
 
-    [MenuEnable("Punch")]
-    public static void Enable() => PortTools.Register(Stop);
-
     [MenuButton("Punch", ButtonType.Toggle, Category = "Movement", Order = 163, Description = "Other players' hand movements knock you back; configure Punch Power in Settings")]
     public static void Punch()
     {
-        if (!PortTools.Ready || VRRig.LocalRig == null || VRRig.LocalRig.bodyTransform == null) { Stop(); return; }
+        if (!PortTools.Ready || VRRig.LocalRig == null) { Stop(); return; }
+        PortTools.Register(Stop);
         int index = 0;
         Vector3 localPosition = VRRig.LocalRig.bodyTransform.position;
         foreach (VRRig rig in VRRigCache.ActiveRigs)
         {
-            if (rig == null || rig == VRRig.LocalRig || rig.leftHandTransform == null || rig.rightHandTransform == null) continue;
+            if (rig == null || rig == VRRig.LocalRig) continue;
             if (index >= players.Length) break;
             Vector3 left = rig.leftHandTransform.position, right = rig.rightHandTransform.position;
             if (players[index] == rig)
@@ -42,7 +41,7 @@ public static class PunchMods
 
     private static void Apply(Vector3 position, Vector3 previous, Vector3 localPosition)
     {
-        if ((position - localPosition).sqrMagnitude >= 0.0625f) return;
+        if (Vector3.Distance(position, localPosition) >= 0.25f) return;
         Vector3 velocity = position - previous;
         if (velocity.sqrMagnitude > 0.0001f) GorillaTagger.Instance.rigidbody.linearVelocity += velocity.normalized * ExtraMovementSettings.PunchPower;
     }

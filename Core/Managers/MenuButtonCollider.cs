@@ -186,7 +186,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
         PressedUntil = Time.unscaledTime + 0.25f;
         view.TrackPress(this);
         RefreshAppearance();
-        bool favorite = rightHand.HasValue ? MenuSettings.GripHeld(rightHand.Value) : Keyboard.current?.shiftKey.isPressed == true;
+        bool favorite = rightHand.HasValue ? MenuSettings.FavoriteHeld(rightHand.Value) : Keyboard.current?.shiftKey.isPressed == true;
         MenuSettings.Feedback(rightHand, !favorite && RelatedButton?.Type == ButtonType.Toggle ? !RelatedButton.Enabled : null);
         if (favorite && RelatedButton != null)
         {

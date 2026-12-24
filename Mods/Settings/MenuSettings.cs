@@ -62,6 +62,31 @@ public static class MenuSettings
     internal static bool GripHeld(bool right) => ControllerInputPoller.instance != null &&
         (right ? InputLib.RightGrab : InputLib.LeftGrab);
 
+    internal static bool FavoriteHeld(bool right) => Index("Favorite Input") switch
+    {
+        1 => GripHeld(right),
+        2 => InputLib.RightControllerAButton,
+        3 => InputLib.RightControllerBButton,
+        4 => InputLib.LeftControllerXButton,
+        5 => InputLib.LeftControllerYButton,
+        6 => right ? InputLib.RightJoystickClick : InputLib.LeftJoystickClick,
+        7 => InputLib.LeftJoystickClick,
+        8 => InputLib.RightJoystickClick,
+        _ => right ? InputLib.RightTrigger : InputLib.LeftTrigger
+    };
+
+    internal static string FavoriteHint => "Shift-click a button or hold " +
+        (ButtonManager.GetButton("Favorite Input")?.Option ?? "Trigger") + "\nwhile tapping it to add a favorite.";
+
+    [MenuButton("Favorite Input", ButtonType.Option, Category = "Settings", Order = 240,
+        Options = new[] { "Trigger", "Grip", "A", "B", "X", "Y", "Joystick Click", "Left Joystick Click", "Right Joystick Click" },
+        Notify = false, Description = "Hold this input while tapping a mod to favorite it. Trigger, grip and Joystick Click use the tapping hand. Saves automatically.")]
+    public static void FavoritesInput()
+    {
+        Core.Main.RequestRefresh();
+        if (ButtonManager.Initialized) MenuPreferences.Save();
+    }
+
     internal static void Feedback(bool? right, bool? toggle = null)
     {
         if (right.HasValue && Vibrate && GorillaTagger.Instance != null)

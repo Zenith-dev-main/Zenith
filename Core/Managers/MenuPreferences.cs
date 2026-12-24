@@ -23,7 +23,7 @@ internal static class MenuPreferences
         "Array List Style", "Array List Side", "Array List FPS", "Array List Performance", "Array List Page Buttons", "Array List Rows",
         "Flow Fill", "Flow Gradient", "Flow Start Color", "Flow End Color", "Flow Color Strength", "Flow Opacity", "Flow Animation", "Flow RGB", "Flow RGB Speed",
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
-        "Click Vibrations", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
+        "Click Vibrations", "Favorite Input", "Gun Hand", "Soundboard Bind Input", "Button Help", "Soundboard Text Scrolling", "Soundboard Scroll Speed",
         "Modded Tag Guard", "Tag Method", "Sound Pack", "Click Sound", "Click Volume", "Menu Open Sound", "Open Sound", "Open Volume", "Notification FX",
         "Keyboard Style", "Keyboard Placement", "Keyboard Size", "Keyboard Language", "Keyboard Keys", "Keyboard Spacing", "Keyboard Numbers",
         "Jarvis Provider", "ChudGPT Model", "Jarvis Activation", "Jarvis Input", "Jarvis Wake Word", "Jarvis Voice", "Jarvis Volume",
@@ -34,18 +34,18 @@ internal static class MenuPreferences
     private static string? LastSaved;
     private static bool Loading;
     internal static bool PlacementSaved { get; private set; }
-    private static bool TagMethodSaved, TagGuardSaved, WandSaved, FontSaved, HeadPatsSaved;
+    private static bool TagMethodSaved, TagGuardSaved, WandSaved, FontSaved, HeadPatsSaved, FavoriteSaved;
     private static readonly HashSet<string> SavedArrayOptions = new(StringComparer.Ordinal);
     internal static bool LanguageSaved { get; private set; }
     internal static bool PreferLocalOption(string name, bool newerPreferences) => newerPreferences &&
-        (HeadPatsSaved && name == "Receive Head Pats" || FontSaved && name == "Menu Font" || LanguageSaved && name == "Menu Language" || TagMethodSaved && name == "Tag Method" || TagGuardSaved && name == "Modded Tag Guard" || WandSaved && name == "HTC Wand Mode" || SavedArrayOptions.Contains(name) ||
+        (FavoriteSaved && name == "Favorite Input" || HeadPatsSaved && name == "Receive Head Pats" || FontSaved && name == "Menu Font" || LanguageSaved && name == "Menu Language" || TagMethodSaved && name == "Tag Method" || TagGuardSaved && name == "Modded Tag Guard" || WandSaved && name == "HTC Wand Mode" || SavedArrayOptions.Contains(name) ||
          PlacementSaved && name is "Menu Hand" or "Menu Alignment" or "Menu Size");
     internal static PalmSettings LeftPalm { get; private set; } = new();
     internal static PalmSettings RightPalm { get; private set; } = new();
     internal static PalmSettings CurrentPalm => MenuSettings.RightPalm ? RightPalm : LeftPalm;
     internal static PalmPose? LeftDefault, RightDefault;
     internal static PalmPose? CurrentDefault => MenuSettings.RightPalm ? RightDefault : LeftDefault;
-    internal static string CurrentName(string name) => name == "Menu Position" ? "Menu Alignment" : name;
+    internal static string CurrentName(string name) => name == "Menu Position" ? "Menu Alignment" : string.Equals(name, "Forzone", StringComparison.OrdinalIgnoreCase) ? "Frozone" : name;
     internal static string CurrentValue(string name, string value) => name == "Menu Position" && value == "Align to Palm" && PlacementSaved ? "Pos Alignment" : value;
 
     internal static void ResetPalm()
@@ -66,7 +66,7 @@ internal static class MenuPreferences
     {
         Loading = true;
         SavedArrayOptions.Clear();
-        LanguageSaved = PlacementSaved = TagMethodSaved = TagGuardSaved = WandSaved = FontSaved = HeadPatsSaved = false;
+        LanguageSaved = PlacementSaved = TagMethodSaved = TagGuardSaved = WandSaved = FontSaved = HeadPatsSaved = FavoriteSaved = false;
         try
         {
             var file = new FileInfo(FileManager.SettingsPath);
@@ -102,6 +102,7 @@ internal static class MenuPreferences
                 {
                     ButtonManager.ChangeOption(button, option - button.OptionIndex);
                     if (name == "Menu Language" && button.OptionIndex == option) LanguageSaved = true;
+                    if (name == "Favorite Input" && button.OptionIndex == option) FavoriteSaved = true;
                     if (name == "Menu Font" && button.OptionIndex == option) FontSaved = true;
                     if (name == "Receive Head Pats" && button.OptionIndex == option) HeadPatsSaved = true;
                     if (name == "Tag Method" && button.OptionIndex == option) TagMethodSaved = true;
@@ -139,6 +140,7 @@ internal static class MenuPreferences
             foreach (string name in Names) RememberArrayOption(name);
             PlacementSaved = true;
             LanguageSaved = ButtonManager.GetButton("Menu Language") != null;
+            FavoriteSaved = ButtonManager.GetButton("Favorite Input") != null;
             FontSaved = ButtonManager.GetButton("Menu Font") != null;
             HeadPatsSaved = ButtonManager.GetButton("Receive Head Pats") != null;
             TagGuardSaved = ButtonManager.GetButton("Modded Tag Guard") != null;
