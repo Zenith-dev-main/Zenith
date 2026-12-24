@@ -51,6 +51,7 @@ public partial class Main : MonoBehaviour
         CategoryManager.OnPageChanged += RequestRefresh;
         ButtonManager.OnButtonsChanged += RequestRefresh;
         SoundboardManager.Changed += RequestRefresh;
+        if (ButtonManager.GetButton("Head Pats") != null) gameObject.AddComponent<HeadPatRuntime>();
         if (ButtonManager.GetButton("Networked Holdables") != null) gameObject.AddComponent<Mods.Holdables.SharedHoldables>();
         InitializeDesktopInput();
         PortBindings.Refresh();

@@ -26,6 +26,15 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Dictation keeps successive final text fragments and waits for the phrase to finish instead of stopping at the first fragment. A mixed-confidence phrase retains its weakest confidence level.
 - Jarvis starts disabled. Local commands use Windows speech; ChudGPT conversations require its service. Voice input still needs microphone access and Windows speech setup.
 
+## Head Pats
+
+- Added Head Pats in Fun for both hands, with the embedded HeadPat.wav played as spatial audio at the patted head.
+- Reuses the existing falling-sparks burst above the head.
+- Participating Zenith clients share pats through Zenith-owned Photon properties, respecting the existing network budget. Normal clients do not receive these effects.
+- Requires a moving hand entering the top of another head. Resting hands and self-pats do not trigger. Uses a 0.25-second cooldown, packet expiry/replay checks, observed-contact validation and bounded effect rates.
+- Settings → Head Pats → Receive Head Pats can disable incoming effects; the choice saves locally.
+- Cached player/hand references, shared audio clip and particle asset, reusable per-head audio sources, and cleanup on room changes/player departure.
+
 ## Menu designs and solid backing
 
 - ChudOS design hides the category/divider strip and shows the search icon beside its search text.

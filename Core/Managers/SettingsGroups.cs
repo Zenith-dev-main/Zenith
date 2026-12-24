@@ -44,6 +44,7 @@ internal static class SettingsGroups
     {
         if (!string.Equals(button.Category, Root, StringComparison.OrdinalIgnoreCase)) return "";
         if (button.Name == "Array List") return "Array List";
+        if (button.Name == "Receive Head Pats") return "Head Pats";
         if (button.Name == "Menu Font") return "Themes & Fonts";
         if (button.Name.StartsWith("Holdable", StringComparison.Ordinal) || button.Name.StartsWith("Flashlight", StringComparison.Ordinal) || button.Name == "Reset Holdable Placement") return "Holdables";
         if (button.Name is "GUI Input" or "Close GUI Input" or "Gun Hand" or "PC Look Sensitivity" or "PC Walking Speed" or "PC Sprint Multiplier") return "Input";
