@@ -21,6 +21,13 @@ This changelog compares the supplied previous `Zenith.dll` with the current sour
 - Dictation keeps successive final text fragments and waits for the phrase to finish instead of stopping at the first fragment. A mixed-confidence phrase retains its weakest confidence level.
 - Jarvis starts disabled. Local commands use Windows speech; ChudGPT conversations require its service. Voice input still needs microphone access and Windows speech setup.
 
+## PullMod (APMV1.1)
+
+- Added the APMV1.1 pull logic directly to Zenith's Movement toggle and Settings → PullMod controls.
+- Preserves Classic, Stable, Dynamic, Smooth, Elastic, Directional and Curve calculations, original defaults, hand/input selection, activation timing and clamping settings.
+- Preserves APMV1.1's current OG no-op behavior. OG mode does not apply movement.
+- Uses Zenith's fixed-update scheduler, input library, native controls and Save Menu State. No standalone plugin, IMGUI, GUI helpers, speed-boost module or separate preset storage was imported.
+
 ## Head Pats
 
 - Added Head Pats in Fun for both hands, with the embedded HeadPat.wav played as spatial audio at the patted head.

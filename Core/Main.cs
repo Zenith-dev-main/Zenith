@@ -36,6 +36,7 @@ public partial class Main : MonoBehaviour
         FileManager.Initialize(this);
         JarvisManager.Initialize(gameObject);
         ButtonManager.Initialize();
+        Mods.Movement.PullMod.Initialize();
         TranslationManager.Changed += RefreshLanguage;
         MenuThemes.Initialize();
         MenuDesignSettings.Initialize();
