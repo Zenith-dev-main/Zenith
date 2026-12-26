@@ -107,6 +107,12 @@ internal sealed class ZenithAtmosphereFeature : ScriptableRendererFeature
                 var eye = !camera.stereoEnabled ? Camera.MonoOrStereoscopicEye.Mono : i % 2 == 0 ? Camera.MonoOrStereoscopicEye.Left : Camera.MonoOrStereoscopicEye.Right;
                 Vector3 sun = camera.WorldToViewportPoint(camera.transform.position + direction * 1000f, eye);
                 composite.SetVector("_ZenithSunPosition", new Vector4(sun.x, sun.y, sun.z, 0));
+                if (preset?.ArtStyle == 19)
+                {
+                    Matrix4x4 projection = camera.stereoEnabled ? camera.GetStereoProjectionMatrix((Camera.StereoscopicEye)(i % 2)) : camera.projectionMatrix;
+                    Matrix4x4 view = camera.stereoEnabled ? camera.GetStereoViewMatrix((Camera.StereoscopicEye)(i % 2)) : camera.worldToCameraMatrix;
+                    composite.SetMatrix("_ZenithInverseViewProjection", (GL.GetGPUProjectionMatrix(projection, true) * view).inverse);
+                }
             }
         }
 
@@ -117,6 +123,8 @@ internal sealed class ZenithAtmosphereFeature : ScriptableRendererFeature
             material.SetVector("_ZenithPresetRetro", stylized ? new Vector4(preset.Chromatic, preset.Grain, preset.Scanlines, preset.PixelSize) : Vector4.zero);
             material.SetVector("_ZenithPresetAtmosphere", new Vector4(preset.ContactShadows, preset.Haze, preset.SunRays, preset.Palette));
             material.SetVector("_ZenithPresetSpecial", new Vector4(preset.Heatmap, preset.Blueprint, preset.NightVision, 0));
+            material.SetVector("_ZenithPresetArt", new Vector4(preset.ArtStyle, preset.ArtStrength, preset.PatternScale, stylized ? 1 : 0));
+            material.SetFloat("_ZenithArtMotion", stylized ? preset.AnimationSpeed : 0);
             material.SetVector("_ZenithShadowTint", ShaderPreset.Color(preset.ShadowTint));
             material.SetVector("_ZenithLightTint", ShaderPreset.Color(preset.LightTint));
             material.SetVector("_ZenithHazeTint", ShaderPreset.Color(preset.HazeTint));

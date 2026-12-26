@@ -10,8 +10,8 @@ namespace Zenith.Mods.Visuals;
 
 internal static class ShaderCatalog
 {
-    internal const int BuiltInCount = 18;
     internal static readonly List<ShaderPreset> Presets = new(ShaderPreset.BuiltIns());
+    internal static readonly int BuiltInCount = Presets.Count;
     internal static readonly List<string> Errors = new();
     private static readonly List<Shader> loaded = new();
     internal static string Folder => Path.Combine(FileManager.RootFolder, "Shaders");

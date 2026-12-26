@@ -19,6 +19,7 @@ internal static class ShaderSelector
     private static Vector2 customizationScroll;
     private static Vector2 bodyScroll;
     private static string saveName = "My Shader", status = "Choose a preset to apply it. Original Graphics restores the scene.";
+    private static readonly float[] artLevels = { 1, .75f, .5f, .25f }, patternSizes = { 1, .5f, 1.5f, 2, 3 }, animationSpeeds = { 0, .25f, .5f, 1, 2 };
     internal static int Quality => ButtonManager.GetButton("Shader Preset Quality")?.OptionIndex ?? 0;
     internal static float Strength => ShaderAtmosphere.Strength(ButtonManager.GetButton("Shader Strength")?.OptionIndex ?? 0);
     internal static bool VrEffects => ButtonManager.GetButton("VR Stylized Effects")?.Enabled == true;
@@ -39,7 +40,7 @@ internal static class ShaderSelector
         visible = true;
     }
     [MenuButton("Shader Preset", ButtonType.Option, Category = "Settings", ForMods = new[] { "Shader Effects" }, Order = 731, RememberState = false, Notify = false,
-        Options = new[] { "Original Graphics", "Zenith Cinematic", "Emerald Dreams", "Neon Afterdark", "Chrome Future", "Golden Paradise", "Inkstorm", "VHS Nightmare", "Frostbite", "Retro Console", "Voidwalker", "Obsidian Ember", "Ocean Glass", "Moonlit Grove", "Candy Voltage", "Noir", "Blueprint", "Thermal Vision", "Night Vision" })]
+        Options = new[] { "Original Graphics", "Zenith Cinematic", "Emerald Dreams", "Neon Afterdark", "Chrome Future", "Golden Paradise", "Inkstorm", "VHS Nightmare", "Frostbite", "Retro Console", "Voidwalker", "Obsidian Ember", "Ocean Glass", "Moonlit Grove", "Candy Voltage", "Noir", "Blueprint", "Thermal Vision", "Night Vision", "Graphite Draft", "Print Shop", "Pocket Phosphor", "Paper Cut", "Prism Rim", "Holo Scan", "Natural Light", "Clear Day", "Soft Shade", "Amber Film", "Blue Hour", "Forest Rich", "Soft Film", "Clean Contrast", "Reality Fracture", "Blacklight", "Solar Flare", "Frozen Time", "Liquid Chrome", "Galaxy Ink", "Dimension Shift", "Supernova", "Obsidian Glass", "Dreamscape", "Voltage", "Acid Spectrum", "Contour World", "Light Sculpture", "Watercolor World", "Infrared Film", "Negative Space", "Glass Mosaic", "Velvet Night", "Porcelain", "Deep Signal", "Eclipse" })]
     public static void SelectOption()
     {
         FinishCompare();
@@ -50,6 +51,7 @@ internal static class ShaderSelector
             var preset = ShaderCatalog.Presets[index - 1];
             ShaderCatalog.LoadShader(preset);
             Current = preset.Copy(); saveName = preset.Name + " Custom";
+            SyncArtControls();
             var custom = ButtonManager.GetButton("Custom Shader Pack");
             if (custom != null) custom.OptionIndex = index <= ShaderCatalog.BuiltInCount ? 0 : index - ShaderCatalog.BuiltInCount;
             ButtonManager.SetEnabled("Shader Effects", true);
@@ -117,7 +119,6 @@ internal static class ShaderSelector
         if (button == null) return;
         if (button.OptionIndex == index) SelectOption(); else ButtonManager.SetOption(button, index);
     }
-    internal static void ChooseBuiltIn(int index) => Choose(index + 1);
     [MenuButton("Custom Shader Pack", ButtonType.Option, Category = "Shaders", Order = 3, RememberState = false, Notify = false,
         Options = new[] { "Select Custom Pack" }, Description = "Choose an imported custom pack. Reload Shader Packs after adding files.")]
     public static void ChooseCustom()
@@ -154,6 +155,45 @@ internal static class ShaderSelector
             CreativeTools.Notice("Custom shader preset saved.");
         }
         catch (Exception ex) { CreativeTools.Notice("Could not save shader: " + ex.Message); }
+    }
+    [MenuButton("Shader Art Strength", ButtonType.Option, Category = "Shaders", Order = 5, RememberState = false, Notify = false,
+        Options = new[] { "100%", "75%", "50%", "25%" }, Description = "Blend the selected art effect with its base shader grade")]
+    public static void SetArtStrength()
+    {
+        if (Current == null) return;
+        Current.ArtStrength = artLevels[Mathf.Clamp(ButtonManager.GetButton("Shader Art Strength")?.OptionIndex ?? 0, 0, artLevels.Length - 1)];
+        if (!comparing) GraphicsModes.RefreshSelector(false);
+    }
+    [MenuButton("Shader Pattern Size", ButtonType.Option, Category = "Shaders", Order = 6, RememberState = false, Notify = false,
+        Options = new[] { "1x", "0.5x", "1.5x", "2x", "3x" }, Description = "Change the selected shader's pattern, tile or contour size")]
+    public static void SetPatternSize()
+    {
+        if (Current == null) return;
+        Current.PatternScale = patternSizes[Mathf.Clamp(ButtonManager.GetButton("Shader Pattern Size")?.OptionIndex ?? 0, 0, patternSizes.Length - 1)];
+        if (!comparing) GraphicsModes.RefreshSelector(false);
+    }
+    [MenuButton("Shader Animation", ButtonType.Option, Category = "Shaders", Order = 7, RememberState = false, Notify = false,
+        Options = new[] { "Static", "Slow", "Normal", "Fast", "Very Fast" }, Description = "Control supported shader animation. VR also requires VR Stylized Effects.")]
+    public static void SetAnimation()
+    {
+        if (Current == null) return;
+        Current.AnimationSpeed = animationSpeeds[Mathf.Clamp(ButtonManager.GetButton("Shader Animation")?.OptionIndex ?? 0, 0, animationSpeeds.Length - 1)];
+        if (!comparing) GraphicsModes.RefreshSelector(false);
+    }
+    private static void SyncArtControls()
+    {
+        if (Current == null) return;
+        SyncArtOption("Shader Art Strength", Current.ArtStrength, artLevels);
+        SyncArtOption("Shader Pattern Size", Current.PatternScale, patternSizes);
+        SyncArtOption("Shader Animation", Current.AnimationSpeed, animationSpeeds);
+    }
+    private static void SyncArtOption(string name, float value, float[] values)
+    {
+        var button = ButtonManager.GetButton(name);
+        if (button == null) return;
+        int nearest = 0;
+        for (int i = 1; i < values.Length; i++) if (Mathf.Abs(values[i] - value) < Mathf.Abs(values[nearest] - value)) nearest = i;
+        button.OptionIndex = nearest;
     }
     private static void Draw()
     { window = MenuHelper.MakeWindow(879430, window, Window, "Shader Selector", GUILayout.Width(500), GUILayout.Height(Mathf.Min(720, Screen.height - 50))); }
@@ -213,6 +253,12 @@ internal static class ShaderSelector
         Slider("Haze", ref Current.Haze, 0, 1, ref changed);
         Slider("Light Shafts", ref Current.SunRays, 0, 2, ref changed);
         Slider("Outlines", ref Current.Outlines, 0, 2, ref changed);
+        if (Current.ArtStyle > 0)
+        {
+            Slider("Art Strength", ref Current.ArtStrength, 0, 1, ref changed);
+            Slider("Pattern Scale", ref Current.PatternScale, .5f, 3, ref changed);
+            Slider("Animation Speed", ref Current.AnimationSpeed, 0, 2, ref changed);
+        }
         if (Current.CelSteps > 0) Slider("Cel Shade Steps", ref Current.CelSteps, 2, 16, ref changed);
         if (Current.Metallic > 0) Slider("Metallic Highlights", ref Current.Metallic, 0, 1, ref changed);
         if (Current.PixelSize > 0) Slider("Pixel Size", ref Current.PixelSize, 0, 16, ref changed);
@@ -221,7 +267,11 @@ internal static class ShaderSelector
         if (Current.Grain > 0) Slider("Grain", ref Current.Grain, 0, .2f, ref changed);
         if (Current.Scanlines > 0) Slider("Scanlines", ref Current.Scanlines, 0, .5f, ref changed);
         Slider("Vignette", ref Current.Vignette, 0, .8f, ref changed);
-        if (changed && !comparing) GraphicsModes.RefreshSelector(false);
+        if (changed)
+        {
+            SyncArtControls();
+            if (!comparing) GraphicsModes.RefreshSelector(false);
+        }
     }
     private static void Slider(string label, ref float value, float min, float max, ref bool changed)
     {
