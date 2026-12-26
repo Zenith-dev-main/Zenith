@@ -156,8 +156,14 @@ public static class MenuFeedback
         var source = Source(channel);
         source.Stop();
         source.volume = gain;
+        source.pitch = CodeRot.Pitch;
         source.clip = clip;
         source.Play();
+    }
+
+    internal static void ResetRotPitch()
+    {
+        foreach (var source in channels) if (source != null) source.pitch = 1;
     }
 
     private static AudioClip? Custom(int choice, bool open)

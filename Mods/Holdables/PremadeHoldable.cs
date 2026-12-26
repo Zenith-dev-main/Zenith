@@ -39,10 +39,10 @@ internal sealed class PremadeHoldable : BetaFeature
             HoldableFeedback.Pulse(ExpansionPreferences.LeftHand);
         }
         if (item == null) return;
-        SharedHoldables.Equip(this, ExpansionPreferences.LeftHand ? 0 : 1, BuiltinHoldables.Models[model].Id, item, Vector3.one);
         Transform hand = ExpansionPreferences.LeftHand ? CreativeTools.Left : CreativeTools.Right;
-        item.transform.SetPositionAndRotation(hand.TransformPoint(ExpansionPreferences.HoldableOffset), hand.rotation * Quaternion.Euler(ExpansionPreferences.HoldableRotation));
-        item.transform.localScale = Vector3.one * ExpansionPreferences.HoldableSize;
+        item.transform.SetPositionAndRotation(hand.TransformPoint(ExpansionPreferences.HoldableOffset), hand.rotation * Quaternion.Euler(ExpansionPreferences.HoldableRotation) * CodeRot.HoldableRotation);
+        item.transform.localScale = Vector3.one * (ExpansionPreferences.HoldableSize * CodeRot.HoldableFactor);
+        SharedHoldables.Equip(this, ExpansionPreferences.LeftHand ? 0 : 1, BuiltinHoldables.Models[model].Id, item, Vector3.one);
         Color color = ExpansionPreferences.HoldableColor;
         if (appearance == ExpansionPreferences.Revision && tint == color) return;
         appearance = ExpansionPreferences.Revision; tint = color;

@@ -101,7 +101,8 @@ public sealed class MenuButtonCollider : MonoBehaviour
         RefreshAppearance();
     }
 
-    internal bool Hit(Vector2 point) => Interactive && MenuLayout.Contains(Bounds, radius, point);
+    private float FaceRadius => style != Style.Row || RelatedButton != null && MenuTextStyle.Protected(RelatedButton.Name) ? radius : CodeRot.Shape switch { 1 => 0, 2 => radius * .3f, 3 => radius * 1.4f, _ => radius };
+    internal bool Hit(Vector2 point) => Interactive && MenuLayout.Contains(Bounds, FaceRadius, point);
 
     internal void Focus(bool value)
     {
@@ -158,7 +159,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
         }
         face.enabled = !textOnly;
         Color top = lit ? shade : Color.Lerp(shade, TextColor, 0.012f);
-        face.Style(radius, top, Color.Lerp(shade, MenuColor, lit ? 0.25f : 0.16f), edge, line);
+        face.Style(FaceRadius, CodeRot.Tint(top), CodeRot.Tint(Color.Lerp(shade, MenuColor, lit ? 0.25f : 0.16f)), edge, line);
         Label.color = ink;
         if (hint != null) hint.color = lit ? ink : MutedTextColor;
         if (image != null) image.color = ink;
@@ -178,6 +179,7 @@ public sealed class MenuButtonCollider : MonoBehaviour
     public void Press(bool? rightHand = null)
     {
         if (action == null || !IsMenuOpen || !isActiveAndEnabled) return;
+        CodeRot.Click();
         if (ButtonManager.UpdateLocked(RelatedButton))
         {
             ButtonManager.Press(RelatedButton!);

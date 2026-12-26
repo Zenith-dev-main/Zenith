@@ -48,7 +48,7 @@ public static class SearchManager
         string query = Query.Trim();
         if (!Active || query.Length == 0) return;
         string category = CategoryManager.GroupName(query);
-        bool Match(string value) => Contains(value, query) || TranslationManager.Language != "en" && Contains(TranslationManager.T(value), query);
+        bool Match(string value) => Contains(value, query) || Contains(TranslationManager.T(value), query) || Contains(MenuTextStyle.Format(TranslationManager.T(value), value), query);
         Predicate<string> optionMatches = Match;
         foreach (var button in ButtonManager.Buttons)
             if (Match(button.Name) || button == SettingsGroups.Position && (Match("Save pos") || Match("Palm Position")) ||

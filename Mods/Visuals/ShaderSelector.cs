@@ -40,7 +40,7 @@ internal static class ShaderSelector
         visible = true;
     }
     [MenuButton("Shader Preset", ButtonType.Option, Category = "Settings", ForMods = new[] { "Shader Effects" }, Order = 731, RememberState = false, Notify = false,
-        Options = new[] { "Original Graphics", "Zenith Cinematic", "Emerald Dreams", "Neon Afterdark", "Chrome Future", "Golden Paradise", "Inkstorm", "VHS Nightmare", "Frostbite", "Retro Console", "Voidwalker", "Obsidian Ember", "Ocean Glass", "Moonlit Grove", "Candy Voltage", "Noir", "Blueprint", "Thermal Vision", "Night Vision", "Graphite Draft", "Print Shop", "Pocket Phosphor", "Paper Cut", "Prism Rim", "Holo Scan", "Natural Light", "Clear Day", "Soft Shade", "Amber Film", "Blue Hour", "Forest Rich", "Soft Film", "Clean Contrast", "Reality Fracture", "Blacklight", "Solar Flare", "Frozen Time", "Liquid Chrome", "Galaxy Ink", "Dimension Shift", "Supernova", "Obsidian Glass", "Dreamscape", "Voltage", "Acid Spectrum", "Contour World", "Light Sculpture", "Watercolor World", "Infrared Film", "Negative Space", "Glass Mosaic", "Velvet Night", "Porcelain", "Deep Signal", "Eclipse" })]
+        Options = new[] { "Original Graphics", "Zenith Cinematic", "Emerald Dreams", "Neon Afterdark", "Chrome Future", "Golden Paradise", "Inkstorm", "VHS Nightmare", "Frostbite", "Retro Console", "Voidwalker", "Obsidian Ember", "Ocean Glass", "Moonlit Grove", "Candy Voltage", "Noir", "Blueprint", "Thermal Vision", "Night Vision", "Blood Moon", "Reality Fracture", "Midnight Run", "Blacklight", "Dead Silence", "Galaxy Ink", "Aftermath", "Supernova", "Cold Sweat", "Voltage", "Steel Horizon", "Liquid Chrome", "Crimson Dread", "Dimension Shift", "Toxic Hollow", "Graphite Draft", "Print Shop", "Pocket Phosphor", "Paper Cut", "Prism Rim", "Holo Scan", "Solar Flare", "Frozen Time", "Obsidian Glass", "Dreamscape", "Acid Spectrum", "Contour World", "Light Sculpture", "Watercolor World", "Infrared Film", "Negative Space", "Glass Mosaic", "Velvet Night", "Porcelain", "Deep Signal", "Eclipse", "Red Room", "Grave Mist", "Dead Channel", "Night Terror", "Neon Rain", "Arcade Rush", "Hotline", "Ultraviolet", "Event Horizon", "Deep Orbit", "Void Cathedral", "Nebula Drift" })]
     public static void SelectOption()
     {
         FinishCompare();
@@ -211,7 +211,7 @@ internal static class ShaderSelector
         {
             var preset = ShaderCatalog.Presets[i];
             string prefix = Current?.Name == preset.Name ? "> " : "";
-            if (MenuHelper.Button(prefix + preset.Name + " — " + preset.Author)) Choose(i + 1);
+            if (MenuHelper.Button(prefix + preset.Name + " â€” " + preset.Author)) Choose(i + 1);
         }
         GUILayout.EndScrollView();
         Option("Shader Preset Quality"); Option("Shader Strength");

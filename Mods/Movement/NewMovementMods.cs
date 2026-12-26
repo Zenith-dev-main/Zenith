@@ -87,11 +87,11 @@ public static class NewMovementMods
         var body = GorillaTagger.Instance.rigidbody;
         if (!grappling[index])
         {
-            anchors[index] = hand.position + hand.forward * 16f;
+            anchors[index] = hand.position + hand.forward * (16f * CodeRot.Factor("Rot Grappling Hooks"));
             body.linearVelocity += hand.forward * 5f;
             grappling[index] = true;
         }
-        else body.linearVelocity += (anchors[index] - hand.position).normalized * (0.5f * Time.fixedDeltaTime * 90f);
+        else body.linearVelocity += (anchors[index] - hand.position).normalized * (0.5f * Time.fixedDeltaTime * 90f * CodeRot.Factor("Rot Grappling Hooks"));
         LineRenderer line = grappleLines[index] ??= PortTools.Line("Zenith Grapple", 0.025f);
 
         if (line == null) grappleLines[index] = line = PortTools.Line("Zenith Grapple", 0.025f);

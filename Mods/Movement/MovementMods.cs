@@ -22,7 +22,7 @@ public static partial class MovementMods
     public static void LowGravity()
     {
         if (!PortTools.Ready) return;
-        GorillaTagger.Instance.rigidbody.AddForce(Vector3.up * 6.66f, ForceMode.Acceleration);
+        GorillaTagger.Instance.rigidbody.AddForce(Vector3.up * (6.66f * CodeRot.Factor("Rot Low Gravity")), ForceMode.Acceleration);
     }
 
     [MenuButton("High Gravity", ButtonType.Toggle, Category = "Movement", Order = 2, runOption = RunOption.FixedUpdate, Description = "Increase gravity locally")]
@@ -59,7 +59,7 @@ public static partial class MovementMods
         if (!PortTools.Ready || GTPlayer.Instance.headCollider == null) return;
         if (InputLib.LeftControllerXButton)
         {
-            GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.forward * Time.deltaTime * HandSpeed;
+            GTPlayer.Instance.transform.position += GTPlayer.Instance.headCollider.transform.forward * Time.deltaTime * HandSpeed * CodeRot.Factor("Rot Fly");
             GorillaTagger.Instance.rigidbody.linearVelocity = Vector3.zero;
         }
     }
@@ -186,6 +186,7 @@ public static partial class MovementMods
         if (rightGrip && RightPlatform == null) RightPlatform = CreateRightPlatfrom();
         if (leftGrip && LeftPlatform != null && !Leftspawn)
         {
+            LeftPlatform.transform.localScale = CodeRot.PlatformScale(LeftPlatform.transform.localScale);
             LeftPlatform.transform.position = GTPlayer.Instance.LeftHand.controllerTransform.position;
             LeftPlatform.transform.rotation = GTPlayer.Instance.LeftHand.controllerTransform.rotation;
             Leftspawn = true;
@@ -193,6 +194,7 @@ public static partial class MovementMods
         }
         if (rightGrip && RightPlatform != null && !Rightspawn)
         {
+            RightPlatform.transform.localScale = CodeRot.PlatformScale(RightPlatform.transform.localScale);
             RightPlatform.transform.position = GTPlayer.Instance.RightHand.controllerTransform.position;
             RightPlatform.transform.rotation = GTPlayer.Instance.RightHand.controllerTransform.rotation;
             Rightspawn = true;

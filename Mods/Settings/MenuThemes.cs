@@ -48,7 +48,7 @@ public static class MenuThemes
     private static int SelectedTheme;
     private static ButtonManager.ButtonData? OutlineButton;
     public static Palette Current => Palettes[SelectedTheme];
-    public static bool ShowOutlines => DesignStore.Outlines(OutlineButton?.Enabled == true);
+    public static bool ShowOutlines => !CodeRot.NoOutlines && DesignStore.Outlines(OutlineButton?.Enabled == true);
     private static int StoredButtonStyle;
     public static int ButtonStyle { get => DesignStore.Option("appearance.buttonStyle", ButtonStyles, StoredButtonStyle); private set => StoredButtonStyle = value; }
     internal static Palette? Find(string name) => Palettes.FirstOrDefault(p => p.Name == name);

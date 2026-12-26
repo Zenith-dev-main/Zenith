@@ -69,7 +69,7 @@ public static partial class ArrayListGUI
         FooterStyle.normal.textColor = Color.white;
         if (!Dirty) return;
         Dirty = false;
-        Labels = ButtonManager.GetEnabledNames().Select(name => new GUIContent(TranslationManager.T(name))).ToArray();
+        Labels = ButtonManager.GetEnabledNames().Select(name => new GUIContent(ButtonManager.GetButton(name)?.Category is "Safety" or "Detected" ? TranslationManager.T(name) : MenuTextStyle.Format(TranslationManager.T(name), name))).ToArray();
         Header.text = HeaderText("99999");
         PanelWidth = HeaderStyle.CalcSize(Header).x;
         Widths = new float[Labels.Length];

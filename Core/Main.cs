@@ -87,6 +87,7 @@ public partial class Main : MonoBehaviour
         long started = MenuTiming.Begin();
         try
         {
+            CodeRot.Tick();
             ButtonManager.Update();
             ArrayListGUI.Tick();
             SoundboardManager.Tick();
@@ -142,6 +143,7 @@ public partial class Main : MonoBehaviour
 
     private void OnDestroy()
     {
+        CodeRot.Disable();
         ButtonManager.OnNotification -= Notify;
         CategoryManager.OnPageChanged -= RequestRefresh;
         ButtonManager.OnButtonsChanged -= RequestRefresh;

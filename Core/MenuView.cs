@@ -88,13 +88,13 @@ internal sealed partial class MenuView
         MenuDesignProfile profile = MenuDesigns.Current;
         Place(panel.rectTransform, profile.Panel);
         Color panelTop = profile.Concept ? MenuColor : Color.Lerp(MenuColor, ButtonColor, 0.13f);
-        panel.Style(profile.PanelRadius, panelTop, MenuColor, edge, Mathf.Clamp(Outlinethick, 2, 16));
+        panel.Style(profile.PanelRadius, CodeRot.Tint(panelTop), CodeRot.Tint(MenuColor), edge, Mathf.Clamp(Outlinethick, 2, 16));
         Place(title.rectTransform, profile.Title);
         Place(info.rectTransform, profile.Status);
         keyboard.enabled = KeyboardVisible;
         keyboardTitle.enabled = keyboardQuery.enabled = KeyboardVisible && KeyboardSettings.Panel;
 
-        SetLabel(title, Constantss.MenuName, DesignStore.Active is {} activeTitle ? (int)activeTitle.Number("header.title.size") : 82, true, TextColor);
+        SetLabel(title, CodeRot.Title(Constantss.MenuName), DesignStore.Active is {} activeTitle ? (int)activeTitle.Number("header.title.size") : 82, true, TextColor);
         title.enabled = DesignStore.Active?.Flag("header.title.visible") ?? true;
         SetLabel(info, "", DesignStore.Active is {} activeStatus ? (int)activeStatus.Number("header.status.size") : 29, false, MutedTextColor, false);
         Status(fps);
@@ -141,6 +141,7 @@ internal sealed partial class MenuView
         for (int i = used; i < buttons.Count; i++)
             if (buttons[i].gameObject.activeSelf) buttons[i].gameObject.SetActive(false);
         body.Refresh(KeyboardVisible, splitFooter);
+        RefreshRot();
     }
 
     private void CategoryHeader(bool player, bool search, bool home)
@@ -174,7 +175,7 @@ internal sealed partial class MenuView
             return;
         }
 
-        SetLabel(categoryLabel, name, 28, true, TextColor);
+        SetLabel(categoryLabel, search ? name : MenuTextStyle.Format(name, name, true), 28, true, TextColor);
         float width = Mathf.Max(0, line.width * 0.5f - 20f - Mathf.Min(labelWidth, categoryLabel.preferredWidth) * 0.5f);
         Place(divider.rectTransform, new Rect(line.x, lineY, width, 6));
         Place(rightDivider.rectTransform, new Rect(line.xMax - width, lineY, width, 6));
@@ -219,7 +220,8 @@ internal sealed partial class MenuView
         {
             string category = categories[i];
             Rect slot = MenuLayout.GetSlot(i + start, MenuThemes.Layout);
-            Button(slot, SettingsGroups.Name(category), () => CategoryManager.Open(category));
+            string categoryName = SettingsGroups.Name(category);
+            Button(slot, MenuTextStyle.Format(T(categoryName), categoryName, true), () => CategoryManager.Open(category));
         }
     }
 
@@ -273,8 +275,10 @@ internal sealed partial class MenuView
                 "Next Sound" => SoundboardManager.Sounds.Count > 0 ? T("Next") + ": " + SoundboardManager.NextName : "Next Sound",
                 _ => data.Name
             };
-            name = T(name);
+            name = data.Category == "Safety" || data.Category == "Detected" ? T(name) : MenuTextStyle.Format(T(name), data.Name);
             string controls = ButtonManager.UpdateLocked(data) ? "Update Locked" : MenuSettings.ShowControls ? data.Attribute.Controls : "";
+            string rot = data.Enabled ? CodeRot.Behavior(data.Name) : "";
+            if (rot.Length > 0 && MenuSettings.ShowControls) controls = controls.Length == 0 ? rot : controls + " | " + rot;
             if (data.Type == ButtonType.Option)
             {
                 string option = data.Name == "Menu Language" ? data.Option : T(data.Option);

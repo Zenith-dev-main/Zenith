@@ -22,7 +22,7 @@ public static class ButtonManager
         {
             get
             {
-                string label = TranslationManager.T(Name);
+                string label = Category is "Safety" or "Detected" ? TranslationManager.T(Name) : MenuTextStyle.Format(TranslationManager.T(Name), Name);
                 if (!string.IsNullOrWhiteSpace(Attribute.Controls)) label += " " + Attribute.Controls;
                 if (Type == ButtonType.Toggle) return $"{label} [{TranslationManager.T(Enabled ? "ON" : "OFF")}]";
                 return Type == ButtonType.Option ? $"{label}: {TranslationManager.T(Option)}" : label;

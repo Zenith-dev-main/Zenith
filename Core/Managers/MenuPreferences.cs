@@ -20,6 +20,7 @@ internal static class MenuPreferences
     private static readonly string[] Names =
     {
         "Receive Head Pats", "Menu Font", "Menu Language", "Auto Translate Boards", "Show FPS", "Show Controls", "Menu Hand", "Menu Alignment", "Menu Size", "Array List", "GUI Input", "HTC Wand Mode",
+        "Text Style", "Text Style Scope", "Rot Level", "Behavior Rot", "Rot Fly", "Rot Speed Boost", "Rot Platforms", "Rot Low Gravity", "Rot Grappling Hooks", "Rot Holdables",
         "Array List Style", "Array List Side", "Array List FPS", "Array List Performance", "Array List Page Buttons", "Array List Rows",
         "Flow Fill", "Flow Gradient", "Flow Start Color", "Flow End Color", "Flow Color Strength", "Flow Opacity", "Flow Animation", "Flow RGB", "Flow RGB Speed",
         "Close GUI Input", "Canvas Notifications", "Desktop Keyboard", "Remember Last Category", "Click Sounds",
@@ -39,6 +40,7 @@ internal static class MenuPreferences
     internal static bool LanguageSaved { get; private set; }
     internal static bool PreferLocalOption(string name, bool newerPreferences) => newerPreferences &&
         (FavoriteSaved && name == "Favorite Input" || HeadPatsSaved && name == "Receive Head Pats" || FontSaved && name == "Menu Font" || LanguageSaved && name == "Menu Language" || TagMethodSaved && name == "Tag Method" || TagGuardSaved && name == "Modded Tag Guard" || WandSaved && name == "HTC Wand Mode" || SavedArrayOptions.Contains(name) ||
+         name is "Text Style" or "Text Style Scope" or "Behavior Rot" || name.StartsWith("Rot ", StringComparison.Ordinal) ||
          PlacementSaved && name is "Menu Hand" or "Menu Alignment" or "Menu Size");
     internal static PalmSettings LeftPalm { get; private set; } = new();
     internal static PalmSettings RightPalm { get; private set; } = new();

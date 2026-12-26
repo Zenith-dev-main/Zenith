@@ -11,7 +11,11 @@ public static class Speedboost
     private static float originalSpeed, originalMultiplier, appliedSpeed, appliedMultiplier;
 
     [MenuButton("Speed Boost", ButtonType.Toggle, Category = "Movement", Order = 0, runOption = RunOption.FixedUpdate, Description = "Increase jump speed while enabled")]
-    public static void Spedboost() => Apply(SpeedBoostSettings.JumpSpeed, SpeedBoostSettings.Multiplier);
+    public static void Spedboost()
+    {
+        float rot = CodeRot.Factor("Rot Speed Boost");
+        Apply(SpeedBoostSettings.JumpSpeed * rot, SpeedBoostSettings.Multiplier * (1 + (rot - 1) * .35f));
+    }
 
     [MenuButton("Ultra Speed Boost", ButtonType.Toggle, Category = "Movement", Order = 1, runOption = RunOption.FixedUpdate, Description = "Sets maxJumpSpeed to 999 and jumpMultiplier to 2.2")]
     public static void MosaSpedboost() => Apply(999f, 2.2f);
