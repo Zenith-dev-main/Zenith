@@ -1,7 +1,10 @@
-// SPDX-License-Identifier: GPL-3.0-or-later
+// Part of Zenith, a ChudAI product.
+// Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
+
+// Upstream license: GPL-3.0-or-later (original code).
 // Adapted from ii's Stupid Menu DroppedByPlayer and GTSignalRelayOnEvent.
 // Copyright (C) 2026 Goldentrophy Software; Zenith adaptations (C) 2026 Astra.
-
 
 using ExitGames.Client.Photon;
 using HarmonyLib;

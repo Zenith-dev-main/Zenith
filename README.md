@@ -1,4 +1,7 @@
 ## Zenith 
+
+**Zenith is a ChudAI product**, owned by Astra and developed by the Zenith Developer Team (ZDT).
+
 A Gorilla Tag PCVR Menu. 
 
 Press **Z** to open or close the menu on PC. You can change the key under `Input > Desktop` in the BepInEx config.
@@ -30,3 +33,15 @@ Enhanced Graphics processes texture-array eyes separately and preserves headset 
 Open **Visual > Shader Selector** or **Home > Shaders** for 18 built-in presets and custom pack selection inside the menu. Each built-in look has its own button. The pages include quality, strength, compare, save, reload and reset controls. **Shader Selector Window** opens the desktop customization window. The selector starts on **Original Graphics** and does not restore active shaders from saved menu states.
 
 Put custom `*.zenithshader.json` packs and optional compatible shader bundles in `Zenith/Shaders` inside the game folder, then choose **Reload Shader Packs**. [Shader pack instructions and template](Tools/GraphicsBuild/SHADER-PACKS.md). Pixelation, grain, scanlines and chromatic drift default OFF in VR; **VR Stylized Effects** is an explicit opt-in.
+
+## License
+
+Zenith is distributed under the [GNU General Public License v3.0](LICENSE) (`GPL-3.0-only`). Existing third-party credits and upstream license notices are retained.
+
+Zenith scripts use this header:
+
+```csharp
+// Part of Zenith, a ChudAI product.
+// Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
+```

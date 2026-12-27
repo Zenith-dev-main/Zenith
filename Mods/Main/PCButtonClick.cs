@@ -1,5 +1,9 @@
-﻿// Temporary port from ASTRA228b/ChudOS
+﻿// Part of Zenith, a ChudAI product.
 // Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
+
+// Temporary port from ASTRA228b/ChudOS
+
 using System.Reflection;
 using Zenith.Core.Managers;
 using Zenith.Libraries;

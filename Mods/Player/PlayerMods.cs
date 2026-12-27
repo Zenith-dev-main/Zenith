@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// Part of Zenith, a ChudAI product.
 // Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
 
 // This file is adapted from ChudOS.
 
@@ -13,7 +14,6 @@
 
 // You should have received a copy of the GNU General Public License
 // along with ChudOS. If not, see <https://www.gnu.org/licenses/>.
-
 
 using System.Collections.Generic;
 using System.Linq;

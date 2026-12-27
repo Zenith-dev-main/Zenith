@@ -1,5 +1,6 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// Part of Zenith, a ChudAI product.
 // Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
 
 using Zenith.Core.Managers;
 using Zenith.Stuff;

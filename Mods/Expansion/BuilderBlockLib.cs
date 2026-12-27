@@ -1,5 +1,7 @@
-// SPDX-License-Identifier: GPL-3.0-only
+// Part of Zenith, a ChudAI product.
 // Copyright (C) 2026 Astra
+// SPDX-License-Identifier: GPL-3.0-only
+
 // Table lookup adapted from hamburbur-org/hamburbur Libs/BuilderBlockLib.cs (93a115f).
 
 using GorillaTagScripts;
