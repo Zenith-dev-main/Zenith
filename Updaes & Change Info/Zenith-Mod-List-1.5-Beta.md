@@ -1,6 +1,6 @@
 # ZENITH — Full Mod List
 
-**1.5 Beta** · Menu/plugin version **1.5.0-beta.1**
+**1.5 Beta.2** · Menu version **1.5.0-beta.2**
 
 **788 registered menu entries** across mods, tools and settings: **509 outside Settings** and **279 in Settings**. Counts come from current `MenuButton` registrations; options and individual sound files are not counted separately.
 

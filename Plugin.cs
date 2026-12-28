@@ -13,7 +13,7 @@ using Zenith.Stuff;
 
 namespace Zenith;
 
-[BepInPlugin(Constantss.GUID, Constantss.Name, Constantss.Version)]
+[BepInPlugin(Constantss.GUID, Constantss.Name, Constantss.PluginVersion)]
 public class Plugin : BaseUnityPlugin
 {
     private GameObject? Runtime;
