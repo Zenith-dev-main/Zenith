@@ -9,6 +9,7 @@ using Zenith.Stuff;
 using GorillaNetworking;
 using Photon.Pun;
 using UnityEngine;
+using System.Security.Cryptography;
 
 namespace Zenith.Mods.Room;
 
@@ -41,6 +42,56 @@ public sealed class RoomSession : MonoBehaviourPunCallbacks
 
     internal static void JoinLastRoom() => Queue(lastRoom);
     internal static void JoinRoom(string code) => Queue(code);
+
+    internal static void Create(bool isPublic)
+    {
+        if (instance == null || PhotonNetworkController.Instance == null || NetworkSystem.Instance == null)
+        {
+            NotifyLib.SendNotificationALL("The room network is not ready.", 3500);
+            return;
+        }
+        var trigger = PhotonNetworkController.Instance.currentJoinTrigger;
+        if (trigger == null || !trigger.isActiveAndEnabled || trigger.isSubsOnly || ZoneManagement.instance == null || !ZoneManagement.instance.IsZoneActive(trigger.zone))
+        {
+            NotifyLib.SendNotificationALL("Select an available map before creating a room.", 3500);
+            return;
+        }
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var bytes = new byte[8];
+        using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
+        var chars = new char[8];
+        for (int i = 0; i < chars.Length; i++) chars[i] = alphabet[bytes[i] % alphabet.Length];
+        string code = new(chars);
+        Cancel();
+        instance.queued = instance.StartCoroutine(instance.CreateRoom(code, trigger, isPublic));
+    }
+
+    private IEnumerator CreateRoom(string code, GorillaNetworkJoinTrigger trigger, bool isPublic)
+    {
+        yield return null;
+        var network = NetworkSystem.Instance;
+        if (network == null) { queued = null; yield break; }
+        float deadline = Time.unscaledTime + 20f;
+        if (PhotonNetwork.IsConnected) PhotonNetwork.Disconnect();
+        while ((PhotonNetwork.IsConnected || network.netState != NetSystemState.Idle) && Time.unscaledTime < deadline) yield return null;
+        queued = null;
+        if (PhotonNetwork.IsConnected || network.netState != NetSystemState.Idle || ZoneManagement.instance == null || !ZoneManagement.instance.IsZoneActive(trigger.zone))
+        {
+            NotifyLib.SendNotificationALL("Could not create the room. Try again.", 3500);
+            yield break;
+        }
+        var config = new RoomConfig
+        {
+            isPublic = isPublic,
+            isJoinable = true,
+            createIfMissing = true,
+            MaxPlayers = 10,
+            CustomProps = new ExitGames.Client.Photon.Hashtable { { "gameMode", trigger.GetFullDesiredGameModeString() } }
+        };
+        if (!isPublic) GUIUtility.systemCopyBuffer = code;
+        NotifyLib.SendNotificationALL((isPublic ? "Creating public room " : "Creating private room ") + code + (isPublic ? "" : " (code copied)"), 4000);
+        network.ConnectToRoom(code, config);
+    }
 
     [MenuButton("Join Random: Current Map", ButtonType.Toggle, Category = "Settings", Order = 245, DefaultEnabled = true, runOption = RunOption.Once, Notify = false)]
     public static void CurrentMapOn() => currentMap = true;

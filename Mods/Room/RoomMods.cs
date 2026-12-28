@@ -35,6 +35,12 @@ public static class RoomMods
         Room.JoinRoom(code);
     }
 
+    [MenuButton("Create Public", ButtonType.Press, Category = "Room", Order = 18, Description = "Create a public room on the current map.")]
+    public static void CreatePublic() => RoomSession.Create(true);
+
+    [MenuButton("Create Private", ButtonType.Press, Category = "Room", Order = 19, Description = "Create a private room and copy its code.")]
+    public static void CreatePrivate() => RoomSession.Create(false);
+
     [MenuButton("JoinRoom: ASTRA", ButtonType.Press, Category = "Room", Order = 16)]
     public static void JoinAstra() => Room.JoinRoom("ASTRA");
     [MenuButton("JoinRoom: Zenith", ButtonType.Press, Category = "Room", Order = 17)]
