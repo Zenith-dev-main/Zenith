@@ -1,6 +1,6 @@
 # Zenith 1.5 Beta
 
-We skipped **1.4 Final**. This is the first 1.5 beta, not a final release.
+We skipped **1.4 Final**. This is a 1.5 beta, not a final release.
 
 **Beta.2 hotfix:** BepInEx now receives a numeric plugin version so Zenith loads correctly. The menu and public build still show 1.5.0-beta.2.
 
