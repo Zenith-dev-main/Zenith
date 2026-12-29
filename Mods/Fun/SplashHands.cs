@@ -2,52 +2,41 @@
 // Copyright (C) 2026 Astra
 // SPDX-License-Identifier: GPL-3.0-only
 
-using GorillaLocomotion;
-using UnityEngine;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Stuff;
+using UnityEngine;
 
 namespace Zenith.Mods.Fun;
 
 public static class SplashHands
 {
-    private static float Cooldown;
+    private static bool Local = true;
 
-    [MenuButton("Splash Hands", ButtonType.Toggle, Category = "Fun", Order = 451, runOption = RunOption.Once, Description = "Create water splashes when touching surfaces.")]
+    [MenuButton("Splash Hands", ButtonType.Toggle, Category = "Fun", Order = 465, runOption = RunOption.Once, Controls = "(LG)(RG)")]
     public static void Enable()
     {
-        Cooldown = 0f;
         PortTools.Register(Disable, Tick);
+    }
+
+    [MenuButton("Splash Hands Mode", ButtonType.Option, Category = "Settings", Order = 466, Options = new[] { "Local", "Networked" }, ForMods = new[] { "Splash Hands" }, Notify = false)]
+    public static void SetMode()
+    {
+        Local = ButtonManager.GetButton("Splash Hands Mode")?.OptionIndex != 1;
     }
 
     [MenuDisable("Splash Hands")]
     public static void Disable()
     {
         PortTools.RemoveTick(Tick);
-        Cooldown = 0f;
     }
 
     private static void Tick()
     {
-        if (!PortTools.Ready || Time.time < Cooldown) return;
-        var player = GTPlayer.Instance;
-        if (player.IsHandTouching(true))
-        {
-            PlayEffect(player.RightHand.controllerTransform.position);
-        }
-        else if (player.IsHandTouching(false))
-        {
-            PlayEffect(player.LeftHand.controllerTransform.position);
-        }
-        else return;
-        Cooldown = Time.time + .1f;
-    }
-
-    private static void PlayEffect(Vector3 position)
-    {
-        var water = GTPlayer.Instance.waterParams;
-        var effect = ObjectPools.instance.Instantiate(water.splashEffect, position, Quaternion.identity, 4f).GetComponent<WaterSplashEffect>();
-        if (effect != null) effect.PlayEffect(true, false, 4f, null);
+        if (!PortTools.Ready) return;
+        var tagger = GorillaTagger.Instance;
+        Transform? hand = InputLib.RightGrab ? tagger.rightHandTransform : InputLib.LeftGrab ? tagger.leftHandTransform : null;
+        if (hand == null) return;
+        WaterEffects.Splash(hand.position, hand.rotation, Local: Local);
     }
 }
