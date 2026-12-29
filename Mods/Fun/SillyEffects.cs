@@ -7,12 +7,20 @@ using Zenith.Stuff;
 using UnityEngine;
 using GorillaLocomotion;
 using Object = UnityEngine.Object;
+using UnityEngine.InputSystem;
+using Zenith.Libraries.Notifications;
 
 namespace Zenith.Mods.Fun;
 
 public static class SillyEffects
 {
     private static readonly Dictionary<string, ParticleSystem> Effects = new();
+
+    [MenuButton("Silly Controls", ButtonType.Press, Category = "Fun", Order = 459, Controls = "(Left Grab + X)")]
+    public static void Controlsss()
+    {
+        NotifyLib.SendNotificationALL("Fixed Control settings for ALL: Left Grab, VR. X PC", 1000);
+    }
 
     [MenuButton("Lemon Stream", ButtonType.Toggle, Category = "Fun", Order = 460, runOption = RunOption.Once)]
     public static void LemonStream() => Enable("Lemon Stream", new Color(1f, .85f, .1f), .06f, 3f, 45f);
@@ -75,7 +83,7 @@ public static class SillyEffects
         if (!PortTools.Ready) return;
         var hand = GTPlayer.Instance.RightHand.controllerTransform;
         if (hand == null) return;
-        bool active = ControllerInputPoller.instance.rightControllerIndexFloat > .5f;
+        bool active = InputLib.LeftGrab || Keyboard.current.xKey.wasPressedThisFrame;
         foreach (var ps in Effects.Values)
         {
             if (ps == null) continue;
