@@ -83,7 +83,7 @@ public static class SillyEffects
         if (!PortTools.Ready) return;
         var hand = GTPlayer.Instance.RightHand.controllerTransform;
         if (hand == null) return;
-        bool active = InputLib.LeftGrab || Keyboard.current.xKey.wasPressedThisFrame;
+        bool active = InputLib.LeftGrab || (Keyboard.current?.xKey.isPressed ?? false);
         foreach (var ps in Effects.Values)
         {
             if (ps == null) continue;
