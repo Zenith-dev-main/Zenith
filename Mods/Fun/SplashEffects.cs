@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.XR;
 using Zenith.Core.Managers;
 using Zenith.Libraries;
 using Zenith.Stuff;
@@ -18,7 +20,10 @@ public static class SplashEffects
     private static float nextTrail;
     private static Vector3 lastTrailPosition;
 
-    public static bool IsNetworked = true;
+    public static bool IsNetworked = false;
+
+    private static bool PCInput => Application.isFocused && (Keyboard.current?.fKey.isPressed ?? false);
+    private static bool Active => XRSettings.isDeviceActive || PCInput;
 
     [MenuButton("Splash Network Mode", ButtonType.Option, Category = "Settings", Order = 474, Options = new[] { "Local", "Networked" }, ForMods = new[] { "Splash Trail", "Splash Aura", "Splash Rain", "Splash Wave", "Splash Spiral Gun" }, Notify = false, Description = "Change the rendering mode for all splash effects.")]
     public static void SetNetworkMode()
@@ -26,7 +31,7 @@ public static class SplashEffects
         IsNetworked = ButtonManager.GetButton("Splash Network Mode")?.OptionIndex == 1;
     }
 
-    [MenuButton("Splash Trail", ButtonType.Toggle, Category = "Fun", Order = 469, runOption = RunOption.Once, Description = "Leave water splashes behind while moving.")]
+    [MenuButton("Splash Trail", ButtonType.Toggle, Category = "Fun", Order = 469, runOption = RunOption.Once, Controls = "(F PC)", Description = "Leave water splashes behind while moving.")]
     public static void EnableTrail() => PortTools.Register(DisableTrail, Trail);
 
     [MenuDisable("Splash Trail")]
@@ -37,7 +42,7 @@ public static class SplashEffects
         nextTrail = 0f;
     }
 
-    [MenuButton("Splash Aura", ButtonType.Toggle, Category = "Fun", Order = 470, runOption = RunOption.Once, Description = "Create a rotating water aura around yourself.")]
+    [MenuButton("Splash Aura", ButtonType.Toggle, Category = "Fun", Order = 470, runOption = RunOption.Once, Controls = "(F PC)", Description = "Create a rotating water aura around yourself.")]
     public static void EnableAura() => PortTools.Register(DisableAura, Aura);
 
     [MenuDisable("Splash Aura")]
@@ -47,13 +52,13 @@ public static class SplashEffects
         auraAngle = 0f;
     }
 
-    [MenuButton("Splash Rain", ButtonType.Toggle, Category = "Fun", Order = 471, runOption = RunOption.Once, Description = "Create rain effects above yourself.")]
+    [MenuButton("Splash Rain", ButtonType.Toggle, Category = "Fun", Order = 471, runOption = RunOption.Once, Controls = "(F PC)", Description = "Create rain effects above yourself.")]
     public static void EnableRain() => PortTools.Register(DisableRain, Rain);
 
     [MenuDisable("Splash Rain")]
     public static void DisableRain() => PortTools.RemoveTick(Rain);
 
-    [MenuButton("Splash Wave", ButtonType.Toggle, Category = "Fun", Order = 472, runOption = RunOption.Once, Controls = "(RG)", Description = "Send a wave of water splashes forward.")]
+    [MenuButton("Splash Wave", ButtonType.Toggle, Category = "Fun", Order = 472, runOption = RunOption.Once, Controls = "(RG)(F PC)", Description = "Send a wave of water splashes forward.")]
     public static void EnableWave() => PortTools.Register(DisableWave, Wave);
 
     [MenuDisable("Splash Wave")]
@@ -63,7 +68,7 @@ public static class SplashEffects
         waveDistance = 0f;
     }
 
-    [MenuButton("Splash Spiral Gun", ButtonType.Toggle, Category = "Fun", Order = 473, runOption = RunOption.Once, Controls = "(RG)(RT)", Description = "Create a water spiral around the selected surface.")]
+    [MenuButton("Splash Spiral Gun", ButtonType.Toggle, Category = "Fun", Order = 473, runOption = RunOption.Once, Controls = "(RG)(RT)(F PC)", Description = "Create a water spiral around the selected surface.")]
     public static void EnableSpiral()
     {
         PortTools.ClaimPointer("Splash Spiral Gun");
@@ -80,7 +85,7 @@ public static class SplashEffects
 
     private static void Trail()
     {
-        if (!PortTools.Ready || Time.time < nextTrail) return;
+        if (!PortTools.Ready || !Active || Time.time < nextTrail) return;
         var body = GorillaTagger.Instance.bodyCollider.transform;
         Vector3 position = body.position - Vector3.up * .65f;
         if ((position - lastTrailPosition).sqrMagnitude < .09f) return;
@@ -91,7 +96,7 @@ public static class SplashEffects
 
     private static void Aura()
     {
-        if (!PortTools.Ready) return;
+        if (!PortTools.Ready || !Active) return;
         auraAngle = Mathf.Repeat(auraAngle + 240f * Time.deltaTime, 360f);
         float rad = auraAngle * Mathf.Deg2Rad;
         Vector3 center = GorillaTagger.Instance.bodyCollider.transform.position;
@@ -101,7 +106,7 @@ public static class SplashEffects
 
     private static void Rain()
     {
-        if (!PortTools.Ready) return;
+        if (!PortTools.Ready || !Active) return;
         Vector3 center = GorillaTagger.Instance.bodyCollider.transform.position;
         Vector3 offset = new(Random.Range(-1.5f, 1.5f), Random.Range(1.5f, 2.5f), Random.Range(-1.5f, 1.5f));
         WaterEffects.Splash(center + offset, Quaternion.Euler(180f, 0f, 0f), .3f, .1f, false, false, Local: !IsNetworked);
@@ -110,7 +115,7 @@ public static class SplashEffects
     private static void Wave()
     {
         if (!PortTools.Ready) return;
-        if (!InputLib.RightGrab)
+        if (!InputLib.RightGrab && !PCInput)
         {
             waveDistance = 0f;
             return;
@@ -126,7 +131,9 @@ public static class SplashEffects
     private static void Spiral()
     {
         if (!PortTools.Ready) return;
-        if (!GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out Vector3 point))
+        bool aim = GunLib.AimPressed || PCInput;
+        bool select = GunLib.SelectPressed || PCInput;
+        if (!GunLib.UpdateGun(GunLib.AimHand, aim, select, out Vector3 point))
         {
             spiralAngle = 0f;
             return;
