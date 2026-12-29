@@ -19,6 +19,7 @@ internal static class MenuPreferences
         public PalmSettings? LeftPalm, RightPalm;
         public PalmPose? LeftDefault, RightDefault;
         public int[]? FlowStart, FlowEnd;
+        public bool AlignmentDefaulted;
     }
 
     private static readonly string[] Names =
@@ -42,7 +43,7 @@ internal static class MenuPreferences
     private static bool TagMethodSaved, TagGuardSaved, WandSaved, FontSaved, HeadPatsSaved, FavoriteSaved;
     private static readonly HashSet<string> SavedArrayOptions = new(StringComparer.Ordinal);
     internal static bool LanguageSaved { get; private set; }
-    internal static bool PreferLocalOption(string name, bool newerPreferences) => newerPreferences &&
+    internal static bool PreferLocalOption(string name, bool newerPreferences) => name == "Menu Alignment" || newerPreferences &&
         (FavoriteSaved && name == "Favorite Input" || HeadPatsSaved && name == "Receive Head Pats" || FontSaved && name == "Menu Font" || LanguageSaved && name == "Menu Language" || TagMethodSaved && name == "Tag Method" || TagGuardSaved && name == "Modded Tag Guard" || WandSaved && name == "HTC Wand Mode" || SavedArrayOptions.Contains(name) ||
          name is "Text Style" or "Text Style Scope" or "Behavior Rot" || name.StartsWith("Rot ", StringComparison.Ordinal) ||
          PlacementSaved && name is "Menu Hand" or "Menu Alignment" or "Menu Size");
@@ -89,6 +90,7 @@ internal static class MenuPreferences
             bool legacyKeyboard = !saved.Names.Contains("Keyboard Style");
             foreach (string name in Names)
             {
+                if (name == "Menu Alignment" && !saved.AlignmentDefaulted) continue;
                 if (legacyKeyboard && name == "Desktop Keyboard") continue;
                 int index = Array.IndexOf(saved.Names, name);
                 if (index < 0 && name == "Menu Alignment") index = Array.IndexOf(saved.Names, "Menu Position");
@@ -128,7 +130,8 @@ internal static class MenuPreferences
             var saved = new Options
             {
                 Names = Names, Values = new string[Names.Length], LeftPalm = LeftPalm, RightPalm = RightPalm,
-                LeftDefault = LeftDefault, RightDefault = RightDefault, FlowStart = ArraySettings.StartRgb, FlowEnd = ArraySettings.EndRgb
+                LeftDefault = LeftDefault, RightDefault = RightDefault, FlowStart = ArraySettings.StartRgb, FlowEnd = ArraySettings.EndRgb,
+                AlignmentDefaulted = true
             };
             for (int i = 0; i < Names.Length; i++)
             {

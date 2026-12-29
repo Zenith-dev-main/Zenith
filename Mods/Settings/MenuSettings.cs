@@ -57,6 +57,7 @@ public static class MenuSettings
 
     internal static void Initialize()
     {
+        ButtonManager.GetButton("Menu Alignment")!.OptionIndex = (int)Alignment.Default;
         ButtonManager.GetButton("GUI Input")!.OptionIndex = 4;
         ButtonManager.GetButton("Close GUI Input")!.OptionIndex = 5;
         ButtonManager.SetOption(ButtonManager.GetButton("Tag Method")!, 1);

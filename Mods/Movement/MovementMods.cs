@@ -36,9 +36,8 @@ public static partial class MovementMods
     [MenuButton("Zero Gravity", ButtonType.Toggle, Category = "Movement", Order = 3, runOption = RunOption.FixedUpdate, Description = "Counteract default gravity")]
     public static void ZeroGravity()
     {
-        if (!PortTools.Ready) return;
-        var body = GorillaTagger.Instance.rigidbody;
-        if (body.useGravity) body.AddForce(-Physics.gravity, ForceMode.Acceleration);
+       if (!PortTools.Ready) return;
+        GorillaTagger.Instance.rigidbody.AddForce(-Physics.gravity, ForceMode.Acceleration);
     }
 
     [MenuButton("Dash (X)", ButtonType.Toggle, Category = "Movement", Order = 4, runOption = RunOption.FixedUpdate, Description = "Press X to dash in your head's forward direction")]

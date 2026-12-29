@@ -25,8 +25,10 @@ public partial class Main
     private static readonly FaceButtonGate MenuFace = new();
     private static GameObject? FingerPointer;
     private static Material? PointerMaterial;
+    private static Transform? PointerIndex, PointerMiddle;
     private static bool Touching;
     private static float PreviousDepth;
+    private static int PositionReturnAlignment;
     private static Transform? Palm;
     private static bool RightPalm;
     private static Quaternion PalmBase, PalmTurn;
@@ -186,9 +188,9 @@ public partial class Main
         var collider = FingerPointer.GetComponent<Collider>();
         collider.enabled = false;
         Destroy(collider);
-        FingerPointer.transform.SetParent(RightPalm ? tagger.leftHandTransform : tagger.rightHandTransform, false);
-        FingerPointer.transform.localPosition = new Vector3(0, -0.1f, 0);
         FingerPointer.transform.localScale = Vector3.one * 0.013f;
+        PointerIndex = PointerMiddle = null;
+        UpdatePointerPosition();
         if (PointerMaterial == null)
         {
             Shader shader = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
@@ -293,6 +295,7 @@ public partial class Main
         if (FingerPointer == null || Palm != (RightPalm ? GorillaTagger.Instance.rightHandTransform : GorillaTagger.Instance.leftHandTransform)) PositionHand();
         else if (MenuSettings.FaceHead) FaceHead(false);
         if (FingerPointer == null) return;
+        UpdatePointerPosition();
         if (!MenuFacing.Front(MenuMain.transform, GorillaTagger.Instance.headCollider.transform.position))
         {
             View.Hover(null);
@@ -316,5 +319,25 @@ public partial class Main
     {
         if (FingerPointer != null) { FingerPointer.SetActive(false); Destroy(FingerPointer); }
         FingerPointer = null;
+        PointerIndex = PointerMiddle = null;
+    }
+
+    private static void UpdatePointerPosition()
+    {
+        if (FingerPointer == null) return;
+        var hand = RightPalm ? GorillaTagger.Instance.leftHandTransform : GorillaTagger.Instance.rightHandTransform;
+        FingerPointer.transform.position = hand.position + hand.rotation * new Vector3(0, -0.1f, 0);
+        if (PointerIndex == null || PointerMiddle == null)
+        {
+            var rig = VRRig.LocalRig;
+            PointerIndex = RightPalm ? rig?.leftIndex?.fingerBone3 : rig?.rightIndex?.fingerBone3;
+            PointerMiddle = RightPalm ? rig?.leftMiddle?.fingerBone3 : rig?.rightMiddle?.fingerBone3;
+        }
+        if (PointerIndex == null || PointerMiddle == null) return;
+        Vector3 index = PointerIndex.position, middle = PointerMiddle.position;
+        float gap = Vector3.Distance(index, middle);
+        if (gap < 0.004f || gap > 0.08f) return;
+        FingerPointer.transform.position = (index + middle) * 0.5f;
+        FingerPointer.transform.localScale = Vector3.one * Mathf.Clamp(gap * 0.45f, 0.006f, 0.012f);
     }
 }

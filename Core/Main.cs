@@ -239,6 +239,7 @@ public partial class Main : MonoBehaviour
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = false;
         CloseJarvisControls();
+        PositionReturnAlignment = (int)MenuSettings.Mode;
         ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, (int)MenuSettings.Alignment.Position);
         PositionOpen = true;
         MenuFeedback.OpenUI();
@@ -247,7 +248,12 @@ public partial class Main : MonoBehaviour
 
     internal static void ClosePosition()
     {
-        PositionOpen = false;
+        if (PositionOpen)
+        {
+            PositionOpen = false;
+            ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, PositionReturnAlignment);
+            MenuPreferences.Save();
+        }
         MenuFeedback.Back();
         RequestRefresh();
     }
@@ -304,6 +310,7 @@ public partial class Main : MonoBehaviour
     public static void RemoveMenu()
     {
         UsageTelemetry.Close();
+        if (PositionOpen) ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, PositionReturnAlignment);
         if (IsMenuOpen) MenuPreferences.Save();
         DesignStore.Blur();
         CloseJarvisControls();
