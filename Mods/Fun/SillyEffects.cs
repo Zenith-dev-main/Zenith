@@ -15,11 +15,12 @@ namespace Zenith.Mods.Fun;
 public static class SillyEffects
 {
     private static readonly Dictionary<string, ParticleSystem> Effects = new();
+    private static Material? particleMaterial;
 
-    [MenuButton("Silly Controls", ButtonType.Press, Category = "Fun", Order = 459, Controls = "(Left Grab + X)")]
+    [MenuButton("Silly Controls", ButtonType.Press, Category = "Fun", Order = 459, Controls = "(Left Grab / X)")]
     public static void Controlsss()
     {
-        NotifyLib.SendNotificationALL("Fixed Control settings for ALL: Left Grab, VR. X PC", 1000);
+        NotifyLib.SendNotificationALL("Fixed Control settings for ALL: Left Grab VR, X PC", 6000);
     }
 
     [MenuButton("Lemon Stream", ButtonType.Toggle, Category = "Fun", Order = 460, runOption = RunOption.Once)]
@@ -52,9 +53,27 @@ public static class SillyEffects
     [MenuDisable("Water Spit")]
     public static void StopWater() => Disable("Water Spit");
 
+    private static Material? GetMaterial()
+    {
+        if (particleMaterial != null) return particleMaterial;
+        Shader shader = Shader.Find("Particles/Standard Unlit");
+        if (shader == null || !shader.isSupported) shader = Shader.Find("Legacy Shaders/Particles/Alpha Blended");
+        if (shader == null || !shader.isSupported) shader = Shader.Find("Sprites/Default");
+        if (shader == null || !shader.isSupported) return null;
+        particleMaterial = new Material(shader)
+        {
+            name = "Zenith Silly Effects"
+        };
+        if (particleMaterial.HasProperty("_Color")) particleMaterial.SetColor("_Color", Color.white);
+        if (particleMaterial.HasProperty("_MainTex")) particleMaterial.SetTexture("_MainTex", Texture2D.whiteTexture);
+        return particleMaterial;
+    }
+
     private static void Enable(string name, Color color, float size, float speed, float rate)
     {
-        if (!PortTools.Ready || Effects.ContainsKey(name)) return;
+        if (Effects.ContainsKey(name)) return;
+        var material = GetMaterial();
+        if (material == null) throw new InvalidOperationException("No supported particle shader found.");
         GameObject obj = new($"Zenith {name}");
         obj.SetActive(false);
         ParticleSystem ps = obj.AddComponent<ParticleSystem>();
@@ -66,54 +85,72 @@ public static class SillyEffects
         main.gravityModifier = 1f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;
         main.maxParticles = 128;
+        main.playOnAwake = false;
+        main.loop = true;
+        main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
         var emission = ps.emission;
+        emission.enabled = true;
         emission.rateOverTime = rate;
         var shape = ps.shape;
+        shape.enabled = true;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 10f;
         shape.radius = .015f;
+        var renderer = obj.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = material;
+        renderer.renderMode = ParticleSystemRenderMode.Billboard;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
         Effects.Add(name, ps);
         obj.SetActive(true);
-        ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         PortTools.Register(Cleanup, Tick);
     }
 
     private static void Tick()
     {
-        if (!PortTools.Ready) return;
-        var hand = GTPlayer.Instance.RightHand.controllerTransform;
-        if (hand == null) return;
-        bool active = InputLib.LeftGrab || (Keyboard.current?.xKey.isPressed ?? false);
+        bool active = false;
+        Transform? hand = null;
+        if (GTPlayer.Instance != null)
+        {
+            hand = GTPlayer.Instance.RightHand.controllerTransform;
+            bool keyboard = Keyboard.current?.xKey.isPressed ?? false;
+            bool grab = ControllerInputPoller.instance != null && InputLib.LeftGrab;
+            active = hand != null && (grab || keyboard);
+        }
+
         foreach (var ps in Effects.Values)
         {
             if (ps == null) continue;
-            ps.transform.SetPositionAndRotation(hand.position, hand.rotation);
-            if (active)
-            {
-                if (!ps.isPlaying) ps.Play();
-            }
-            else if (ps.isPlaying)
-            {
-                ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            }
+            if (hand != null) ps.transform.SetPositionAndRotation(hand.position, hand.rotation);
+            if (active && !ps.isEmitting) ps.Play();
+            else if (!active && ps.isEmitting)  ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
     }
 
     private static void Disable(string name)
     {
         if (!Effects.TryGetValue(name, out var ps)) return;
-        if (ps != null) Object.Destroy(ps.gameObject);
+        if (ps != null)
+        {
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            Object.Destroy(ps.gameObject);
+        }
         Effects.Remove(name);
-        if (Effects.Count == 0) PortTools.RemoveTick(Tick);
+        if (Effects.Count == 0) Cleanup();
     }
 
     private static void Cleanup()
     {
+        PortTools.RemoveTick(Tick);
         foreach (var ps in Effects.Values)
         {
-            if (ps != null) Object.Destroy(ps.gameObject);
+            if (ps == null) continue;
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            Object.Destroy(ps.gameObject);
         }
         Effects.Clear();
-        PortTools.RemoveTick(Tick);
+        if (particleMaterial != null) Object.Destroy(particleMaterial);
+        particleMaterial = null;
     }
 }
