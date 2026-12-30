@@ -22,7 +22,7 @@ internal class Buttons
     public static void Enable_TechAntiBan()
     {
         if (PhotonNetwork.InRoom)
-        { Beta_AntiBan.AntiBan(); }
+        { Beta_AntiBan.AntiBan(); } 
         else
         { 
             NotifiLib.SendNotificationALL("Please join a room to use 'Technical Anti-Ban'", 5500);
