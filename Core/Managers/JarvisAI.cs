@@ -88,14 +88,16 @@ internal sealed class JarvisAI : IDisposable
         request = active;
         active.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body.ToString(Formatting.None)));
         active.downloadHandler = new DownloadHandlerBuffer();
-        active.timeout = 90;
+        active.timeout = 30;
         active.SetRequestHeader("Content-Type", "application/json");
         try
         {
             var operation = active.SendWebRequest();
+            float deadline = UnityEngine.Time.realtimeSinceStartup + 35f;
             while (!operation.isDone)
             {
                 if (active.downloadedBytes > 262144) { active.Abort(); done(null, "The service response was too large."); yield break; }
+                if (UnityEngine.Time.realtimeSinceStartup >= deadline) { active.Abort(); done(null, "The service took too long to respond."); yield break; }
                 yield return null;
             }
             if (active.result != UnityWebRequest.Result.Success) { done(null, active.responseCode == 429 ? "The selected service is busy. Try again shortly." : "The selected service is unavailable (HTTP " + active.responseCode + ")."); yield break; }

@@ -25,6 +25,7 @@ internal sealed class JarvisManager : MonoBehaviour
     private bool active, held, talkHeld, inputFailed, applyingCommand, rebuildRecognition, clearRequested;
     private float nextDictate, nextWakeRetry, nextWakeCheck;
     private bool wakeErrorShown;
+    private int wakeFailures;
     private IJarvisCapture? observedRecognition;
     private int observedRevision = -1;
     private SpeechSystemStatus observedStatus;
@@ -58,8 +59,9 @@ internal sealed class JarvisManager : MonoBehaviour
             instance.inputFailed = false;
             instance.nextWakeRetry = 0f;
             instance.wakeErrorShown = false;
+            instance.wakeFailures = 0;
             instance.StartWake();
-            instance.StartJob(instance.Say("Jarvis is ready. Say " + JarvisSettings.WakeWords[JarvisSettings.WakeWord] + ", wait for the tone, then say your command.", true));
+            Display(JarvisSettings.WakeListener ? "Jarvis is ready. Say " + JarvisSettings.WakeWords[JarvisSettings.WakeWord] + ", wait for the tone, then say your command." : "Jarvis is ready. Press F8 or Ask Jarvis to listen. Wake-word listening is off in Settings.", true);
         }
     }
     internal static void ExecuteLocal(Action action)
@@ -121,7 +123,7 @@ internal sealed class JarvisManager : MonoBehaviour
                 Submit(item.Text.Substring(wakeWord.Length + 1));
         }
         PollRecognition();
-        if (!Busy && Time.unscaledTime >= nextWakeCheck)
+        if (JarvisSettings.WakeListener && !Busy && Time.unscaledTime >= nextWakeCheck)
         {
             nextWakeCheck = Time.unscaledTime + 1f;
             if (wake?.IsRunning != true) StartWake();
@@ -195,7 +197,7 @@ internal sealed class JarvisManager : MonoBehaviour
     }
     private IEnumerator Capture(bool pushToTalk)
     {
-        StopWake();
+        DisposeWake();
         StopDictation();
         ReplySource = "Speech recognition";
         LastHeard = "";
@@ -204,13 +206,10 @@ internal sealed class JarvisManager : MonoBehaviour
         State = "Preparing microphone";
         if (Application.platform != RuntimePlatform.WindowsPlayer) { yield return Say("Voice recognition needs Windows. Use the Jarvis text window instead."); yield break; }
         float deadline;
-        if (!local)
-        {
-            if (PhraseRecognitionSystem.Status == SpeechSystemStatus.Running) PhraseRecognitionSystem.Shutdown();
-            deadline = Time.realtimeSinceStartup + 5f;
-            while (PhraseRecognitionSystem.Status != SpeechSystemStatus.Stopped && Time.realtimeSinceStartup < deadline) yield return null;
-            if (PhraseRecognitionSystem.Status != SpeechSystemStatus.Stopped) { yield return Say("Speech recognition is busy. Use the Jarvis text window."); yield break; }
-        }
+        if (PhraseRecognitionSystem.Status == SpeechSystemStatus.Running) PhraseRecognitionSystem.Shutdown();
+        deadline = Time.realtimeSinceStartup + 6f;
+        while (PhraseRecognitionSystem.Status != SpeechSystemStatus.Stopped && Time.realtimeSinceStartup < deadline) yield return null;
+        if (PhraseRecognitionSystem.Status != SpeechSystemStatus.Stopped) { yield return Say("Speech recognition is busy. Use the Jarvis text window."); yield break; }
         State = "Starting microphone";
         IJarvisCapture? capture = null;
         string startError = "";
@@ -220,7 +219,7 @@ internal sealed class JarvisManager : MonoBehaviour
             recognition = capture;
             capture.Start();
         }
-        catch (Exception ex) { startError = ex.GetType().Name + " (0x" + unchecked((uint)ex.HResult).ToString("X8") + ")"; }
+        catch (Exception ex) { startError = ex.GetType().Name + " (0x" + unchecked((uint)ex.HResult).ToString("X8") + ")"; Debug.LogWarning("[Zenith Jarvis] Speech start failed: " + startError); }
         if (startError.Length > 0 || capture == null)
         {
             SpeechDiagnostic = "Speech input failed to start: " + startError;
@@ -232,7 +231,7 @@ internal sealed class JarvisManager : MonoBehaviour
         bool silentTimeout = false, started = false;
         try
         {
-            deadline = Time.realtimeSinceStartup + 5f;
+            deadline = Time.realtimeSinceStartup + 8f;
             while (capture.Status == SpeechSystemStatus.Stopped && capture.Error.Length == 0 && capture.Completion == null && Time.realtimeSinceStartup < deadline)
             {
                 PollRecognition();
@@ -293,38 +292,28 @@ internal sealed class JarvisManager : MonoBehaviour
 
     private void StartWake()
     {
-        if (!active || job != null || Time.unscaledTime < nextWakeRetry || Application.platform != RuntimePlatform.WindowsPlayer) return;
+        if (!active || !JarvisSettings.WakeListener || job != null || wakeFailures >= 3 || Time.unscaledTime < nextWakeRetry || Application.platform != RuntimePlatform.WindowsPlayer) return;
         try
         {
             if (wake == null)
             {
                 string word = JarvisSettings.WakeWords[JarvisSettings.WakeWord];
-                if (UsesLocalCommands)
-                {
-                    try
-                    {
-                        var phrases = JarvisLocalRecognition.GetVocabulary().Select(command => word + " " + command).Prepend(word).ToArray();
-                        wake = new KeywordRecognizer(phrases, WakeConfidence);
-                        wake.Start();
-                        if (!wake.IsRunning) { wake.Dispose(); wake = null; }
-                    }
-                    catch (Exception)
-                    {
-                        wake?.Dispose();
-                        wake = null;
-                    }
-                }
-                wake ??= new KeywordRecognizer(new[] { word }, WakeConfidence);
+                wake = new KeywordRecognizer(new[] { word }, WakeConfidence);
                 wake.OnPhraseRecognized += OnWake;
             }
             if (!wake.IsRunning) wake.Start();
+            if (!wake.IsRunning) throw new InvalidOperationException("Wake recognizer did not start.");
+            wakeFailures = 0;
             wakeErrorShown = false;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Debug.LogWarning("[Zenith Jarvis] Wake recognition failed: " + ex.GetType().Name + " (0x" + unchecked((uint)ex.HResult).ToString("X8") + ")");
+            DisposeWake();
             State = "Wake word unavailable; use F8 or typed input";
-            nextWakeRetry = Time.unscaledTime + 3f;
-            if (!wakeErrorShown) Display("Wake-word recognition couldn't start. Check Windows microphone and speech settings. F8 and typed input are still available.", true);
+            wakeFailures++;
+            nextWakeRetry = Time.unscaledTime + wakeFailures * 5f;
+            if (!wakeErrorShown || wakeFailures == 3) Display(wakeFailures == 3 ? "Wake-word recognition stopped after repeated errors. Restart Jarvis to retry; F8 and typed input still work." : "Wake-word recognition couldn't start. Check Windows microphone and speech settings. F8 and typed input are still available.", true);
             wakeErrorShown = true;
         }
     }
@@ -336,6 +325,16 @@ internal sealed class JarvisManager : MonoBehaviour
     };
 
     private void StopWake() { if (wake?.IsRunning == true) wake.Stop(); }
+    private void DisposeWake()
+    {
+        if (wake == null) return;
+        KeywordRecognizer current = wake;
+        wake = null;
+        try { current.OnPhraseRecognized -= OnWake; if (current.IsRunning) current.Stop(); }
+        catch (Exception ex) { Debug.LogWarning("[Zenith Jarvis] Wake stop failed: " + ex.GetType().Name); }
+        try { current.Dispose(); }
+        catch (Exception ex) { Debug.LogWarning("[Zenith Jarvis] Wake dispose failed: " + ex.GetType().Name); }
+    }
     private void PollRecognition()
     {
         if (recognition == null) return;
@@ -363,8 +362,7 @@ internal sealed class JarvisManager : MonoBehaviour
     }
     private void DisposeRecognizers()
     {
-        StopWake(); StopDictation();
-        if (wake != null) { wake.OnPhraseRecognized -= OnWake; wake.Dispose(); wake = null; }
+        DisposeWake(); StopDictation();
     }
     internal static void Shutdown()
     {

@@ -14,11 +14,11 @@ public static class JarvisSettings
     internal static float ListenSeconds = 12f, SilenceSeconds = 3f;
     internal static int Confidence;
     private static bool settingMicProfile;
-    internal static bool Spoken = true, Notifications = true, Controls = true, Dictate;
+    internal static bool Spoken = true, Notifications = true, Controls = true, Dictate, WakeListener;
     internal static readonly string[] WakeWords = { "jarvis", "assistant", "friday", "system" };
     internal static readonly string[] Voices = { "Windows Default", "Brian", "Amy", "Russell", "Nicole", "Matthew", "Joanna", "Raveena" };
 
-    [MenuButton("Jarvis", ButtonType.Toggle, Category = "Main", Order = 20, RememberState = false, runOption = RunOption.Once, Notify = false, Description = "Spoken local commands or AI. Uses Windows speech; F8 also starts listening.")]
+    [MenuButton("Jarvis", ButtonType.Toggle, Category = "Main", Order = 20, RememberState = false, runOption = RunOption.Once, Notify = false, Description = "Spoken local commands or AI. F8 or Ask Jarvis starts listening. Wake-word listening is a separate setting.")]
     public static void Enable() => JarvisManager.SetActive(true);
     [MenuDisable("Jarvis")]
     public static void Disable() => JarvisManager.SetActive(false);
@@ -75,6 +75,11 @@ public static class JarvisSettings
     public static void OpenSpeech() => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-settings:privacy-speech") { UseShellExecute = true });
     [MenuButton("Jarvis Speech Input", ButtonType.Option, Category = "Settings", Order = 330, Options = new[] { "Automatic", "Local Commands", "Windows Dictation" }, Notify = false, Description = "Automatic uses local command recognition for Voice Assistant and Windows dictation for AI conversation.")]
     public static void SetSpeechInput() { SpeechInput = Index("Jarvis Speech Input"); if (!settingMicProfile) JarvisManager.Restart(); }
+
+    [MenuButton("Jarvis Wake Listener", ButtonType.Toggle, Category = "Settings", Order = 332, runOption = RunOption.Once, Notify = false, Description = "Start Windows wake-word recognition when Jarvis is enabled. Off by default while speech crashes are investigated; F8 and Ask Jarvis still work.")]
+    public static void EnableWake() { WakeListener = true; JarvisManager.Restart(); }
+    [MenuDisable("Jarvis Wake Listener")]
+    public static void DisableWake() { WakeListener = false; JarvisManager.Restart(); }
 
     [MenuButton("Headset Mic Setup", ButtonType.Press, Category = "Settings", Order = 331, Notify = false, Description = "Use local command recognition, low-confidence registered phrases, 20 seconds of listening and a 5-second silence timeout. Uses the Windows default microphone.")]
     public static void HeadsetMic()

@@ -33,11 +33,11 @@ internal sealed class JarvisSpeech : IDisposable
     }
     internal void Stop()
     {
-        request?.Abort();
+        try { request?.Abort(); } catch (ObjectDisposedException) { }
         if (source != null) source.Stop();
         if (synthesizer != null)
         {
-            try { if (!synthesizer.HasExited) synthesizer.Kill(); } catch (InvalidOperationException) { }
+            try { if (!synthesizer.HasExited) synthesizer.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             synthesizer.Dispose(); synthesizer = null;
         }
     }
@@ -115,7 +115,9 @@ internal sealed class JarvisSpeech : IDisposable
         source.clip = clip;
         source.volume = JarvisSettings.Volume;
         source.Play();
-        while (source != null && source.isPlaying) yield return null;
+        float playbackDeadline = Time.realtimeSinceStartup + 45f;
+        while (source != null && source.isPlaying && Time.realtimeSinceStartup < playbackDeadline) yield return null;
+        if (source != null && source.isPlaying) { source.Stop(); Error = "Spoken reply stopped after 45 seconds."; }
     }
     private IEnumerator DownloadSpeech(string text, string path)
     {
@@ -165,7 +167,7 @@ internal sealed class JarvisSpeech : IDisposable
     private void StopProcess()
     {
         if (synthesizer == null) return;
-        try { if (!synthesizer.HasExited) synthesizer.Kill(); } catch (InvalidOperationException) { }
+        try { if (!synthesizer.HasExited) synthesizer.Kill(); } catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
         synthesizer.Dispose(); synthesizer = null;
     }
     private void TrimCache()

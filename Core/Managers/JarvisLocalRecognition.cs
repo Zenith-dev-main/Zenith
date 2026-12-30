@@ -11,7 +11,6 @@ namespace Zenith.Core.Managers;
 
 internal sealed class JarvisLocalRecognition : IJarvisCapture
 {
-    private static string[]? vocabulary;
     private readonly KeywordRecognizer recognizer;
     private readonly ConcurrentQueue<(string Text, ConfidenceLevel Confidence)> events = new();
     private bool disposed;
@@ -32,12 +31,14 @@ internal sealed class JarvisLocalRecognition : IJarvisCapture
         recognizer.OnPhraseRecognized += Recognized;
         Backend = "Local commands (" + commands.Length + " phrases)";
     }
-    internal static string[] GetVocabulary() => vocabulary ??= BuildVocabulary();
+    internal static string[] GetVocabulary() => BuildVocabulary();
     internal static string[] BuildVocabulary()
     {
+        const int maxPhrases = 256;
         var phrases = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "cancel", "never mind" };
         void Add(string text)
         {
+            if (phrases.Count >= maxPhrases) return;
             text = Regex.Replace(text, @"[^\p{L}\p{N}\s.%/-]", " ");
             text = Regex.Replace(text, @"\s+", " ").Trim();
             if (text.Length is < 2 or > 180) return;
@@ -45,14 +46,22 @@ internal sealed class JarvisLocalRecognition : IJarvisCapture
         }
         foreach (string special in new[] { "pause music", "resume music", "next song", "previous song", "save menu state", "save settings", "leave room", "disconnect", "join room ASTRA", "join room ZENITH" }) Add(special);
         foreach (string category in ButtonManager.GetCategories().Concat(SettingsGroups.Names).Concat(new[] { "Home", "Enabled Mods", "Favorites", "Detected" }).Distinct(StringComparer.OrdinalIgnoreCase)) Add("open " + category);
-        foreach (var button in ButtonManager.Buttons)
+        var buttons = new List<ButtonManager.ButtonData>();
+        void AddButton(ButtonManager.ButtonData? button) { if (button != null && !buttons.Contains(button)) buttons.Add(button); }
+        foreach (var button in CategoryManager.GetVisibleButtons()) AddButton(button);
+        foreach (var button in ButtonManager.EnabledMods.Take(16)) AddButton(button);
+        foreach (var button in ButtonManager.Buttons.Where(button => button.Category == "Main").Take(16)) AddButton(button);
+        foreach (string name in new[] { "Platforms", "No Clip", "Fly", "Speed Boost", "Jarvis", "Ask Jarvis" })
+        {
+            AddButton(ButtonManager.GetButton(name));
+        }
+        foreach (var button in buttons)
         {
             foreach (string name in JarvisCommands.Names(button))
             {
                 if (button.Type == ButtonType.Toggle)
                 {
                     Add("enable " + name); Add("disable " + name); Add("toggle " + name);
-                    Add("turn on " + name); Add("turn off " + name);
                 }
                 else if (button.Type == ButtonType.Press) Add("press " + name);
                 else
@@ -81,7 +90,7 @@ internal sealed class JarvisLocalRecognition : IJarvisCapture
         }
     }
     public bool Accepts(int threshold) => FinalText.Length > 0 && (Confidence == ConfidenceLevel.High || threshold != 1 && Confidence == ConfidenceLevel.Medium || threshold is 2 or 3 && Confidence == ConfidenceLevel.Low);
-    public string Failure() => "No matching local command was recognized. Try enable platforms, open movement, or set menu theme to Zenith.";
+    public string Failure() => "No matching local command was recognized. Open a category, then say enable, disable, or press a visible button after the listening tone.";
     public void Dispose()
     {
         if (disposed) return;
