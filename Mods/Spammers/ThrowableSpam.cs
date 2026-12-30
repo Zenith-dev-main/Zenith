@@ -18,13 +18,13 @@ public static class ThrowableSpam
     private static bool inputUnavailable;
     internal static bool LeftHand;
     public static string Status => ProjectileCatalog.Status;
-    [MenuButton("Snowball Spam", ButtonType.Toggle, Category = "Spammers", Order = 0, Controls = "(RT / LMB)", Description = "Native snowball releases using the selected hand and input; requires a loaded throwable.")]
+    [MenuButton("Snowball Spam", ButtonType.Toggle, Category = "Spammers", Order = 0, Controls = "(RT / LMB)", Description = "Repeated native snowballs when available; otherwise shows local-only snowballs.")]
     public static void Snowballs() => Tick("Snowball");
     [MenuEnable("Snowball Spam")]
     public static void StartSnowballs() { ButtonManager.SetEnabled("Water Balloon Spam", false); Reset(); }
     [MenuDisable("Snowball Spam")]
     public static void StopSnowballs() => Reset();
-    [MenuButton("Water Balloon Spam", ButtonType.Toggle, Category = "Spammers", Order = 1, Controls = "(RT / LMB)", Description = "Native water-balloon releases using normal hand velocity.")]
+    [MenuButton("Water Balloon Spam", ButtonType.Toggle, Category = "Spammers", Order = 1, Controls = "(RT / LMB)", Description = "Repeated native water balloons when available; otherwise shows local-only balloons.")]
     public static void Balloons() => Tick("Water Balloon");
     [MenuEnable("Water Balloon Spam")]
     public static void StartBalloons() { ButtonManager.SetEnabled("Snowball Spam", false); Reset(); }
@@ -49,7 +49,7 @@ public static class ThrowableSpam
     {
         if (Zenith.Core.Main.IsMenuOpen || Zenith.Core.Main.TextInputActive) return false;
         var mouse = Mouse.current;
-        if (ModInput.DesktopAllowed && mouse?.leftButton.isPressed == true && !GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y))) return true;
+        if (Application.isFocused && !Zenith.Core.Main.IsMenuOpen && !Zenith.Core.Main.TextInputActive && mouse?.leftButton.isPressed == true && !GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y))) return true;
         if (inputUnavailable || ControllerInputPoller.instance == null) return false;
         try { return ModInput.Held(input); }
         catch (Exception) { inputUnavailable = true; return false; }
@@ -58,8 +58,14 @@ public static class ThrowableSpam
     {
         if (!CreativeTools.Ready || !Held() || Time.unscaledTime < nextThrow) return;
         nextThrow = Time.unscaledTime + interval;
-        if (!ProjectileCatalog.Release(ProjectileCatalog.Find(name), LeftHand) && Time.unscaledTime >= nextNotice)
-        { nextNotice = Time.unscaledTime + 8f; CreativeTools.Notice(Status); }
+        if (ProjectileCatalog.Release(ProjectileCatalog.Find(name, LeftHand), LeftHand)) return;
+        if (ProjectileCatalog.LocalFallbackAvailable)
+        {
+            Transform hand = LeftHand ? CreativeTools.Left : CreativeTools.Right;
+            LocalProjectileFallback.Spawn(name == "Water Balloon", hand.position, CreativeTools.Body.linearVelocity + hand.forward * 7f);
+        }
+        if (Time.unscaledTime >= nextNotice)
+        { nextNotice = Time.unscaledTime + 8f; CreativeTools.Notice(Status + (ProjectileCatalog.LocalFallbackAvailable ? " Local-only preview." : "")); }
     }
     internal static void Reset() { nextThrow = 0f; inputUnavailable = false; ProjectileCatalog.CancelPending(); }
 }

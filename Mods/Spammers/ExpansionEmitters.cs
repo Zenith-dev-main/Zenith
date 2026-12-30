@@ -35,10 +35,12 @@ internal sealed class ExpansionEmitters : BetaFeature
     {
         float now = Time.unscaledTime;
         var mouse = UnityEngine.InputSystem.Mouse.current;
-        bool blocked = !UnityEngine.XR.XRSettings.isDeviceActive && (!ModInput.DesktopAllowed || mouse != null && GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y)));
+        bool desktop = !UnityEngine.XR.XRSettings.isDeviceActive;
+        bool blocked = desktop && (!Application.isFocused || Zenith.Core.Main.IsMenuOpen || Zenith.Core.Main.TextInputActive || mouse == null || GUIManager.ContainsPointer(new Vector2(mouse.position.ReadValue().x, Screen.height - mouse.position.ReadValue().y)));
         if (Mode is "Projectile Gun" or "Impact Painter")
         {
-            bool firing = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out var point);
+            bool hit = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out var point);
+            bool firing = Mode == "Projectile Gun" ? GunLib.Enabled && GunLib.SelectPressed : hit;
             if (!blocked && firing && now >= nextAction && !Zenith.Core.Main.IsMenuOpen)
             {
                 nextAction = now + ExpansionSettings.EmitterInterval;
@@ -55,9 +57,10 @@ internal sealed class ExpansionEmitters : BetaFeature
                 }
             }
         }
-        else if ((InputLib.RightTrigger || ModInput.DesktopAllowed && !blocked && mouse?.leftButton.isPressed == true) && now >= nextAction && !Zenith.Core.Main.IsMenuOpen && !Zenith.Core.Main.TextInputActive)
+        else if ((InputLib.RightTrigger || desktop && !blocked && mouse?.leftButton.isPressed == true) && now >= nextAction && now >= nextFlash && !Zenith.Core.Main.IsMenuOpen && !Zenith.Core.Main.TextInputActive)
         {
             nextAction = now + ExpansionSettings.EmitterInterval;
+            if (PreviewLimits.FlashGuard) nextFlash = now + .25f;
             Vector3 p = Mode == "Projectile Pattern Emitter" && ThrowableSpam.LeftHand ? CreativeTools.Left.position : CreativeTools.Right.position;
             if (Mode == "Projectile Pattern Emitter")
             {
@@ -87,13 +90,11 @@ internal sealed class ExpansionEmitters : BetaFeature
     }
     private void Emit(Vector3 position, Vector3 velocity, float life, float scale, bool rocket)
     {
-        if (PreviewLimits.FlashGuard && Time.unscaledTime < nextFlash) return;
         int limit = Mathf.CeilToInt(particles.Count * PreviewLimits.EffectScale);
         int index = 0;
         while (index < limit && particles[index].Object.activeSelf) index++;
         if (index >= limit) return;
         var particle = particles[index];
-        nextFlash = Time.unscaledTime + .25f;
         particle.Born = Time.unscaledTime; particle.Life = life; particle.Velocity = velocity; particle.Rocket = rocket;
         particle.Object.transform.position = position; particle.Object.transform.localScale = Vector3.one * scale;
         CreativeTools.Paint(particle.Object.GetComponent<Renderer>(), Mode == "Bubble Wand" ? new Color(0.5f, 0.85f, 1f, 0.4f) : Color.HSVToRGB(UnityEngine.Random.value, 0.65f, PreviewLimits.FlashGuard ? .45f : 1f));
@@ -101,8 +102,16 @@ internal sealed class ExpansionEmitters : BetaFeature
     }
     private void Launch(Vector3 velocity)
     {
-        if (!ProjectileCatalog.Release(ProjectileCatalog.Selected, ThrowableSpam.LeftHand, velocity) && Time.unscaledTime >= nextNotice)
-        { nextNotice = Time.unscaledTime + 8f; CreativeTools.Notice(ProjectileCatalog.Status); }
+        var entry = ProjectileCatalog.Selected;
+        if (ProjectileCatalog.Release(entry, ThrowableSpam.LeftHand, velocity)) return;
+        if (ProjectileCatalog.LocalFallbackAvailable)
+        {
+            Vector3 hand = ThrowableSpam.LeftHand ? CreativeTools.Left.position : CreativeTools.Right.position;
+            bool water = entry != null && entry.Name.IndexOf("Water", StringComparison.OrdinalIgnoreCase) >= 0;
+            LocalProjectileFallback.Spawn(water, hand, CreativeTools.Body.linearVelocity + velocity);
+        }
+        if (Time.unscaledTime >= nextNotice)
+        { nextNotice = Time.unscaledTime + 8f; CreativeTools.Notice(ProjectileCatalog.Status + (ProjectileCatalog.LocalFallbackAvailable ? " Local-only preview." : "")); }
     }
     private void PatternWindow()
     {
@@ -113,7 +122,7 @@ internal sealed class ExpansionEmitters : BetaFeature
         MenuHelper.Label("Pattern: " + (pattern == 0 ? "Fountain" : pattern == 1 ? "Rain" : "Orbit"));
         if (MenuHelper.Button("Next Pattern")) pattern = (pattern + 1) % 3;
         MenuHelper.Label(ProjectileCatalog.Status);
-        MenuHelper.Label("Hold RT / LMB with the menu closed. Native releases start at your hand."); GUI.DragWindow();
+        MenuHelper.Label("Hold RT / LMB with the menu closed. Native releases start at your hand; unavailable throwables show locally."); GUI.DragWindow();
     }
     protected override void Cleanup()
     {

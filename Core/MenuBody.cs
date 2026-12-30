@@ -30,6 +30,7 @@ internal sealed class MenuBody : MonoBehaviour
     private Rect keyboardBounds;
     private Color color;
     private bool subscribed, builtIn;
+    private static bool Solid => DesignStore.Active is {} doc ? doc.Text("backing.mode") == "solid" : MenuDesignSettings.SolidBacking;
 
     internal void Initialize(Canvas canvas)
     {
@@ -65,7 +66,7 @@ internal sealed class MenuBody : MonoBehaviour
 
         back = new GameObject("Zenith Menu Back", typeof(RectTransform), typeof(Canvas));
         back.layer = gameObject.layer;
-        Object.DontDestroyOnLoad(back);
+        back.transform.SetParent(transform, false);
         rear = back.GetComponent<Canvas>();
         rear.renderMode = RenderMode.WorldSpace;
         ((RectTransform)back.transform).sizeDelta = new Vector2(MenuLayout.Width, MenuLayout.Height);
@@ -83,7 +84,7 @@ internal sealed class MenuBody : MonoBehaviour
     internal void Refresh(bool showKeyboard, bool splitFooter)
     {
         if (mesh == null || back == null) return;
-        bool solid = DesignStore.Active is {} backingDoc ? backingDoc.Text("backing.mode") == "solid" : MenuDesignSettings.SolidBacking;
+        bool solid = Solid;
         if (shell != null && shell.activeSelf != solid) shell.SetActive(solid);
         if (back.activeSelf != solid) back.SetActive(solid);
         if (!solid) return;
@@ -213,16 +214,16 @@ internal sealed class MenuBody : MonoBehaviour
 
     private void Sync()
     {
-        if (back == null || !MenuDesignSettings.SolidBacking) return;
-        Vector3 position = transform.TransformPoint(new Vector3(0, 0, BackDepth + 2));
-        Quaternion rotation = transform.rotation * Quaternion.Euler(0, 180, 0);
-        if (back.transform.position != position || back.transform.rotation != rotation) back.transform.SetPositionAndRotation(position, rotation);
-        Vector3 scale = transform.lossyScale;
-        if (back.transform.localScale != scale) back.transform.localScale = scale;
-        rear.worldCamera = front.worldCamera;
+        if (back == null) return;
+        Vector3 position = new(0, 0, BackDepth + 2);
+        if (back.transform.localPosition != position) back.transform.localPosition = position;
+        Quaternion rotation = Quaternion.Euler(0, 180, 0);
+        if (back.transform.localRotation != rotation) back.transform.localRotation = rotation;
+        if (back.transform.localScale != Vector3.one) back.transform.localScale = Vector3.one;
+        if (rear.worldCamera != front.worldCamera) rear.worldCamera = front.worldCamera;
     }
 
-    private void OnEnable() { if (back != null) { Subscribe(); back.SetActive(MenuDesignSettings.SolidBacking); } }
+    private void OnEnable() { if (back != null) { Subscribe(); back.SetActive(Solid); } }
     private void OnDisable() { Unsubscribe(); if (back != null) back.SetActive(false); }
 
     private void OnDestroy()

@@ -24,12 +24,26 @@ internal static class ProjectileCatalog
     private static object? room;
     private static float nextCatalog, nextRelease, nextPrepare;
     private static int selection;
+    private static string selectedId = "";
     private static bool preparing, prepareLeft;
     private static int prepareIndex, previousIndex;
     private static float preparedAt, prepareExpires;
     internal static string Status { get; private set; } = "Waiting for the throwable catalog.";
+    internal static bool LocalFallbackAvailable { get; private set; }
     internal static IReadOnlyList<Entry> Entries { get { Refresh(); return entries; } }
-    internal static Entry? Selected { get { Refresh(); return entries.Count == 0 ? null : entries[Mathf.Clamp(selection, 0, entries.Count - 1)]; } }
+    internal static Entry? Selected
+    {
+        get
+        {
+            Refresh();
+            if (entries.Count == 0) return null;
+            int index = entries.FindIndex(e => e.Id == selectedId);
+            if (index >= 0) selection = index;
+            selection = Mathf.Clamp(selection, 0, entries.Count - 1);
+            selectedId = entries[selection].Id;
+            return entries[selection];
+        }
+    }
 
     [MenuButton("Select Projectile", ButtonType.Press, Category = "Settings", Order = 330, Notify = false, ForCategory = "Spammers")]
     public static void Next()
@@ -37,6 +51,7 @@ internal static class ProjectileCatalog
         Refresh();
         if (entries.Count == 0) { CreativeTools.Notice(Status); return; }
         selection = (selection + 1) % entries.Count;
+        selectedId = entries[selection].Id;
         CreativeTools.Notice("Projectile: " + entries[selection].Name);
     }
     internal static void Refresh()
@@ -50,7 +65,9 @@ internal static class ProjectileCatalog
         if (entries.Count != 0 || Time.unscaledTime < nextCatalog) return;
         nextCatalog = Time.unscaledTime + 2f;
         var controller = CosmeticsController.instance;
-        if (owner == null || controller == null || !controller.v2_allCosmeticsInfoAssetRef_isLoaded || controller.v2_allCosmetics == null) return;
+        if (owner == null) { Status = "Waiting for your player rig."; return; }
+        if (controller == null || !controller.v2_allCosmeticsInfoAssetRef_isLoaded || controller.v2_allCosmetics == null)
+        { Status = "Waiting for the game's throwable catalog to load."; return; }
         foreach (var item in controller.v2_allCosmetics)
         {
             if (!item.isThrowable || string.IsNullOrEmpty(item.playFabID) || entries.Any(e => e.Index == item.throwableIndex)) continue;
@@ -58,14 +75,26 @@ internal static class ProjectileCatalog
             entries.Add(new Entry(item.playFabID, name, item.throwableIndex));
         }
         entries.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+        int saved = entries.FindIndex(e => e.Id == selectedId);
+        if (saved >= 0) selection = saved;
         Status = entries.Count == 0 ? "No throwables are available in the loaded catalog." : entries.Count + " projectile choices available.";
     }
-    internal static Entry? Find(string name)
+    internal static Entry? Find(string name, bool left)
     {
         Refresh();
         string wanted = name.Replace(" ", "");
-        var result = entries.FirstOrDefault(e => e.Id == name || string.Equals(e.Name.Replace(" ", ""), wanted, StringComparison.OrdinalIgnoreCase)) ??
-            entries.FirstOrDefault(e => e.Name.Replace(" ", "").IndexOf(wanted, StringComparison.OrdinalIgnoreCase) >= 0);
+        Entry? result = null;
+        foreach (Entry entry in entries)
+        {
+            bool exact = entry.Id == name || string.Equals(entry.Name.Replace(" ", ""), wanted, StringComparison.OrdinalIgnoreCase);
+            bool partial = entry.Name.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!exact && !partial) continue;
+            result ??= entry;
+            var maker = left ? SnowballMaker.leftHandInstance : SnowballMaker.rightHandInstance;
+            if (maker?.snowballs == null) continue;
+            foreach (SnowballThrowable item in maker.snowballs)
+                if (item != null && item.throwableMakerIndex == entry.Index && item.projectilePrefab != null) return entry;
+        }
         if (result == null && entries.Count > 0) Status = name + " is not available in the current throwable catalog.";
         return result;
     }
@@ -100,19 +129,24 @@ internal static class ProjectileCatalog
     internal static bool Release(Entry? entry, bool left, Vector3? aimedVelocity = null)
     {
         Refresh();
+        LocalFallbackAvailable = false;
+        if (entry == null) { if (entries.Count > 0) Status = "No matching throwable is available."; LocalFallbackAvailable = true; return false; }
         if (Time.unscaledTime < nextRelease) { Status = "Waiting for the throwable interval."; return false; }
-        var selected = Resolve(entry, left);
         var maker = left ? SnowballMaker.leftHandInstance : SnowballMaker.rightHandInstance;
         var equipment = EquipmentInteractor.instance;
-        if (selected == null || maker?.velocityEstimator == null || equipment == null || owner?.Creator?.IsLocal != true) return false;
+        if (equipment == null) { Status = "Waiting for the game's equipment system."; return false; }
+        if (owner?.Creator?.IsLocal != true) { Status = "The local rig cannot release this throwable."; return false; }
         if ((left ? equipment.disableLeftGrab : equipment.disableRightGrab) || (left ? equipment.leftHandHeldEquipment : equipment.rightHandHeldEquipment) != null)
         { Status = "The selected hand is occupied or grabbing is disabled."; return false; }
+        if (maker?.velocityEstimator == null) { Status = "Waiting for the selected hand's velocity estimator."; return false; }
+        var selected = Resolve(entry, left);
+        if (selected == null) { LocalFallbackAvailable = true; return false; }
         int material = -1;
         if (selected.matDataIndexes != null)
             foreach (int candidate in selected.matDataIndexes)
                 if (CosmeticsV2Spawner_Dirty.GetThrowableIDFromMaterialIndex(left, candidate, out string id) &&
                     (id == entry!.Id || CosmeticsV2Spawner_Dirty.GetPlayfabIdFromThrowableIndex(left, entry.Index, out string handId) && id == handId)) { material = candidate; break; }
-        if (material < 0) { Status = "The hand's throwable material mapping is not ready."; return false; }
+        if (material < 0) { Status = "The hand's throwable material mapping is not ready."; LocalFallbackAvailable = true; return false; }
         if (Photon.Pun.PhotonNetwork.InRoom)
         {
             if (!preparing || prepareLeft != left || prepareIndex != entry!.Index)
@@ -127,13 +161,13 @@ internal static class ProjectileCatalog
             if (Time.unscaledTime < preparedAt) { Status = "Preparing the hand's projectile state for other players."; return false; }
         }
         nextRelease = Time.unscaledTime + 0.25f;
-        if (!maker.TryCreateSnowball(material, out var throwable) || throwable == null) { Status = "The game could not create this throwable."; return false; }
+        if (!maker.TryCreateSnowball(material, out var throwable) || throwable == null) { Status = "The game could not create this throwable."; LocalFallbackAvailable = true; return false; }
         var estimator = maker.velocityEstimator;
         Vector3 previous = estimator.linearVelocity;
         bool released = false;
         try
         {
-            if (!throwable.IsMine() || throwable.throwableMakerIndex != entry!.Index) { Status = "The game rejected throwable ownership."; return false; }
+            if (!throwable.IsMine() || throwable.throwableMakerIndex != entry!.Index) { Status = "The game rejected throwable ownership."; LocalFallbackAvailable = true; return false; }
             if (aimedVelocity is { } aim && CreativeTools.Finite(aim))
             {
                 Vector3 body = CreativeTools.Body.linearVelocity;
