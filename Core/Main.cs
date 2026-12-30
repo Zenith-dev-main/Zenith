@@ -329,4 +329,12 @@ public partial class Main : MonoBehaviour
         FPS = null;
         NeedsRefresh = false;
     }
+    private static readonly Dictionary<Type, Array> cache = new Dictionary<Type, Array>();
+    public static T[] GetAllType<T>(bool l = false) where T : UnityEngine.Object
+    {
+        if (!l && cache.TryGetValue(typeof(T), out var I)) return (T[])I;
+        var lI = UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        cache[typeof(T)] = lI;
+        return lI;
+    }
 }
