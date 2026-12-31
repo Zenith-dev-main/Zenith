@@ -2,7 +2,7 @@
 
 **Release 1.5.0**
 
-**862 registered menu entries**: **586 outside Settings** and **276 in Settings**. Counts include toggles, press actions and option controls; individual option values, shader presets and sound files are not separate entries.
+**864 registered menu entries**: **588 outside Settings** and **276 in Settings**. Counts include toggles, press actions and option controls; individual option values, shader presets and sound files are not separate entries.
 
 Generated from the Release DLL using the menu registration rules. Entries marked **(untested)** are new or changed features whose in-game behavior still needs testing.
 
@@ -26,9 +26,9 @@ Advanced Checkpoints · Air Brake · Air Paddle · Air Swim **(untested)** · Ai
 
 Air Hockey · Backwards Head · Boomerang · Broken Neck · Confetti Trail Painter **(untested)** · Cup Stacking · Domino Builder · Face In Wall Gun **(untested)** · Firefly Catch **(untested)** · Fix All · Fix Head · Floating Target Toss **(untested)** · Foam Burst **(untested)** · Fog Wand · Force Lab · Galaxy Monke **(untested)** · Glider Laser Eyes **(untested)** · Glider Rain **(untested)** · Glider Snake **(untested)** · Glider Tornado **(untested)** · Glider Wings **(untested)** · Hand Tap Sequencer **(untested)** · Head Pats · Head Spin Pitch · Head Spin Roll · Head Spin Yaw · HeadBang · Juggling Practice · Laser Maze · Lemon Stream **(untested)** · Marble Run · Memory Pads · Metronome · Mini Bowling · Mirror Pose Challenge **(untested)** · Mud Drop **(untested)** · Orbit Target Course **(untested)** · Paper Planes · Physics Sandbox · Pocket Basketball · Rainbow Model **(untested)** · Reaction Trainer · RGB Monke **(untested)** · RGB Monke Network **(untested)** · Rhythm Drums · Ring Toss · Rope Bridge Builder · Sideways Head · Silly Controls **(untested)** · Slime Spray **(untested)** · Splash Aura **(untested)** · Splash Hands **(untested)** · Splash Orbit Gun **(untested)** · Splash Rain **(untested)** · Splash Spiral Gun **(untested)** · Splash Trail **(untested)** · Splash Wave **(untested)** · Theremin · UpsideDown Head · Vape · Water Spit **(untested)** · Yo-Yo
 
-## Overpowered (41)
+## Overpowered (40)
 
-Block Bridge Builder · Block Edit Gun · Block Stair Builder · Block Wall Builder · Builder Blueprint Workshop · Despawn Lucy · Elevator Director · Freeze Lucy · GR Trail · Grab Lucy · Guardian Controls · Guardian Presets **(untested)** · Hit Target Director · Lucy Physics · Move Lucy Gun · Owned Lucy Escort **(untested)** · Owned Lucy Orbit **(untested)** · Owned Lucy Waypoint **(untested)** · Owned Prop Formation **(untested)** · Owned Prop Orbit **(untested)** · Owned Prop Recall **(untested)** · PaintBrawl Match Director · Pet Lucy · Place Block Gun · Prop Control Gun · Prop Path Recorder **(untested)** · Prop Slingshot **(untested)** · Snowball Airburst **(untested)** · Snowball Hail **(untested)** · Snowball Orbit **(untested)** · Summon Lucy · Team Controls · Team Reset **(untested)** · Team Shuffle **(untested)** · Technical Anti-Ban **(untested)** · Throwable Arc Preview **(untested)** · Throwable Spread **(untested)** · Untag Self **(untested)** · Water Arc Gun **(untested)** · Water Gun **(untested)** · Water Ring **(untested)**
+Block Bridge Builder · Block Edit Gun · Block Stair Builder · Block Wall Builder · Builder Blueprint Workshop · Despawn Lucy · Elevator Director · Freeze Lucy · GR Trail · Grab Lucy · Guardian Controls · Guardian Presets **(untested)** · Hit Target Director · Lucy Physics · Move Lucy Gun · Owned Lucy Escort **(untested)** · Owned Lucy Orbit **(untested)** · Owned Lucy Waypoint **(untested)** · Owned Prop Formation **(untested)** · Owned Prop Orbit **(untested)** · Owned Prop Recall **(untested)** · PaintBrawl Match Director · Pet Lucy · Place Block Gun · Prop Control Gun · Prop Path Recorder **(untested)** · Prop Slingshot **(untested)** · Snowball Airburst **(untested)** · Snowball Hail **(untested)** · Snowball Orbit **(untested)** · Summon Lucy · Team Controls · Team Reset **(untested)** · Team Shuffle **(untested)** · Throwable Arc Preview **(untested)** · Throwable Spread **(untested)** · Untag Self **(untested)** · Water Arc Gun **(untested)** · Water Gun **(untested)** · Water Ring **(untested)**
 
 ## Visual (29)
 
@@ -66,9 +66,13 @@ Time
 
 Anti Report Disconnect **(untested)** · Anti-Report Method · Audio Peak Limiter · Block Mass Reports · Block Overload Recovery · Break Reminder · Check My Nickname · Close All Windows · Controller Loss Fail-Safe · Copy Pose Data · Custom Anti-Report · Disable All Mods · Disable Mods On Leave · Disable Movement · Experimental Readiness Check · Export Safety Report · Frame Spike Capture · Impact Sound Limiter · Incoming Data Protection · Leave Room · Local Content Import Validator · Local Safety Journal · Local Stress-Test Lab · Malformed Voice Protection · Mod Error Protection · Mod Health Monitor · Nickname Length Alert · No Finger Gestures · Offline Practice Only · Photosensitivity Guard · Physics State Watchdog · Private Modded Rooms Only · Projectile Visual Limiter · Rapid Master Protection · Render Budget Guard · Replica Quarantine · Report Alert Range · Report Proximity Alert **(untested)** · Restore Last Stable Pose · Return Home · Rolling Audio Level Meter · Room Cleanup Audit · Room Status · RPC Protection · Safe State Restore · Safety Status · Spawn Safety Probe · Stop All Sounds · Stop Gameplay On Room Change · Stuck Input Recovery · Visualize Report Zone
 
-## Utility (7)
+## Utility (9)
 
-Anti AFK · First Person Camera · Fullbright · Loud Mic · Loud Mic Gain · Loud Mic Local Preview · PC Button Hold
+Anti AFK · First Person Camera · Fullbright · Loud Mic · Loud Mic Gain · Loud Mic Local Preview · PC Button Hold · Toggle Spotify Player **(untested)** · Toggle Util GUI **(untested)**
+
+## Beta (1)
+
+Technical Anti-Ban **(untested)**
 
 ## Detected (1)
 

@@ -19,6 +19,11 @@ New features marked **untested** still need in-game testing. This release may ha
 - **2D Monke:** flattens the local avatar's body mesh. **Untested.**
 - **Hand Trails:** fading trails follow both hands using the menu accent color. **Untested.**
 
+## Developer utility controls
+
+- Included the latest developer utility GUI and Spotify-player controls. These are enabled by default in the imported source, use the PC R control, and are **untested in-game**.
+- Technical Anti-Ban is now in the Beta category. The name does not guarantee protection from bans.
+
 ## Soundboard
 
 - Added five ChudAI Demo tracks hosted on the website. Missing demos download automatically into `Zenith/Sounds`; existing files are preserved and downloads are checked against pinned hashes.
@@ -48,7 +53,7 @@ The additions below are included in the current source and are **untested in-gam
 
 ## Mod list
 
-The list is now generated from this build: **862 entries**, including **586 outside Settings** and **276 in Settings**. It includes current expansion entries omitted by the older hand-maintained list.
+The list is now generated from this build: **864 entries**, including **588 outside Settings** and **276 in Settings**. It includes current expansion entries omitted by the older hand-maintained list.
 
 ## Install and controls
 
