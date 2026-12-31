@@ -49,8 +49,8 @@ public static class MovementExpansionButtons
     [MenuDisable("Auto Branch")]
     public static void DisableAutoBranch() => BetaFeature.Disable("Auto Branch");
 
-    [MenuButton("Air Swim", ButtonType.Toggle, Category = "Movement", Order = 708, runOption = RunOption.Once, Controls = "", Description = "Creates a personal copy of a loaded water volume; requires a water-containing scene.")]
-    public static void EnableAirSwim() => BetaFeature.Enable<ExpansionMovement>("Air Swim");
+    [MenuButton("Air Swim", ButtonType.Toggle, Category = "Movement", Order = 708, runOption = RunOption.Once, Controls = "(Move Arms)", Description = "Swim through the air with arm strokes; works without a water-containing map.")]
+    public static void EnableAirSwim() => BetaFeature.Enable<AirSwim>("Air Swim");
     [MenuDisable("Air Swim")]
     public static void DisableAirSwim() => BetaFeature.Disable("Air Swim");
 

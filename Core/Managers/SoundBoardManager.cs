@@ -72,6 +72,7 @@ public static class SoundboardManager
         SetMicVolume(MicVolumeIndex);
         SetPlaybackMode(SoundManager.PlaybackMode.Local);
         Reload();
+        host.StartCoroutine(DemoSounds.Download(RefreshList));
     }
 
     public static void Reload()

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "tracks": [
+    {
+      "id": "asfalto-bruto",
+      "title": "Asfalto Bruto",
+      "artist": "ChudAI Demo",
+      "genre": "Music",
+      "file": "ChudAI Demo - asfalto-bruto.mp3",
+      "url": "/audio/demos/ChudAI%20Demo%20-%20asfalto-bruto.mp3",
+      "duration": 114.14,
+      "bytes": 2770242,
+      "sha256": "fe22724b06592c0740b5c5d64c788504f6ff3b0bae5662e42a915c2722284652"
+    },
+    {
+      "id": "asfalto-molhado",
+      "title": "Asfalto Molhado",
+      "artist": "ChudAI Demo",
+      "genre": "Music",
+      "file": "ChudAI Demo - asfalto-molhado.mp3",
+      "url": "/audio/demos/ChudAI%20Demo%20-%20asfalto-molhado.mp3",
+      "duration": 122.42,
+      "bytes": 2950436,
+      "sha256": "c2c5f30dfb97b9f704f8a0ee0a6a5b0eddb253b85fa58d17d654ed79b8b9a291"
+    },
+    {
+      "id": "festa-subterranea",
+      "title": "Festa Subterrânea",
+      "artist": "ChudAI Demo",
+      "genre": "Music",
+      "file": "ChudAI Demo - festa-subterranea.mp3",
+      "url": "/audio/demos/ChudAI%20Demo%20-%20festa-subterranea.mp3",
+      "duration": 138.12,
+      "bytes": 3401226,
+      "sha256": "560c374317fd7db599b5cff1be5393d41653ada979e6e502a8531f944e857586"
+    },
+    {
+      "id": "iron-thunder",
+      "title": "Iron Thunder",
+      "artist": "ChudAI Demo",
+      "genre": "Rock",
+      "file": "ChudAI Demo - iron-thunder.mp3",
+      "url": "/audio/demos/ChudAI%20Demo%20-%20iron-thunder.mp3",
+      "duration": 208.82,
+      "bytes": 4953374,
+      "sha256": "e3933c8951c8b445c41c516912f32f16af447fad4dab6f39f575becebc553b0c"
+    },
+    {
+      "id": "completer-music",
+      "title": "Completer Music",
+      "artist": "ChudAI Demo",
+      "genre": "Music",
+      "file": "ChudAI Demo - completer-music.mp3",
+      "url": "/audio/demos/ChudAI%20Demo%20-%20completer-music.mp3",
+      "duration": 185.04,
+      "bytes": 4659428,
+      "sha256": "458e22c9b4823d38349e78c939241afefe5713d26d4da2e74edc96075d579869"
+    }
+  ]
+}
