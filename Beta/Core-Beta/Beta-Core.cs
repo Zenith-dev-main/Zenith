@@ -1,6 +1,10 @@
-﻿// Unused 
-namespace Zenith.Beta.Core_Beta;
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
 
-internal class Beta_Core
+namespace Zenith.Beta.Core_Beta
 {
+    internal class Beta_Core
+    {
+    }
 }

@@ -1,6 +1,7 @@
-﻿using Photon.Pun;
+using Photon.Pun;
 using System;
 using System.Collections.Generic;
+using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
 using Zenith.Beta.Mods;
@@ -9,6 +10,9 @@ using Zenith.Core.Managers;
 using Zenith.Libraries.Notifications;
 using Zenith.Stuff;
 using static Zenith.Beta.Mods.Beta_GliderMods;
+using static Zenith.Beta.Beta_Mods.Beta_MBManager;
+using Zenith.Libraries;
+using Zenith.Mods.Utility;
 
 namespace Zenith.Others;
 
@@ -18,26 +22,12 @@ internal class Buttons
 {
     #region OP
 
-    [MenuButton("Technical Anti-Ban", ButtonType.Toggle, Category = "OP", Order = 24, runOption = RunOption.Once)]
-    public static void Enable_TechAntiBan()
-    {
-        if (PhotonNetwork.InRoom)
-        { Beta_AntiBan.AntiBan(); } 
-        else
-        { 
-            NotifiLib.SendNotificationALL("Please join a room to use 'Technical Anti-Ban'", 5500);
-            ButtonManager.SetEnabled("Technical Anti-Ban", false);
-        }
-    }
-
-    [MenuDisable("Technical Anti-Ban")]
-    public static void Disable_TechAntiBan() => PhotonNetwork.Disconnect(); //it makes u leave so anti ban fails, idk a work around thats ez tbh...
 
     #endregion
     #region Fun
 
-    private static readonly List<Vector3> snakeTrail = new List<Vector3>();
-    private static Transform Head => GorillaTagger.Instance.headCollider.transform;
+    private static readonly List<Vector3> snaket = new List<Vector3>();
+    private static Transform urhead => GorillaTagger.Instance.headCollider.transform;
 
     private static void ResetGliders()
     {
@@ -55,8 +45,8 @@ internal class Buttons
         {
             float side = index % 2 == 0 ? -0.3f : 0.3f;
             float distance = (Time.time * 15f + index * 20f / count) % 20f;
-            Vector3 position = Head.position + Head.right * side + Head.forward * (0.5f + distance);
-            return new Pose(position, Head.rotation);
+            Vector3 position = urhead.position + urhead.right * side + urhead.forward * (0.5f + distance);
+            return new Pose(position, urhead.rotation);
         });
     }
     [MenuDisable("Glider Laser Eyes")]
@@ -70,9 +60,9 @@ internal class Buttons
             int layer = index / 2 + 1;
             float side = index % 2 == 0 ? -1f : 1f;
             float flap = Mathf.Sin(Time.time * 5f) * layer * 0.2f;
-            Quaternion facing = Quaternion.Euler(0f, Head.eulerAngles.y, 0f);
+            Quaternion facing = Quaternion.Euler(0f, urhead.eulerAngles.y, 0f);
             Vector3 offset = new Vector3(side * layer * 0.6f, flap - 0.2f, -0.5f);
-            return new Pose(Head.position + facing * offset, facing);
+            return new Pose(urhead.position + facing * offset, facing);
         });
     }
     [MenuDisable("Glider Wings")]
@@ -85,7 +75,7 @@ internal class Buttons
         {
             float height = (Time.time + index * 4f / count) % 4f;
             Quaternion spin = Quaternion.Euler(0f, Time.time * 200f + index * 137f, 0f);
-            Vector3 position = Head.position + Vector3.up * (height - 1f) + spin * Vector3.forward * (0.5f + height * 0.5f);
+            Vector3 position = urhead.position + Vector3.up * (height - 1f) + spin * Vector3.forward * (0.5f + height * 0.5f);
             return new Pose(position, spin * Quaternion.Euler(0f, 90f, 0f));
         });
     }
@@ -99,23 +89,23 @@ internal class Buttons
         TransformGlider((index, count) =>
         {
             Vector3 hand = GorillaTagger.Instance.rightHandTransform.position;
-            if (index == 0 || snakeTrail.Count == 0)
+            if (index == 0 || snaket.Count == 0)
             {
-                snakeTrail.Insert(0, hand);
-                if (snakeTrail.Count > count * 10)
-                    snakeTrail.RemoveAt(snakeTrail.Count - 1);
+                snaket.Insert(0, hand);
+                if (snaket.Count > count * 10)
+                    snaket.RemoveAt(snaket.Count - 1);
             }
-            int point = Mathf.Min(index * 10, snakeTrail.Count - 1);
-            Vector3 position = snakeTrail[point];
-            Vector3 direction = point + 1 < snakeTrail.Count ? position - snakeTrail[point + 1] : Vector3.zero;
-            Quaternion rotation = direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction) : Head.rotation;
+            int point = Mathf.Min(index * 10, snaket.Count - 1);
+            Vector3 position = snaket[point];
+            Vector3 direction = point + 1 < snaket.Count ? position - snaket[point + 1] : Vector3.zero;
+            Quaternion rotation = direction.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(direction) : urhead.rotation;
             return new Pose(position, rotation);
         });
     }
     [MenuDisable("Glider Snake")]
     public static void DisableGliderSnake()
     {
-        snakeTrail.Clear();
+        snaket.Clear();
         ResetGliders();
     }
 
@@ -126,13 +116,51 @@ internal class Buttons
         {
             float height = 6f - (Time.time * 4f + index * 1.7f) % 8f;
             Quaternion angle = Quaternion.Euler(0f, index * 137f, 0f);
-            Vector3 position = Head.position + angle * Vector3.forward * (1f + index % 5) + Vector3.up * height;
+            Vector3 position = urhead.position + angle * Vector3.forward * (1f + index % 5) + Vector3.up * height;
             return new Pose(position, Quaternion.Euler(60f, index * 137f, 0f));
         });
     }
 
     [MenuDisable("Glider Rain")]
     public static void DisableGliderRain() => ResetGliders();
+
+    #endregion
+    #region Masterclient
+
+    // block mods
+
+    #endregion
+    #region Beta <3
+
+    [MenuButton("Technical Anti-Ban", ButtonType.Toggle, Category = "Beta", Order = 1, runOption = RunOption.Once)]
+    public static void Enable_TechAntiBan()
+    {
+        if (PhotonNetwork.InRoom)
+        { Beta_AntiBan.AntiBan(); }
+        else
+        {
+            NotifiLib.SendNotificationALL("Please join a room to use 'Technical Anti-Ban'", 5500);
+            ButtonManager.SetEnabled("Technical Anti-Ban", false);
+        }
+    }
+
+    [MenuDisable("Technical Anti-Ban")]
+    public static void Disable_TechAntiBan() => PhotonNetwork.Disconnect(); //it makes u leave so anti ban fails, idk a work around thats ez tbh...
+
+    #endregion
+    #region Utility
+
+    [MenuButton("Toggle Util GUI", ButtonType.Toggle, Category = "Utility", Order = 2, Controls = "PC:R", DefaultEnabled = true, runOption = RunOption.Once)]
+    public static void ToggleUtilGUI() => UtilGUI.On();
+
+    [MenuDisable("Toggle Util GUI")]
+    public static void ToggleUtilGUI_Off() => UtilGUI.Off();
+
+    [MenuButton("Toggle Spotify Player", ButtonType.Toggle, Category = "Utility", Order = 3, Controls = "PC:R", DefaultEnabled = true, runOption = RunOption.Once)]
+    public static void enable_spotifyplayer() => UtilGUI.showSpotify = true;
+
+    [MenuDisable("Toggle Spotify Player")]
+    public static void disable_spotifyplayer() => UtilGUI.showSpotify = false;
 
     #endregion
 }
