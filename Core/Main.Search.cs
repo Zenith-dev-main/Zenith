@@ -38,6 +38,7 @@ public partial class Main
         {
             if (DesignStore.Typing) DesignStore.Key("Done");
             else if (JarvisTyping) SendJarvisInput();
+            else if (NameTyping) SubmitName();
             else SearchManager.Blur();
         }
         else if (keyboard.backspaceKey.wasPressedThisFrame) InputKey("Del");
@@ -45,6 +46,7 @@ public partial class Main
 
     internal static void ToggleSearch()
     {
+        CloseNames();
         CloseFlowColors();
         CloseJarvisControls();
         PositionOpen = false;
@@ -93,8 +95,8 @@ internal sealed partial class MenuView
         {
             Place(keyboardTitle.rectTransform, new Rect(left, top, width, 50 * size));
             Place(keyboardQuery.rectTransform, new Rect(left, top + 52 * size, width, 40 * size));
-            SetLabel(keyboardTitle, TranslationManager.T(DesignStore.Typing ? DesignStore.InputLabel : JarvisTyping ? "Jarvis" : "Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
-            SetLabel(keyboardQuery, InputText.Length == 0 ? TranslationManager.T(JarvisTyping ? "Type a request" : "Search") + "..." : InputText,
+            SetLabel(keyboardTitle, TranslationManager.T(DesignStore.Typing ? DesignStore.InputLabel : JarvisTyping ? "Jarvis" : NameTyping ? "Name Changer" : "Search"), Mathf.RoundToInt(36 * size), true, Main.TextColor);
+            SetLabel(keyboardQuery, InputText.Length == 0 ? TranslationManager.T(JarvisTyping ? "Type a request" : NameTyping ? "Type a name" : "Search") + "..." : InputText,
                 Mathf.RoundToInt(28 * size), false, Main.MutedTextColor);
             top += header;
         }

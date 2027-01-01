@@ -12,13 +12,28 @@ namespace Zenith.Mods.Rig;
 internal sealed class RigGun : RigBehaviour
 {
     private bool posed;
+    private readonly RigPlacementPreview preview = new();
+    private readonly CreativeTools.Session session = new();
+
+    protected override void OnEnable() => session.Changed();
 
     protected override void LateUpdate()
     {
-        if (!GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out Vector3 point)) { Restore(); return; }
+        if (session.Changed()) { ButtonManager.SetEnabled("Rig Gun", false); return; }
+        if (Core.Main.IsMenuOpen || Core.Main.TextInputActive) { preview.Hide(); Restore(); return; }
+        bool selected = GunLib.UpdateGun(GunLib.AimHand, GunLib.AimPressed, GunLib.SelectPressed, out Vector3 point);
+        if (!GunLib.Enabled || !GunLib.HasHit) { preview.Hide(); Restore(); return; }
+        Vector3 target = point + GunLib.LastHit.normal * (.2f * GTPlayer.Instance.scale);
+        if (!selected)
+        {
+            Restore();
+            preview.Show(VRRig.LocalRig, target, VRRig.LocalRig.transform.rotation);
+            return;
+        }
+        preview.Hide();
         RigRuntime.ToggleRig(false);
         posed = true;
-        VRRig.LocalRig.transform.position = point + GunLib.LastHit.normal * (0.2f * GTPlayer.Instance.scale);
+        VRRig.LocalRig.transform.position = target;
     }
     private void Restore()
     {
@@ -26,7 +41,7 @@ internal sealed class RigGun : RigBehaviour
         RigRuntime.RestorePose();
         posed = false;
     }
-    protected override void OnDisable() { Restore(); GunLib.Hide(); }
+    protected override void OnDisable() { preview.Clear(); Restore(); GunLib.Hide(); }
 }
 
 internal sealed class FixedLongArms : RigBehaviour

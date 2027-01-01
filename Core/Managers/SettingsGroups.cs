@@ -58,6 +58,9 @@ internal static class SettingsGroups
         if (button.Name is "Nearby Alert Targets" or "Tracer Filter" or "Expansion Visual Range") return "Rig & Visuals";
         return button.Run.Method.DeclaringType?.Name switch
         {
+            "BoardGames" => "Board Games",
+            "NameChanger" => "Player",
+            "TrollingPoses" => "Rig & Visuals",
             "PullMod" => "PullMod",
             "FogWand" => "Fun",
             "Vape" => "Fun",

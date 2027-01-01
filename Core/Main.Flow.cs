@@ -15,6 +15,7 @@ public partial class Main
 
     internal static void OpenFlowColors()
     {
+        CloseNames();
         CloseJarvisControls();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = PositionOpen = false;

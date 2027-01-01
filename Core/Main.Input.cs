@@ -50,7 +50,7 @@ public partial class Main
             if (OpenButton is FaceButton.A or FaceButton.B) face = InputLib.RightControllerAButton || InputLib.RightControllerBButton;
             else if (OpenButton is FaceButton.X or FaceButton.Y) face = InputLib.LeftControllerXButton || InputLib.LeftControllerYButton;
         }
-        bool vr = MenuFace.Tick(face, ControllerInputPoller.instance != null, (int)OpenButton + (ControllerSettings.WandMode ? 100 : 0));
+        bool vr = MenuFace.Tick(face, ControllerInputPoller.instance != null && ControllerSettings.VROpenEnabled, (int)OpenButton + (ControllerSettings.WandMode ? 100 : 0));
         bool pc = !TextInputActive && Application.isFocused && keyboard != null && keyboard[OpenKey].wasPressedThisFrame;
         if (!pc && !vr) return;
         bool close = IsMenuOpen && OnPC == pc;

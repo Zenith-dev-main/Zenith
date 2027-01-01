@@ -10,18 +10,19 @@ public partial class Main
 {
     internal static bool JarvisControlsOpen { get; private set; }
     internal static bool JarvisTyping => JarvisControlsOpen && JarvisInput.Editing;
-    internal static bool TextInputActive => DesignStore.Typing || JarvisTyping || SearchManager.Typing;
+    internal static bool TextInputActive => DesignStore.Typing || JarvisTyping || NameTyping || SearchManager.Typing;
     internal static string InputText
     {
         get
         {
-            string text = DesignStore.Typing ? DesignStore.Input : JarvisTyping ? JarvisInput.Text : SearchManager.Query;
+            string text = DesignStore.Typing ? DesignStore.Input : JarvisTyping ? JarvisInput.Text : NameTyping ? NameDraft : SearchManager.Query;
             return text.Length > 90 ? "..." + text.Substring(text.Length - 90) : text;
         }
     }
 
     internal static void OpenJarvisControls()
     {
+        CloseNames();
         CloseFlowColors();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = PositionOpen = false;
@@ -60,6 +61,7 @@ public partial class Main
     {
         if (DesignStore.Typing) DesignStore.Blur();
         else if (JarvisTyping) JarvisInput.Blur();
+        else if (NameTyping) NameTyping = false;
         else SearchManager.Blur();
         RequestRefresh();
     }
@@ -68,6 +70,7 @@ public partial class Main
     {
         if (DesignStore.Typing) DesignStore.Key(key);
         else if (JarvisTyping) JarvisInput.Key(key);
+        else if (NameTyping) NameKey(key);
         else SearchManager.Key(key);
         RequestRefresh();
     }

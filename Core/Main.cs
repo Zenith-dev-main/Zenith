@@ -235,6 +235,7 @@ public partial class Main : MonoBehaviour
 
     internal static void OpenPosition()
     {
+        CloseNames();
         CloseFlowColors();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
         SoundboardControlOpen = false;
@@ -260,6 +261,7 @@ public partial class Main : MonoBehaviour
 
     public static void OpenSoundboardControl()
     {
+        CloseNames();
         CloseFlowColors();
         CloseJarvisControls();
         if (SearchManager.Active) { SearchManager.Close(); CategoryManager.SearchChanged(); }
@@ -278,6 +280,7 @@ public partial class Main : MonoBehaviour
 
     internal static void GoHome()
     {
+        CloseNames();
         UsageTelemetry.Close();
         CloseFlowColors();
         CloseJarvisControls();
@@ -289,6 +292,7 @@ public partial class Main : MonoBehaviour
 
     internal static void BackToSettings()
     {
+        CloseNames();
         CloseFlowColors();
         CloseJarvisControls();
         PositionOpen = false;
@@ -309,6 +313,7 @@ public partial class Main : MonoBehaviour
 
     public static void RemoveMenu()
     {
+        CloseNames();
         UsageTelemetry.Close();
         if (PositionOpen) ButtonManager.SetOption(ButtonManager.GetButton("Menu Alignment")!, PositionReturnAlignment);
         if (IsMenuOpen) MenuPreferences.Save();

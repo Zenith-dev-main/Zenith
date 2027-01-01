@@ -85,7 +85,7 @@ internal sealed partial class MenuView
         bool home = CategoryManager.IsHome;
         bool player = SoundboardControlOpen;
         bool warning = CategoryManager.ConfirmingDetected;
-        bool pages = !warning && !player && (FlowColorsOpen || JarvisControlsOpen || CategoryManager.TotalPages > 1);
+        bool pages = !warning && !player && !NamesOpen && (FlowColorsOpen || JarvisControlsOpen || CategoryManager.TotalPages > 1);
         bool search = SearchManager.Active;
         KeyboardVisible = showKeyboard && TextInputActive;
         Color edge = MenuOutlineColor;
@@ -107,13 +107,13 @@ internal sealed partial class MenuView
         Button(MenuLayout.Discord, "", OpenDiscord, Style.Frame, "discord");
         Button(MenuLayout.Leave, MenuDesigns.Current.LeaveText, LeaveRoom, Style.Frame);
         bool searchBar = MenuDesigns.Current.SearchBar;
-        bool customPage = PositionOpen || player || FlowColorsOpen || JarvisControlsOpen || warning;
+        bool customPage = PositionOpen || player || FlowColorsOpen || JarvisControlsOpen || NamesOpen || warning;
         if (!searchBar || !customPage)
             Button(MenuLayout.Search, searchBar ? "Search..." : "", warning ? null : ToggleSearch, Style.Frame, "Search", search);
         Button(MenuLayout.Previous, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(-1) : PositionOpen ? () => ChangeAxis(-1) : pages ? CategoryManager.PreviousPage : null, Style.Side, "Arrow_Left");
         Button(MenuLayout.Next, "", FlowColorsOpen ? () => SelectFlowColor(!FlowColorEnd) : JarvisControlsOpen ? () => ChangeJarvisPage(1) : PositionOpen ? () => ChangeAxis(1) : pages ? CategoryManager.NextPage : null, Style.Side, "Arrow_Right");
         bool settingsGroup = CategoryManager.IsSettingsGroup;
-        bool splitFooter = !profile.Docked && !warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && (settingsGroup || home && CategoryManager.PageNumber == 0);
+        bool splitFooter = !profile.Docked && !warning && !PositionOpen && !player && !FlowColorsOpen && !JarvisControlsOpen && !NamesOpen && (settingsGroup || home && CategoryManager.PageNumber == 0);
         if (splitFooter)
         {
             Button(MenuLayout.Settings, settingsGroup ? CategoryManager.CurrentCategory == SettingsGroups.Flow ? "Back to Array List" : "Back to Settings" : "Settings", settingsGroup ? BackToSettings : CategoryManager.OpenSettings, Style.Frame);
@@ -135,9 +135,11 @@ internal sealed partial class MenuView
         else if (PositionOpen) PositionControls();
         else if (player) PlayerControls();
         else if (JarvisControlsOpen) JarvisControls();
+        else if (NamesOpen) NameControls();
         else if (home || CategoryManager.IsSettingsRoot) Categories();
         else Entries();
         SetPlayerVisible(player);
+        SetNamesVisible(NamesOpen);
         if (colorPreview != null) colorPreview.enabled = FlowColorsOpen;
         SetJarvisVisible(JarvisControlsOpen);
         StudioControls();
@@ -150,7 +152,7 @@ internal sealed partial class MenuView
 
     private void CategoryHeader(bool player, bool search, bool home)
     {
-        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : FlowColorsOpen ? "Flow / Custom RGB" : PositionOpen ? "Adjust Position" : player ? "SB Control" : JarvisControlsOpen ? "Jarvis / " + JarvisTabs[jarvisTab] : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
+        string name = T(CategoryManager.ConfirmingDetected ? "Detected" : FlowColorsOpen ? "Flow / Custom RGB" : PositionOpen ? "Adjust Position" : NamesOpen ? "Name Changer" : player ? "SB Control" : JarvisControlsOpen ? "Jarvis / " + JarvisTabs[jarvisTab] : search ? "Search" : home ? "" : CategoryManager.CategoryLabel);
         if (search && !player && !CategoryManager.ConfirmingDetected && SearchManager.Query.Length > 0)
         {
             string query = SearchManager.Query;
@@ -188,6 +190,11 @@ internal sealed partial class MenuView
     internal void Status(int fps)
     {
         if (UsageTelemetry.ConsentOpen) return;
+        if (NamesOpen)
+        {
+            SetLabel(info, "Name Changer", 29, false, MutedTextColor);
+            return;
+        }
         if (FlowColorsOpen)
         {
             SetLabel(info, FlowColorEnd ? "End Color" : "Start Color", 29, false, MutedTextColor);
