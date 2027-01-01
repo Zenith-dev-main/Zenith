@@ -716,10 +716,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Mods\Visuals\" />
-    <Folder Include="Mods\Rig\" />
     <Folder Include="Mods\SoundBoard\" />
-    <Folder Include="Mods\Settings\" />
   </ItemGroup>
 
 </Project>

@@ -40,6 +40,12 @@ Zenith is distributed under the [GNU General Public License v3.0](LICENSE) (`GPL
 
 Zenith scripts use this header:
 
+Our code is not AI, or has any use of AI.
+That means don't come show us AI detection websites when those are very unreliable, and only check for comments and naming and the "style"
+
+Check if it says "likely human written"! Do not trust AI detectors, they are very unreliable and not a good way to check if it's AI.
+A good way to check if it's AI, is to check it yourself!
+
 ```csharp
 // Part of Zenith, a ChudAI product.
 // Copyright (C) 2026 Astra

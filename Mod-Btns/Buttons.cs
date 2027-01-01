@@ -1,3 +1,4 @@
+using HarmonyLib;
 using Photon.Pun;
 using System;
 using System.Collections.Generic;
@@ -7,12 +8,15 @@ using UnityEngine;
 using Zenith.Beta.Mods;
 using Zenith.Core;
 using Zenith.Core.Managers;
-using Zenith.Libraries.Notifications;
-using Zenith.Stuff;
-using static Zenith.Beta.Mods.Beta_GliderMods;
-using static Zenith.Beta.Beta_Mods.Beta_MBManager;
 using Zenith.Libraries;
+using Zenith.Libraries.Notifications;
+using Zenith.Mods.OP;
+using Zenith.Mods.Rig;
+using Zenith.Mods.Settings;
 using Zenith.Mods.Utility;
+using Zenith.Stuff;
+using static Zenith.Beta.Beta_Mods.Beta_MBManager;
+using static Zenith.Beta.Mods.Beta_GliderMods;
 
 namespace Zenith.Others;
 
@@ -22,6 +26,37 @@ internal class Buttons
 {
     #region OP
 
+    [MenuButton("Deafen Server", ButtonType.Toggle, Category = "OP", Order = 4, runOption = RunOption.Update)]
+    internal static void DeafenServer() => DeafenServerr.DeafenServ();
+
+    [MenuDisable("Deafen Server")]
+    internal static void DisableDS() => PortTools.RemoveTick(DeafenServerr.DeafenServ);
+
+    [MenuButton("Deafen Gun", ButtonType.Toggle, Category = "OP", Order = 5, runOption = RunOption.Update)]
+    internal static void Deafengun() => DeafenServerr.DeafenGun();
+
+    [MenuDisable("Deafen Gun")]
+    internal static void DisableDG() => PortTools.RemoveTick(DeafenServerr.DeafenGun);
+
+    public static List<HitTargetNetworkState> tNetStates =new List<HitTargetNetworkState>();
+
+    [MenuButton("Spam Targets", ButtonType.Toggle, Category = "OP", Order = 8, runOption = RunOption.Update, Description = "Requires Master Client...")]
+    internal static void SpamTargets()
+    {
+        if (tNetStates.Count == 0)
+        {
+            foreach (HitTargetNetworkState hit in Resources.FindObjectsOfTypeAll<HitTargetNetworkState>())
+            { tNetStates.Add(hit); }
+        }
+        foreach (HitTargetNetworkState hit in tNetStates)
+        {
+            Traverse.Create(hit).Field("hitCooldownTime").SetValue(0);
+            hit.TargetHit(Vector3.zero, Vector3.zero);
+        }
+    }
+
+    [MenuDisable("Spam Targets")]
+    internal static void DisableSpamTargets()=> PortTools.RemoveTick(SpamTargets);
 
     #endregion
     #region Fun
@@ -162,5 +197,16 @@ internal class Buttons
     [MenuDisable("Toggle Spotify Player")]
     public static void disable_spotifyplayer() => UtilGUI.showSpotify = false;
 
+    [MenuButton("Exit Gorilla Tag", ButtonType.Press, Category = "Utility", Order = 0, runOption = RunOption.Once)]
+    internal static void ExitGTAG() => Application.Quit();
+
+    #endregion
+    #region VRRig
+
+    [MenuButton("Wacky Tube Rig", ButtonType.Toggle, Category = "Rig", Order = 32, runOption = RunOption.Update)]
+    public static void EnableWTR() => WackyTubeRig.Enable();
+
+    [MenuDisable("Wacky Tube Rig")]
+    internal static void DisableWTR() => PortTools.RemoveTick(WackyTubeRig.Enable);
     #endregion
 }
