@@ -58,6 +58,13 @@ internal class Buttons
     [MenuDisable("Spam Targets")]
     internal static void DisableSpamTargets()=> PortTools.RemoveTick(SpamTargets);
 
+
+    [MenuButton("Break Others Audio", ButtonType.Toggle, Category = "OP", Order = 12, runOption = RunOption.Update)]
+    internal static void EnableBOA() => BreakOthersAudio.BreakAudio();
+
+    [MenuDisable("Break Others Audio")]
+    internal static void DisableBOA() => PortTools.RemoveTick(BreakOthersAudio.BreakAudio);
+
     #endregion
     #region Fun
 
